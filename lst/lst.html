@@ -162,7 +162,7 @@ button{border-radius:12px;background:linear-gradient(135deg,var(--primary),var(-
 (function(){
 'use strict';
 const build=document.getElementById('lstBuild');
-build.textContent='LST JS v8 aktif';build.className='pill';
+build.textContent='LST JS v9 aktif';build.className='pill';
 
 // Existing CI Kobe public client configuration; never use service_role here.
 window.LST_CONFIG = {"url": "https://bmnhtxalfsfaefacgtpm.supabase.co", "key": "sb_publishable_VItBKenz-q2sYz7MsibODA_nYtLXv9Q"};
@@ -186,7 +186,7 @@ const ITEMS = [
   {
     "no": "4",
     "category": "Quality - GMP",
-    "text": "apakah di area mesin omag sudah tidak ada kemasan selain kemasan boncabe yang sedang di produksi? "
+    "text": "Apakah di area mesin hanya terdapat kemasan yang sesuai dengan SKU yang sedang diproduksi?"
   },
   {
     "no": "5",
@@ -302,8 +302,18 @@ function syncNameButtons(){for(const b of document.querySelectorAll('[data-perso
 function showName(target,edit){if(!writeGuard()||nameSaving)return;const p=edit?people().find(p=>p.id===$(target).value):null;if(edit&&!p){toast('Pilih nama yang akan diedit.');return;}nameTarget=target;nameEdit=p?{...p}:null;$('nameTitle').textContent=p?'Edit Nama':'Tambah Nama';$('personName').value=p?.name||'';$('nameError').textContent='';$('nameSave').disabled=false;$('nameDialog').showModal();$('personName').focus();}
 async function savePerson(e){e.preventDefault();if(nameSaving||!writeGuard())return;const name=$('personName').value.trim().replace(/\s+/g,' ');if(!name||name.length>200){$('nameError').textContent='Isi nama (maksimal 200 karakter).';return;}if(people().some(p=>p.id!==nameEdit?.id&&p.name.trim().toLowerCase()===name.toLowerCase())){$('nameError').textContent='Nama sudah terdaftar.';return;}const isDemo=demo,target=nameTarget,previous=nameEdit;nameSaving=true;$('nameSave').disabled=true;syncNameButtons();setBusy(true);try{let p;if(isDemo){const backup=demoPeople.slice();p={id:previous?.id||newId(),name};demoPeople=previous?demoPeople.map(x=>x.id===p.id?p:x):[...demoPeople,p];try{saveDemo()}catch(err){demoPeople=backup;throw err;}}else{let result=previous?await client.from('lst_inspectors').update({name}).eq('id',previous.id).eq('name',previous.name).select('id,name').maybeSingle():await client.from('lst_inspectors').insert({name}).select('id,name').single();if(result.error)throw result.error;if(!result.data)throw Error('Nama sudah berubah di perangkat lain. Muat ulang dan coba kembali.');p=result.data;cloudPeople=previous?cloudPeople.map(x=>x.id===p.id?p:x):[...cloudPeople,p];}refreshPeople();$(target).value=p.id;updateInspector();$('nameDialog').close();toast(previous?'Nama berhasil diperbarui. Riwayat lama tetap.':'Nama berhasil ditambahkan ke dropdown.');}catch(err){$('nameError').textContent=err.code==='23505'?'Nama sudah terdaftar.':err.message;}finally{nameSaving=false;setBusy(false);syncNameButtons();$('nameSave').disabled=false;}}
 async function loadPeople(){let out=[];for(let start=0;;start+=500){const {data,error}=await client.from('lst_inspectors').select('id,name').order('name').order('id').range(start,start+499);if(error)throw error;out.push(...data);if(data.length<500)return out;}}
-function filterLocations(building,area,machine,rows){const b=$(building).value,oldArea=$(area).value,oldMachine=$(machine).value;const bs=b?[b]:Object.keys(LOCATION_MASTER);const relevant=rows.filter(r=>!b||r.building===b);const lines=[...new Set([...bs.flatMap(k=>Object.keys(LOCATION_MASTER[k]||{})),GENERAL_AREA,...relevant.map(r=>r.area)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'id'));opts(area,lines,'Semua line / area',oldArea);const a=$(area).value;const machines=[...new Set([...bs.flatMap(k=>Object.entries(LOCATION_MASTER[k]||{}).filter(([l])=>!a||l===a).flatMap(([,m])=>m)),...relevant.filter(r=>!a||r.area===a).map(r=>r.machine)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));opts(machine,machines,'Semua mesin',oldMachine);}
-function refreshLocationFilters(){filterLocations('fBuilding','fArea','fMachine',records);filterLocations('cfBuilding','cfArea','cfMachine',coaches);}
+// Filter options are sourced only from the validated Bojonegoro master, never historical labels.
+// Historic records remain intact and visible with the unfiltered location selections.
+function filterLocations(building,area,machine){
+ const b=$(building).value,oldArea=$(area).value,oldMachine=$(machine).value;
+ const bs=b?[b]:Object.keys(LOCATION_MASTER);
+ const lines=[...new Set([...bs.flatMap(k=>Object.keys(LOCATION_MASTER[k]||{})),GENERAL_AREA])].sort((a,b)=>a.localeCompare(b,'id'));
+ opts(area,lines,'Semua line / area',oldArea);
+ const a=$(area).value;
+ const machines=[...new Set(bs.flatMap(k=>Object.entries(LOCATION_MASTER[k]||{}).filter(([l])=>!a||l===a).flatMap(([,m])=>m)))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+ opts(machine,machines,'Semua mesin',oldMachine);
+}
+function refreshLocationFilters(){filterLocations('fBuilding','fArea','fMachine');filterLocations('cfBuilding','cfArea','cfMachine');}
 
 function toggleTab(t){tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['monitor','form','coach'].forEach(v=>$('view-'+v).hidden=v!==t);if(t==='monitor')renderMonitor();if(t==='coach')renderCoach();window.scrollTo({top:0,behavior:'smooth'});}
 function calc(a){const stats=groups.map(g=>{const subset=ITEMS.slice(g.from,g.to),yes=subset.filter(q=>a[q.no]?.value==='YES').length,no=subset.filter(q=>a[q.no]?.value==='NO').length;return {...g,yes,no,filled:yes+no,total:subset.length,score:yes/subset.length*100};});const filled=stats.reduce((s,g)=>s+g.filled,0),score=stats.reduce((s,g)=>s+g.score,0)/3;return {stats,filled,score,findings:stats.reduce((s,g)=>s+g.no,0),status:filled===17?(score>=85?'PASS':'FAIL'):'PENDING'};}
