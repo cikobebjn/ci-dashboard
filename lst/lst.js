@@ -136,4 +136,15 @@ async function start(){const refreshFormLine=setupLocation('building','area','ma
  $('authBtn').onclick=async()=>{if(!client)return toast('Koneksi SDK belum tersedia.');if(session){if(confirm('Keluar dari akun LST?')){const {error}=await client.auth.signOut({scope:'local'});if(error)toast(error.message);else setSession(null);}}else{$('loginError').textContent='';$('authDialog').showModal();}};
  $('loginForm').onsubmit=async e=>{e.preventDefault();if(!client)return;$('loginSave').disabled=true;$('loginError').textContent='';try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';$('authDialog').close();setSession(data.session);}catch(e){$('loginError').textContent=e.message;}finally{$('loginSave').disabled=false;}};
  if(!window.LST_PREVIEW&&window.supabase&&window.LST_CONFIG){try{client=window.supabase.createClient(LST_CONFIG.url,LST_CONFIG.key);await refreshAccess();client.auth.onAuthStateChange((event,s)=>{if(['SIGNED_OUT','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event)){setTimeout(()=>{if(s?.access_token!==session?.access_token||event==='USER_UPDATED')setSession(s);},0)}});}catch(e){console.warn(e.message);await load()}}else await load();if(window.LST_PREVIEW)$('modeBtn').hidden=true;if(!client&&!demo)message('SDK Supabase tidak tersedia. Periksa koneksi internet atau kebijakan CDN perusahaan.','bad');}
-start();
+// Runtime marker: rendered only by the executing v7 JavaScript, not by HTML.
+const buildMarker = $('lstBuild');
+if (buildMarker) {
+  buildMarker.textContent = 'LST JS v7 aktif';
+  buildMarker.className = 'pill';
+}
+start().catch(e => {
+  console.error('LST initialization:', e);
+  const status = $('connection');
+  if (status) { status.textContent = 'Gagal inisialisasi'; status.className = 'pill bad'; }
+  if ($('message')) message('Inisialisasi LST gagal: '+(e?.message||String(e)), 'bad');
+});
