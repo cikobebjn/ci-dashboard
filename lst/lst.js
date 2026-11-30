@@ -7,7 +7,7 @@ let cloudPeople=[],demoPeople=[],nameTarget='',nameEdit=null,nameSaving=false;
 const groups=[{name:'Quality (GMP)',key:'Quality',from:0,to:6,field:'quality_score'},{name:'Safety',key:'Safety',from:6,to:12,field:'safety_score'},{name:'5R',key:'5R',from:12,to:17,field:'five_r_score'}];
 const fields='id,tour_date,building,inspector,area,machine,quality_score,safety_score,five_r_score,overall_score,findings,quality_findings,safety_findings,five_r_findings,status,created_at';
 const coachFields='id,coach_date,building,area,machine,coach,category,category_other,topic,receiver,created_at';
-let client=null,session=null,allowed=false,demo=Boolean(window.LST_PREVIEW)||location.protocol==='file:',records=[],coaches=[],demoRecords=[],demoCoaches=[],answers={},notes={},page=1,cPage=1,tab='monitor',busy=false,fetchToken=0,ready=false,attemptId=null,coachAttemptId=null;
+let accessState="idle",client=null,session=null,allowed=false,demo=Boolean(window.LST_PREVIEW)||location.protocol==='file:',records=[],coaches=[],demoRecords=[],demoCoaches=[],answers={},notes={},page=1,cPage=1,tab='monitor',busy=false,fetchToken=0,ready=false,attemptId=null,coachAttemptId=null;
 const storage='cikobe_lst_simulation_v1';
 try{const d=JSON.parse(localStorage.getItem(storage)||'{}');demoRecords=Array.isArray(d.records)?d.records:[];demoCoaches=Array.isArray(d.coaches)?d.coaches:[];demoPeople=Array.isArray(d.people)?d.people:[]}catch{}
 if(!demoPeople.length)demoPeople=SEED_NAMES.map(name=>({id:newId(),name}));
@@ -70,10 +70,50 @@ function coachFiltered(){const cutoff=retentionCutoff(),from=$('cfFrom').value,t
 function renderCoach(){const arr=coachFiltered(),max=Math.max(1,Math.ceil(arr.length/10));cPage=Math.min(cPage,max);$('coachRows').innerHTML=arr.length?arr.slice((cPage-1)*10,cPage*10).map(r=>`<tr><td class="nowrap">${pretty(r.coach_date)}</td><td>${esc(r.building)}</td><td>${esc(r.area)}</td><td>${esc(r.machine||"—")}</td><td>${esc(r.coach)}</td><td>${esc(r.category==='Others'?r.category_other:r.category)}</td><td style="min-width:220px;white-space:pre-wrap">${esc(r.topic)}</td><td>${esc(r.receiver)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">${ready||demo?'Belum ada catatan coaching.':'Data belum dapat dimuat.'}</td></tr>`;pager('coachPager',cPage,max,arr.length,p=>{cPage=p;renderCoach()});$('cSave').disabled=busy||(!demo&&(!allowed||!ready));$('cExport').disabled=!arr.length||busy;}
 function saveDemo(){localStorage.setItem(storage,JSON.stringify({records:demoRecords,coaches:demoCoaches,people:demoPeople}));}
 function renderAll(){refreshPeople();refreshLocationFilters();updateInspector();renderMonitor();renderFormScore();renderCoach();}
-function setConnection(){let s=$('connection');if(demo){s.textContent='SIMULASI · LOKAL';s.className='pill warn';$('authBtn').hidden=true;$('modeBtn').textContent='Mode operasional';message('Mode simulasi — data uji tersimpan di browser ini saja, tidak dikirim ke Supabase. Jangan masukkan data operasional.','warn')}else{s.textContent=ready?'Supabase terhubung':allowed?'Menunggu data':'Akses terkunci';s.className='pill '+(ready?'good':'warn');$('authBtn').hidden=false;$('authBtn').textContent=session?'Keluar':'Masuk';$('modeBtn').textContent='Mode simulasi';if(!session)message('Masuk menggunakan akun perusahaan yang telah diberi akses LST. Data operasional tidak tersedia untuk pengunjung anonim.','warn');else if(!allowed)message('Akun belum memiliki izin LST. Hubungi administrator Supabase.','warn');}renderAll();}
+function setConnection(){
+ const s=$('connection');
+ if(demo){s.textContent='SIMULASI · LOKAL';s.className='pill warn';$('authBtn').hidden=true;$('modeBtn').textContent='Mode operasional';message('Mode simulasi — data uji tersimpan di browser ini saja, tidak dikirim ke Supabase. Jangan masukkan data operasional.','warn');}
+ else{
+  s.textContent=ready?'Supabase terhubung':accessState==='checking'?'Memeriksa akses':accessState==='error'?'Gagal terhubung':allowed?'Menunggu data':'Akses terkunci';s.className='pill '+(ready?'good':accessState==='error'?'bad':'warn');
+  $('authBtn').hidden=false;$('authBtn').textContent=session?'Keluar':'Masuk';$('modeBtn').textContent='Mode simulasi';
+  if(accessState==='checking')message('Memeriksa izin LST langsung di Supabase...');
+  else if(accessState==='error')message('Pemeriksaan akses atau pemuatan data gagal. Tekan Muat ulang.','bad');
+  else if(!session)message('Masuk menggunakan akun perusahaan yang telah diberi akses LST. Data operasional tidak tersedia untuk pengunjung anonim.','warn');
+  else if(!allowed)message('Supabase menolak akses LST untuk akun '+(session.user?.email||'aktif')+'. Hubungi administrator.','warn');
+ }renderAll();
+}
 async function allRows(table,cols){let out=[];for(let start=0;;start+=500){let {data,error}=await client.from(table).select(cols).gte(table==='lst_assessments'?'tour_date':'coach_date',retentionCutoff()).order('created_at',{ascending:false}).order('id',{ascending:true}).range(start,start+499);if(error)throw error;out.push(...data);if(data.length<500)return out;}}
-async function load(){const token=++fetchToken;ready=false;setRetentionUI();if(demo){purgeDemo();records=demoRecords;coaches=demoCoaches;ready=true;setConnection();return;}records=[];coaches=[];if(!allowed||!client)cloudPeople=[];setConnection();if(!allowed||!client)return;message('Memuat data bersama dari Supabase...');try{const [r,c,p]=await Promise.all([allRows('lst_assessments',fields),allRows('lst_plt_coach',coachFields),loadPeople()]);if(token!==fetchToken||demo)return;records=r;coaches=c;cloudPeople=p;ready=true;setConnection();message('Data LST tersinkron dengan Supabase · '+new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}));}catch(e){if(token!==fetchToken)return;setConnection();message('Gagal memuat data LST: '+e.message+'. Pastikan SQL instalasi telah dijalankan dan akses akun aktif.','bad');}}
-function setSession(s){session=s;allowed=Boolean(s?.user?.app_metadata?.lst_access===true||s?.user?.app_metadata?.lst_access==='true');load();}
+async function load(){
+ const token=++fetchToken;ready=false;setRetentionUI();
+ if(demo){purgeDemo();records=demoRecords;coaches=demoCoaches;ready=true;setConnection();return;}
+ records=[];coaches=[];allowed=false;
+ if(!session||!client){cloudPeople=[];accessState='idle';setConnection();return;}
+ accessState='checking';setConnection();
+ try{
+  const result=await client.rpc('lst_can_access');
+  if(token!==fetchToken||demo)return;
+  if(result.error)throw Error('Verifikasi izin: '+result.error.message+' ('+(result.error.code||'RPC')+')');
+  if(result.data!==true){cloudPeople=[];accessState='denied';setConnection();return;}
+  allowed=true;accessState='loading';message('Memuat data bersama dari Supabase...');
+  const [r,c,p]=await Promise.all([allRows('lst_assessments',fields),allRows('lst_plt_coach',coachFields),loadPeople()]);
+  if(token!==fetchToken||demo)return;
+  records=r;coaches=c;cloudPeople=p;ready=true;accessState='ready';setConnection();message('Data LST tersinkron dengan Supabase · '+new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}));
+ }catch(e){if(token!==fetchToken||demo)return;allowed=false;ready=false;cloudPeople=[];records=[];coaches=[];accessState='error';setConnection();message('Gagal terhubung ke LST: '+e.message+'. Pastikan lst-access-fix.sql sudah dijalankan.','bad');}
+}
+function setSession(s){
+ if(session?.user?.id!==s?.user?.id)cloudPeople=[];
+ session=s;allowed=false;return load();
+}
+let accessSync=null;
+function refreshAccess(){
+ if(demo||!client)return load();
+ if(accessSync)return accessSync;
+ accessSync=(async()=>{
+  try{const result=await client.auth.getSession();if(result.error)throw result.error;await setSession(result.data.session);}
+  catch(e){++fetchToken;allowed=false;ready=false;records=[];coaches=[];cloudPeople=[];accessState='error';setConnection();message('Gagal membaca sesi LST: '+e.message+'. Silakan keluar lalu masuk kembali.','bad');}
+ })().finally(()=>{accessSync=null});
+ return accessSync;
+}
 function writeGuard(){if(busy)return false;if(!demo&&(!allowed||!ready)){toast('Data operasional belum terhubung.');return false;}return true;}
 function setBusy(b){busy=b;renderFormScore();renderCoach();$('modeBtn').disabled=b;$('authBtn').disabled=b;$('refresh').disabled=b;$('cRefresh').disabled=b;$('export').disabled=b||!filtered().length;syncNameButtons();}
 async function insert(table,row){const {data,error}=await client.from(table).insert(row).select('id').single();if(!error&&data?.id===row.id)return; // A retry with the same ID is safe if prior save succeeded.
@@ -89,12 +129,11 @@ async function start(){const refreshFormLine=setupLocation('building','area','ma
  document.addEventListener('input',e=>{let t=e.target;if(t.dataset.note&&answers[t.dataset.note])answers[t.dataset.note].note=t.value;if(t.dataset.free)notes[t.dataset.free]=t.value;});
  document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.photo;if(!k||!t.files?.[0])return;const token=answers[k];try{const data=await imageCompress(t.files[0]);if(answers[k]===token&&token.value==='NO'){token.photo=data;syncAnswers();}}catch(err){toast(err.message)}finally{t.value=''}});
  ['period','anchor','from','to','fBuilding','fInspector','fArea','fMachine','fStatus'].forEach(k=>$(k).addEventListener('input',()=>{if(k==='fBuilding'||k==='fArea')refreshLocationFilters();page=1;renderMonitor()}));['cfFrom','cfTo','cfBuilding','cfArea','cfMachine','cfCategory','cfSearch'].forEach(k=>$(k).addEventListener('input',()=>{if(k==='cfBuilding'||k==='cfArea')refreshLocationFilters();cPage=1;renderCoach()}));
- $('reset').onclick=()=>{if(confirm('Kosongkan semua jawaban dan catatan checklist?'))resetAnswers()};$('refresh').onclick=$('cRefresh').onclick=load;$('export').onclick=exportLST;$('cExport').onclick=exportCoach;
+ $('reset').onclick=()=>{if(confirm('Kosongkan semua jawaban dan catatan checklist?'))resetAnswers()};$('refresh').onclick=$('cRefresh').onclick=refreshAccess;$('export').onclick=exportLST;$('cExport').onclick=exportCoach;
  $('checkForm').onsubmit=async e=>{e.preventDefault();if(!writeGuard())return;const c=calc(answers);if(c.filled!==17)return toast('Jawab seluruh 17 poin.');const r={id:attemptId||newId(),tour_date:$('date').value,building:$('building').value,inspector:personName('inspector'),area:choice('area'),machine:$('machine').value,answers:JSON.parse(JSON.stringify(answers)),category_notes:{...notes},checklist_version:1};if(!r.tour_date||!r.building||!r.inspector||!r.area)return toast('Lengkapi identitas LST.');if(r.tour_date<retentionCutoff())return toast('Tanggal LST di luar retensi 1 tahun.');attemptId=r.id;setBusy(true);try{if(demo){const old=demoRecords.slice();if(!demoRecords.some(x=>x.id===r.id))demoRecords.push(derived(r));try{saveDemo()}catch(e){demoRecords=old;throw e;}}else await insert('lst_assessments',r);resetAnswers();await load();toast(demo?'Penilaian simulasi tersimpan.':'Penilaian berhasil disimpan.');toggleTab('monitor');$('period').value='daily';$('anchor').value=r.tour_date;$('fBuilding').value='';$('fInspector').value='';$('fArea').value='';$('fMachine').value='';$('fStatus').value='';refreshLocationFilters();renderMonitor();}catch(e){toast('Belum terkonfirmasi: '+e.message+'. Coba ulang dengan ID yang sama atau muat ulang.');}finally{setBusy(false)}};
  $('coachForm').onsubmit=async e=>{e.preventDefault();if(!writeGuard())return;const r={id:coachAttemptId||newId(),coach_date:$('cDate').value,building:$('cBuilding').value,area:choice('cArea'),machine:$('cMachine').value,coach:personName('cCoach'),category:$('cCategory').value,category_other:$('cCategory').value==='Others'?$('cCategoryOther').value.trim():'',topic:$('cTopic').value.trim(),receiver:$('cReceiver').value.trim()};if(!r.coach_date||!r.building||!r.area||!r.coach||!r.category||!r.topic||!r.receiver||(r.category==='Others'&&!r.category_other))return toast('Lengkapi semua isian PLT Coach.');if(r.coach_date<retentionCutoff())return toast('Tanggal coaching di luar retensi 1 tahun.');coachAttemptId=r.id;setBusy(true);try{if(demo){const old=demoCoaches.slice();if(!demoCoaches.some(x=>x.id===r.id))demoCoaches.push({...r,created_at:new Date().toISOString()});try{saveDemo()}catch(e){demoCoaches=old;throw e}}else await insert('lst_plt_coach',r);coachAttemptId=null;['cTopic','cReceiver','cCategory','cCategoryOther'].forEach(k=>$(k).value='');$('cCategory').dispatchEvent(new Event('change'));await load();toast(demo?'Catatan simulasi tersimpan.':'Catatan PLT Coach tersimpan.');}catch(e){toast('Belum terkonfirmasi: '+e.message+'. Coba ulang dengan ID yang sama.');}finally{setBusy(false)}};
- $('modeBtn').onclick=()=>{if(busy)return;if(calc(answers).filled||Object.values(notes).some(Boolean)||$('cTopic').value||$('cReceiver').value){if(!confirm('Pindah mode dan kosongkan draft?'))return;resetAnswers();$('coachForm').reset();$('cDate').value=todayISO();refreshCoachLine();$('cCategory').dispatchEvent(new Event('change'));syncNameButtons();coachAttemptId=null;}demo=!demo;$('inspector').value='';$('cCoach').value='';load()};
+ $('modeBtn').onclick=()=>{if(busy)return;if(calc(answers).filled||Object.values(notes).some(Boolean)||$('cTopic').value||$('cReceiver').value){if(!confirm('Pindah mode dan kosongkan draft?'))return;resetAnswers();$('coachForm').reset();$('cDate').value=todayISO();refreshCoachLine();$('cCategory').dispatchEvent(new Event('change'));syncNameButtons();coachAttemptId=null;}demo=!demo;$('inspector').value='';$('cCoach').value='';refreshAccess()};
  $('authBtn').onclick=async()=>{if(!client)return toast('Koneksi SDK belum tersedia.');if(session){if(confirm('Keluar dari akun LST?')){const {error}=await client.auth.signOut({scope:'local'});if(error)toast(error.message);else setSession(null);}}else{$('loginError').textContent='';$('authDialog').showModal();}};
  $('loginForm').onsubmit=async e=>{e.preventDefault();if(!client)return;$('loginSave').disabled=true;$('loginError').textContent='';try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';$('authDialog').close();setSession(data.session);}catch(e){$('loginError').textContent=e.message;}finally{$('loginSave').disabled=false;}};
- if(!window.LST_PREVIEW&&window.supabase&&window.LST_CONFIG){try{client=window.supabase.createClient(LST_CONFIG.url,LST_CONFIG.key);const {data}=await client.auth.getSession();session=data.session;allowed=Boolean(session?.user?.app_metadata?.lst_access===true||session?.user?.app_metadata?.lst_access==='true');client.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'){setTimeout(()=>setSession(s),0)}});}catch(e){console.warn(e.message)}}await load();if(window.LST_PREVIEW)$('modeBtn').hidden=true;if(!client&&!demo)message('SDK Supabase tidak tersedia. Periksa koneksi internet atau kebijakan CDN perusahaan.','bad');}
+ if(!window.LST_PREVIEW&&window.supabase&&window.LST_CONFIG){try{client=window.supabase.createClient(LST_CONFIG.url,LST_CONFIG.key);await refreshAccess();client.auth.onAuthStateChange((event,s)=>{if(['SIGNED_OUT','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event)){setTimeout(()=>{if(s?.access_token!==session?.access_token||event==='USER_UPDATED')setSession(s);},0)}});}catch(e){console.warn(e.message);await load()}}else await load();if(window.LST_PREVIEW)$('modeBtn').hidden=true;if(!client&&!demo)message('SDK Supabase tidak tersedia. Periksa koneksi internet atau kebijakan CDN perusahaan.','bad');}
 start();
- 
