@@ -1,5 +1,5 @@
 /*
- * KOBE Bojonegoro | Shared Sidebar v2.9.4 - Accordion + DMC DOR Navigation
+ * KOBE Bojonegoro | Shared Sidebar v2.9.5 - Accordion + DMC DOR Navigation
  * The only source of truth for navigation items, sidebar CSS and interactions.
  * Install ONCE in every HTML page: <script src="sidebar.js" defer></script>
  * For a page inside a subfolder: <script src="../sidebar.js" defer></script>
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.4';
+  const VERSION = '2.9.5';
   if (window.KobeSidebar && window.KobeSidebar.version === VERSION) return;
 
   // Accordion: grup aktif terbuka otomatis, grup lain tertutup.
@@ -25,7 +25,8 @@
       { name: '01 - Opening & Nilai KOBE', url: 'dmc-dor.html#opening', icon: 'book', planned: true },
       { name: '02 - Review MoM & Action Plan', url: 'dmc-dor.html#mom-action-plan', icon: 'form', planned: true },
       { name: '03 - HSE Monitoring (Safety Patrol)', url: 'hse.html', icon: 'shield' },
-      { name: '04 - Quality / QC (FTQ)', url: 'ftq/index.html', icon: 'gauge' },
+      { name: 'FTQ Monitoring', url: 'ftq/index.html', icon: 'gauge', subgroup: '04 - Quality / QC' },
+      { name: 'Customer Complaint', url: 'customer-complaint/index.html', icon: 'chart', subgroup: '04 - Quality / QC' },
       { name: '05A - PRD Gedung 4', url: 'prd-gedung.html?gedung=4', icon: 'chart' },
       { name: '05B - PRD Gedung 6', url: 'prd-gedung.html?gedung=6', icon: 'chart' },
       { name: '05C - PRD Gedung 7', url: 'prd-gedung.html?gedung=7', icon: 'chart' },
@@ -138,6 +139,12 @@
     #sidebar.kobe-sidebar-v2 .kb-section.kb-expanded .kb-group-icon { color:#99c4ff; }
     #sidebar.kobe-sidebar-v2 .kb-section-links { margin:6px 0 12px 12px;padding:0 0 0 8px;border-left:1px solid rgba(143,172,211,.22); }
     #sidebar.kobe-sidebar-v2 .kb-link { box-sizing:border-box !important;display:flex;align-items:center;gap:10px;min-height:37px;padding:8px 10px;margin:2px 0;border:1px solid transparent;border-radius:10px;color:#c7d5e9;text-decoration:none;font-size:11.5px;font-weight:650;line-height:1.35;transition: background .15s ease,color .15s ease,border-color .15s ease;white-space:normal; }
+    #sidebar.kobe-sidebar-v2 .kb-subgroup { margin:7px 0 8px; }
+    #sidebar.kobe-sidebar-v2 .kb-subgroup[hidden] { display:none !important; }
+    #sidebar.kobe-sidebar-v2 .kb-subgroup-title { display:flex;align-items:center;gap:10px;padding:8px 10px;color:#a9bedb;font-size:11.5px;font-weight:750;line-height:1.35; }
+    #sidebar.kobe-sidebar-v2 .kb-subgroup-title svg { width:16px;height:16px;flex:0 0 16px; }
+    #sidebar.kobe-sidebar-v2 .kb-subgroup:has(.kb-active) .kb-subgroup-title { color:#c8dfff; }
+    #sidebar.kobe-sidebar-v2 .kb-subgroup-links { margin:1px 0 0 17px;padding-left:7px;border-left:1px solid rgba(143,172,211,.25); }
     #sidebar.kobe-sidebar-v2 .kb-link svg { width:16px;height:16px;flex:0 0 16px;opacity:.85; }
     #sidebar.kobe-sidebar-v2 .kb-link span { flex:1;min-width:0; }
     #sidebar.kobe-sidebar-v2 .kb-link:hover { color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08); }
@@ -276,9 +283,13 @@
       const groupMatch = !!query && section.dataset.groupName.includes(query);
       let visible = 0;
       section.querySelectorAll('.kb-link').forEach(link => {
-        const show = groupMatch || !query || link.textContent.toLocaleLowerCase('id-ID').includes(query);
+        const subgroupMatch = !!query && (link.closest('.kb-subgroup')?.dataset.subgroupName || '').includes(query);
+        const show = groupMatch || subgroupMatch || !query || link.textContent.toLocaleLowerCase('id-ID').includes(query);
         link.hidden = !show;
         if (show) visible++;
+      });
+      section.querySelectorAll('.kb-subgroup').forEach(subgroup => {
+        subgroup.hidden = !subgroup.querySelector('.kb-link:not([hidden])');
       });
       section.hidden = visible === 0;
       if (query) setSectionOpen(section, visible > 0);
@@ -402,7 +413,21 @@
       const links = buildElement('div','kb-section-links');
       links.id = `kb-group-links-${i}`;
       links.hidden = true;
+      let subgroupName = null;
+      let subgroupLinks = null;
       for (const item of group.items) {
+        if (item.subgroup && item.subgroup !== subgroupName) {
+          const subgroup = buildElement('div','kb-subgroup');
+          subgroup.dataset.subgroupName = item.subgroup.toLocaleLowerCase('id-ID');
+          subgroup.setAttribute('role','group');
+          subgroup.setAttribute('aria-label',item.subgroup);
+          const subgroupTitle = buildElement('div','kb-subgroup-title');
+          subgroupTitle.append(buildIcon('shield'),buildElement('span','',item.subgroup));
+          subgroupLinks = buildElement('div','kb-subgroup-links');
+          subgroup.append(subgroupTitle,subgroupLinks);
+          links.append(subgroup);
+        }
+        subgroupName = item.subgroup || null;
         const link = buildElement('a','kb-link');
         link.href = fullUrl(item.url);
         link.dataset.route = item.url;
@@ -428,7 +453,7 @@
           }
           close(false);
         });
-        links.append(link);
+        (item.subgroup ? subgroupLinks : links).append(link);
       }
       section.append(heading, links);
       nav.append(section);
