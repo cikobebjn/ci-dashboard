@@ -26,8 +26,9 @@ button,input{font:inherit}button{cursor:pointer}.topbar{height:66px;position:sti
 /* Planning vs Actual · karton / sheet DATA (tersimpan terpisah dari OEE PCS) */
 .carton-heading{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:24px 2px 12px}
 .carton-heading .section-title{margin:0}
+.carton-main-filter select{height:40px;min-width:150px;max-width:230px;border-radius:10px;border:1px solid #dbe4f0;padding:0 30px 0 11px;color:#42536b;background:#fff;font:650 12px Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer}.carton-main-filter #cartonLine{border-color:#b8c8ef;background:#f7f9ff;color:#294b91}.carton-main-filter select:focus-visible{outline:2px solid #6366f1;outline-offset:2px}@media(max-width:680px){.carton-main-filter{flex:1 1 130px}.carton-main-filter select{width:100%;max-width:none;min-width:0}}
 .carton-shift{display:flex;align-items:center;gap:9px;color:#7b8aa0;font-size:10px;font-weight:800}
-.carton-shift select{height:36px;min-width:118px;border:1px solid #dfe7f2;border-radius:10px;background:#fff;color:#3d506a;padding:0 11px;font-size:11px;font-weight:700;font-family:inherit}
+.carton-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.carton-shift select{height:36px;min-width:118px;border:1px solid #dfe7f2;border-radius:10px;background:#fff;color:#3d506a;padding:0 11px;font-size:11px;font-weight:700;font-family:inherit}
 .carton-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
 .carton-kpi{position:relative;overflow:hidden;padding:19px 19px 16px;min-height:146px}
 .carton-kpi:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent-card,#2563eb)}
@@ -40,7 +41,7 @@ button,input{font:inherit}button{cursor:pointer}.topbar{height:66px;position:sti
 .carton-kpi.actual{--accent-card:#0f9f93;--accent-soft:#e5f8f4}
 .carton-kpi.achievement{--accent-card:#7c3aed;--accent-soft:#f1eaff}
 .carton-kpi.gap{--accent-card:#f59e0b;--accent-soft:#fff6df}
-.carton-summary{display:flex;align-items:center;gap:12px;margin-top:11px;padding:0 1px;min-height:22px}
+.carton-detail{margin-top:14px;padding:15px 17px}.carton-detail .panel-head{margin-bottom:12px}.carton-detail tfoot td{background:#f3f6fc;font-weight:850;border-top:1px solid #dfe7f2}.carton-detail td:nth-child(n+2){font-variant-numeric:tabular-nums}.carton-summary{display:flex;align-items:center;gap:12px;margin-top:11px;padding:0 1px;min-height:22px}
 .carton-meter{flex:1;max-width:240px;height:7px;background:#e8eef7;border-radius:999px;overflow:hidden}
 .carton-meter i{display:block;width:0;height:100%;border-radius:999px;background:#0f9f93;transition:width .2s}
 .carton-caption{font-size:10px;color:#8a9aaf;line-height:1.5}
@@ -56,17 +57,21 @@ button,input{font:inherit}button{cursor:pointer}.topbar{height:66px;position:sti
 <main class="main">
 <section class="hero"><div><div class="eyebrow">DMC · Daily Operational Review</div><h1 id="heroTitle">Produksi Gedung 4</h1><p>OEE gedung dan setiap line, dikombinasikan dengan Waste Kemasan, SFG, dan Karton. Seluruh informasi terhubung ke data produksi yang diperbarui admin.</p></div><div class="hero-target"><span>Target OEE Gedung</span><strong id="buildingTarget">≥ 55%</strong><small>Standar referensi OEE per gedung</small></div></section>
 <nav class="tabs" aria-label="Pindah gedung produksi"><a href="prd-gedung.html?gedung=4" data-gd="4">PRD · Gedung 4</a><a href="prd-gedung.html?gedung=6" data-gd="6">PRD · Gedung 6</a><a href="prd-gedung.html?gedung=7" data-gd="7">PRD · Gedung 7</a></nav>
-<div class="filterbar"><div class="filter-left"><div class="field"><label>Periode Laporan</label><div class="segment" id="modeSwitch"><button type="button" data-mode="daily" class="active">Daily</button><button type="button" data-mode="weekly">Weekly</button><button type="button" data-mode="monthly">Monthly</button></div></div><div class="field"><label for="datePicker">Tanggal Acuan</label><input type="date" id="datePicker"></div></div><div class="actions"><button class="btn prime" id="latestBtn" type="button">Terbaru</button><button class="btn" id="reloadBtn" type="button">↻ Refresh</button></div><div class="period-info" id="periodInfo">Menyiapkan data...</div></div>
+<div class="filterbar"><div class="filter-left"><div class="field"><label>Periode Laporan</label><div class="segment" id="modeSwitch"><button type="button" data-mode="daily" class="active">Daily</button><button type="button" data-mode="weekly">Weekly</button><button type="button" data-mode="monthly">Monthly</button></div></div><div class="field"><label for="datePicker">Tanggal Acuan</label><input type="date" id="datePicker"></div><div class="field carton-main-filter"><label for="cartonLine">Line Karton</label><select id="cartonLine" aria-label="Filter line karton"><option value="all">Semua Line</option></select></div><div class="field carton-main-filter"><label for="cartonShift">Shift Karton</label><select id="cartonShift"><option value="all">Semua Shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div></div><div class="actions"><button class="btn prime" id="latestBtn" type="button">Terbaru</button><button class="btn" id="reloadBtn" type="button">↻ Refresh</button></div><div class="period-info" id="periodInfo">Menyiapkan data...</div></div>
 <div class="status" id="status" role="status" aria-live="polite">Menghubungkan ke data...</div>
 <section id="cartonSection" aria-label="Planning versus Actual karton">
-  <div class="carton-heading"><div class="section-title">Planning vs Actual · Karton <span id="cartonPeriodLabel"></span></div><div class="carton-shift"><label for="cartonShift">Shift Karton</label><select id="cartonShift"><option value="all">Semua Shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div></div>
+  <div class="carton-heading"><div class="section-title">Planning vs Actual · Karton <span id="cartonPeriodLabel"></span></div></div>
   <div class="carton-grid">
-    <article class="card carton-kpi plan"><h3>Planning</h3><strong id="kPlanCarton" class="empty-val">—</strong><small>Target karton</small></article>
-    <article class="card carton-kpi actual"><h3>Actual</h3><strong id="kActualCarton" class="empty-val">—</strong><small>Output karton</small></article>
+    <article class="card carton-kpi plan"><h3>Planning</h3><strong id="kPlanCarton" class="empty-val">—</strong><small id="cartonPlanScope">Target karton · Semua Line</small></article>
+    <article class="card carton-kpi actual"><h3>Actual</h3><strong id="kActualCarton" class="empty-val">—</strong><small id="cartonActualScope">Output karton · Semua Line</small></article>
     <article class="card carton-kpi achievement"><h3>Achievement</h3><strong id="kAchCarton" class="empty-val">—</strong><small>Actual ÷ Planning</small></article>
     <article class="card carton-kpi gap"><h3>Gap Production</h3><strong id="kGapCarton" class="empty-val">—</strong><small>Actual − Planning (karton)</small></article>
   </div>
   <div class="carton-summary"><div class="carton-meter" aria-hidden="true"><i id="cartonBar"></i></div><div class="carton-caption" id="cartonInfo">Menunggu data karton...</div></div>
+  <div class="panel carton-detail">
+    <div class="panel-head"><div><div class="panel-title">Output Karton per Line</div><div class="panel-sub">Planning dan actual dari kolom karton asli Sheet DATA Excel OEE, bukan konversi PCS dengan isi karton tetap.</div></div><span class="tag" id="cartonLineCount">0 line</span></div>
+    <div class="table-scroll"><table><thead><tr><th>Line</th><th>Planning (Karton)</th><th>Actual (Karton)</th><th>Achievement</th><th>Gap (Karton)</th></tr></thead><tbody id="cartonLineBody"><tr><td colspan="5" class="no-data">Memuat data...</td></tr></tbody><tfoot id="cartonLineTotal"></tfoot></table></div>
+  </div>
 </section>
 <section><div class="section-title">Ringkasan OEE <span id="oeePeriodLabel"></span></div><div class="kpis">
 <article class="card kpi kpi-main"><h3>OEE Gedung</h3><strong class="empty-val" id="kOee">—</strong><small id="oeeHint">Rasio Output terhadap Target PCS</small><span class="subpill" id="badgeTarget">Target ≥ 55%</span></article>
@@ -77,7 +82,7 @@ button,input{font:inherit}button{cursor:pointer}.topbar{height:66px;position:sti
 <article class="card kpi kpi-output"><h3>Output Produksi</h3><strong id="kOutput" class="small-val normal">—</strong><small id="outputHint">Total output PCS gedung</small></article>
 </div></section>
 <section><div class="section-title">OEE per Mesin / Line <span id="linePeriodLabel"></span></div>
-<div class="panel"><div class="panel-head"><div><div class="panel-title">Pencapaian OEE setiap Line</div><div class="panel-sub">Indikator merah untuk OEE di bawah target masing-masing line</div></div><span id="lineCount" class="tag">0 line</span></div><div class="table-scroll"><table><thead><tr><th>Mesin / Line</th><th>Shift 1</th><th>Shift 2</th><th>Shift 3</th><th>OEE Total</th><th>Target</th><th>Status</th></tr></thead><tbody id="lineBody"><tr><td colspan="7" class="no-data">Memuat data...</td></tr></tbody></table></div></div></section>
+<div class="panel"><div class="panel-head"><div><div class="panel-title">Pencapaian OEE setiap Line</div><div class="panel-sub">Indikator merah untuk OEE di bawah target masing-masing line</div></div><span id="lineCount" class="tag">0 line</span></div><div class="table-scroll"><table><thead><tr><th>Mesin / Line</th><th>Shift 1</th><th>Shift 2</th><th>Shift 3</th><th>OEE Total</th><th>Output (PCS)</th><th>Target</th><th>Status</th></tr></thead><tbody id="lineBody"><tr><td colspan="8" class="no-data">Memuat data...</td></tr></tbody></table></div></div></section>
 <section><div class="section-title">Waste Gedung <span id="wastePeriodLabel"></span></div><div class="waste-grid">
 <article class="card waste-card"><div class="waste-top"><h3>Waste Kemasan</h3><span class="waste-icon">▣</span></div><div class="waste-val normal" id="wKemasan">—</div><p class="waste-limit" id="bKemasan">Batas: —</p><div class="limitbar"><i id="pKemasan"></i></div><div id="lKemasan" class="waste-list"></div></article>
 <article class="card waste-card"><div class="waste-top"><h3>Waste SFG</h3><span class="waste-icon">▦</span></div><div class="waste-val normal" id="wSfg">—</div><p class="waste-limit" id="bSfg">Batas: —</p><div class="limitbar"><i id="pSfg"></i></div><div id="lSfg" class="waste-list"></div></article>
@@ -109,7 +114,7 @@ const BATES={
 const $=id=>document.getElementById(id);
 const gd=new URLSearchParams(location.search).get('gedung');
 const active=BUILDINGS[gd]?''+gd:'4', cfg=BUILDINGS[active];
-const state={mode:'daily',date:'',latest:'',latestWaste:'',lineRows:[],wasteRows:[],batas:[],chart:null,cartonRows:[],cartonShift:'all',cartonError:'',token:0,schemaReady:true};
+const state={mode:'daily',date:'',latest:'',latestWaste:'',lineRows:[],wasteRows:[],batas:[],chart:null,cartonRows:[],cartonShift:'all',cartonLine:'all',cartonError:'',token:0,schemaReady:true};
 let db=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const num=v=>v===null||v===undefined||v===''?null:(Number.isFinite(Number(v))?Number(v):null);
@@ -148,39 +153,81 @@ function aggOee(rows){
 function aggLine(rows,mode){const m=aggOee(rows);if(m.complete)return m.value;if(mode==='daily'&&rows.length===1&&numericOee(rows[0]))return num(rows[0].oee);return null}
 function grouped(rows,field){const m=new Map();rows.forEach(r=>{const k=field(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return m}
 function valueOfLine(lineRows){return aggLine(lineRows,state.mode)}
-function lineData(periodRows){const groups=grouped(periodRows,r=>normalize(r.mesin));return [...groups.values()].map(rs=>{const name=rs[0].mesin;const target=rs.map(r=>num(r.target)).filter(v=>v!==null&&v>0).pop()??cfg.target;const sh={};for(let i=1;i<=3;i++)sh[i]=aggLine(rs.filter(r=>Number(r.shift)===i),state.mode);const total=aggLine(rs,state.mode);return{name,target,sh,total,rank:lineRank(name),count:rs.length}}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'id'))}
+function lineData(periodRows){const groups=grouped(periodRows,r=>normalize(r.mesin));return [...groups.values()].map(rs=>{const name=rs[0].mesin;const target=rs.map(r=>num(r.target)).filter(v=>v!==null&&v>0).pop()??cfg.target;const sh={};for(let i=1;i<=3;i++)sh[i]=aggLine(rs.filter(r=>Number(r.shift)===i),state.mode);const total=aggLine(rs,state.mode);const outputs=rs.map(r=>num(r.output_pcs)).filter(v=>v!==null&&v>=0);const output=outputs.length?outputs.reduce((sum,v)=>sum+v,0):null;return{name,target,sh,total,output,rank:lineRank(name),count:rs.length}}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'id'))}
 function colored(val,target){return val===null?'pct empty-val':val>=target?'pct good':'pct low'}
 const pctText=v=>v===null?'—':fmtNum(v,2)+'%';
 function renderLineTable(periodRows){
  const data=lineData(periodRows);const body=$('lineBody');$('lineCount').textContent=data.length+' line';
- if(!data.length){body.innerHTML='<tr><td colspan="7" class="no-data">Belum ada data OEE pada periode ini.</td></tr>';return data}
- body.innerHTML=data.map(x=>`<tr><td>${esc(x.name)}</td>${[1,2,3].map(s=>`<td class="${colored(x.sh[s],x.target)}">${pctText(x.sh[s])}</td>`).join('')}<td class="${colored(x.total,x.target)}">${pctText(x.total)}</td><td>${fmtNum(x.target,0)}%</td><td><span class="tag ${x.total===null?'':x.total>=x.target?'green':'red'}">${x.total===null?'—':x.total>=x.target?'Green':'Red'}</span></td></tr>`).join('');
+ if(!data.length){body.innerHTML='<tr><td colspan="8" class="no-data">Belum ada data OEE pada periode ini.</td></tr>';return data}
+ body.innerHTML=data.map(x=>`<tr><td>${esc(x.name)}</td>${[1,2,3].map(s=>`<td class="${colored(x.sh[s],x.target)}">${pctText(x.sh[s])}</td>`).join('')}<td class="${colored(x.total,x.target)}">${pctText(x.total)}</td><td>${x.output===null?'—':fmtNum(x.output)}</td><td>${fmtNum(x.target,0)}%</td><td><span class="tag ${x.total===null?'':x.total>=x.target?'green':'red'}">${x.total===null?'—':x.total>=x.target?'Green':'Red'}</span></td></tr>`).join('');
  return data;
 }
 
+// Carton data is already aggregated by line/shift in Supabase from the
+// original SKU-specific TARGET CARTON and OUTPUT CARTON workbook columns.
+// Never divide output PCS by a universal carton packing quantity.
+function cartonLineKey(name){const code=codeFromName(name);return code?'line:'+code:'name:'+normalize(name)}
+function cartonLineLabel(name){const code=codeFromName(name);return code==='BOATO'?'BOATO':code?'Line '+code:String(name??'').trim()||'Line belum terisi'}
+function cartonPeriodRows(rows,dates){return rows.filter(r=>String(r.gedung)===active&&r.tanggal>=dates.start&&r.tanggal<=dates.end)}
+function syncCartonLines(rows){
+  const lines=new Map();
+  for(const r of rows){const key=cartonLineKey(r.mesin);if(!lines.has(key))lines.set(key,{key,label:cartonLineLabel(r.mesin),rank:lineRank(r.mesin)})}
+  // Show configured lines immediately, even before the database is available.
+  for(const name of cfg.machines){
+    const key=cartonLineKey(name);
+    if(!lines.has(key))lines.set(key,{key,label:cartonLineLabel(name)+(rows.length?' (belum ada data)':''),rank:lineRank(name)});
+  }
+  const options=[...lines.values()].sort((a,b)=>a.rank-b.rank||a.label.localeCompare(b.label,'id'));
+  const select=$('cartonLine');
+  // Keep a selected line across period changes; mark it as unavailable if absent.
+  if(state.cartonLine!=='all'&&!lines.has(state.cartonLine)){
+    const old=select.selectedOptions[0]?.textContent?.replace(/ \(tidak ada data\)$/,'')||state.cartonLine.replace(/^line:/,'Line ').replace(/^name:/,'');
+    options.push({key:state.cartonLine,label:old+' (tidak ada data)'})
+  }
+  select.innerHTML='<option value="all">Semua Line</option>'+options.map(x=>`<option value="${esc(x.key)}">${esc(x.label)}</option>`).join('');
+  select.value=state.cartonLine;
+}
+function cartonTotals(rows){
+  const sumField=field=>{const values=rows.map(r=>num(r[field])).filter(v=>v!==null&&v>=0);return values.length?values.reduce((s,v)=>s+v,0):null};
+  const target=sumField('target_carton'),actual=sumField('output_carton');
+  const ach=target!==null&&target>0&&actual!==null?actual/target*100:null;
+  const gap=target!==null&&actual!==null?actual-target:null;
+  return {target,actual,ach,gap};
+}
+const fmtCarton=v=>v===null?'—':Number(v).toLocaleString('id-ID',{maximumFractionDigits:2});
+const fmtCartonGap=v=>v===null?'—':(v>0?'+':'')+fmtCarton(v);
+function renderCartonTable(rows,total){
+  const groups=grouped(rows,r=>cartonLineKey(r.mesin));
+  const lines=[...groups.values()].map(rs=>({name:cartonLineLabel(rs[0].mesin),rank:lineRank(rs[0].mesin),...cartonTotals(rs)})).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'id'));
+  $('cartonLineCount').textContent=lines.length+' line';
+  const cells=x=>`<td>${fmtCarton(x.target)}</td><td><b>${fmtCarton(x.actual)}</b></td><td class="${colored(x.ach,100)}">${x.ach===null?'—':fmtNum(x.ach,1)+'%'}</td><td class="${x.gap===null?'empty-val':x.gap<0?'low':x.gap>0?'good':'normal'}">${fmtCartonGap(x.gap)}</td>`;
+  $('cartonLineBody').innerHTML=lines.length?lines.map(x=>`<tr><td>${esc(x.name)}</td>${cells(x)}</tr>`).join(''):'<tr><td colspan="5" class="no-data">Belum ada data karton untuk filter ini.</td></tr>';
+  $('cartonLineTotal').innerHTML=lines.length?`<tr><td>Total</td>${cells(total)}</tr>`:'';
+}
 function renderCarton(rows,dates){
   $('cartonPeriodLabel').textContent='— '+fmtDate(dates.start)+(dates.end!==dates.start?' – '+fmtDate(dates.end):'');
-  const chosen=rows.filter(r=>String(r.gedung)===active&&(state.cartonShift==='all'||Number(r.shift)===Number(state.cartonShift)));
+  const periodRows=cartonPeriodRows(rows,dates);
+  const chosen=periodRows.filter(r=>(state.cartonLine==='all'||cartonLineKey(r.mesin)===state.cartonLine)&&(state.cartonShift==='all'||Number(r.shift)===Number(state.cartonShift)));
   const hasRows=chosen.length>0;
-  const target=chosen.reduce((s,r)=>s+(num(r.target_carton)||0),0);
-  const actual=chosen.reduce((s,r)=>s+(num(r.output_carton)||0),0);
-  const ach=hasRows&&target>0?actual/target*100:null;
-  const gap=hasRows?actual-target:null;
-  const fmtCarton=v=>Number(v).toLocaleString('id-ID',{maximumFractionDigits:2});
+  const scope=state.cartonLine==='all'?'Semua Line':($('cartonLine').selectedOptions[0]?.textContent||state.cartonLine).replace(/ \((?:belum|tidak) ada data\)$/,'');
+  const shift=state.cartonShift==='all'?'Semua Shift':'Shift '+state.cartonShift;
+  $('cartonPlanScope').textContent='Target karton · '+scope+' · '+shift;
+  $('cartonActualScope').textContent='Output karton · '+scope+' · '+shift;
+  const total=cartonTotals(chosen),{target,actual,ach,gap}=total;
   const put=(id,value,kind='')=>{const el=$(id);el.textContent=value===null?'—':value;el.className=value===null?'empty-val':kind||'normal'};
-  put('kPlanCarton',hasRows?fmtCarton(target):null);
-  put('kActualCarton',hasRows?fmtCarton(actual):null);
+  put('kPlanCarton',target===null?null:fmtCarton(target));
+  put('kActualCarton',actual===null?null:fmtCarton(actual));
   put('kAchCarton',ach===null?null:fmtNum(ach,1)+'%',ach===null?'':ach>=100?'good':'low');
-  put('kGapCarton',gap===null?null:(gap>0?'+':'')+fmtCarton(gap),gap===null?'':gap<0?'low':gap>0?'good':'normal');
+  put('kGapCarton',gap===null?null:fmtCartonGap(gap),gap===null?'':gap<0?'low':gap>0?'good':'normal');
   const bar=$('cartonBar');bar.style.width=(ach===null?0:Math.max(0,Math.min(100,ach)))+'%';bar.style.background=ach!==null&&ach<100?'#ef4444':'#10a477';
   const missing=chosen.reduce((s,r)=>s+(num(r.missing_target_count)||0)+(num(r.missing_output_count)||0),0);
   const noPlan=chosen.reduce((s,r)=>s+(num(r.zero_target_count)||0),0);
   const info=$('cartonInfo');info.className='carton-caption';
   if(state.cartonError){info.textContent='Data karton belum tersinkronisasi: '+state.cartonError;info.classList.add('warning')}
-  else if(!hasRows){info.textContent='Tidak ada data karton untuk periode/shift ini.'}
-  else if(ach===null){info.textContent='Planning nol; achievement belum dapat dihitung.';info.classList.add('warning')}
-  else if(missing||noPlan){const notes=[];if(missing)notes.push(missing+' nilai karton kosong');if(noPlan)notes.push(noPlan+' baris output tanpa target');info.textContent=notes.join(' · ');info.classList.add('warning')}
-  else info.textContent='Data aktual dari upload Excel OEE · Sheet DATA';
+  else if(!hasRows){info.textContent='Tidak ada data karton untuk periode, line dan shift ini.'}
+  else if(missing||noPlan||ach===null){const notes=[];if(missing)notes.push(missing+' nilai karton kosong');if(noPlan)notes.push(noPlan+' baris output tanpa target');if(ach===null)notes.push('Achievement belum dapat dihitung');else if(missing)notes.push('Total berdasarkan data yang tersedia');info.textContent=notes.join(' · ');info.classList.add('warning')}
+  else info.textContent='Sheet DATA Excel OEE · Planning & Actual Karton sesuai data SKU';
+  renderCartonTable(chosen,total);
 }
 
 function renderOee(periodRows,dates){const all=aggOee(periodRows);setPercent('kOee',all.value);$('oeeHint').textContent=all.complete?`Output ${fmtNum(all.output)} / Target ${fmtNum(all.target)} PCS`:'Perhitungan bobot volume belum lengkap';$('badgeTarget').textContent='Target ≥ '+cfg.target+'%';
@@ -220,14 +267,14 @@ async function load(){const token=++state.token;const date=state.date||today(),p
  const [o,w,b,c]=responses;if(o.status==='rejected')throw Error('Data OEE: '+o.reason.message);if(w.status==='rejected')throw Error('Data Waste: '+w.reason.message);
  state.lineRows=(o.value||[]).filter(r=>gedungFromLine(r.mesin)===active);state.wasteRows=(w.value||[]).filter(r=>cfg.machines.includes(String(r.mesin_id||'').trim().toUpperCase()));state.batas=b.status==='fulfilled'&&!b.value.error?(b.value.data||[]):[];
  state.cartonRows=c.status==='fulfilled'?c.value:[];state.cartonError=c.status==='rejected'?(c.reason?.message||String(c.reason)):'';
-  const inPeriod=state.lineRows.filter(r=>r.tanggal>=period.start&&r.tanggal<=period.end);const oee=renderOee(inPeriod,period),waste=renderWaste(state.wasteRows,period);renderCarton(state.cartonRows,period);renderTrend(state.lineRows,period);renderFocus(oee,waste);
+  const inPeriod=state.lineRows.filter(r=>r.tanggal>=period.start&&r.tanggal<=period.end);const oee=renderOee(inPeriod,period),waste=renderWaste(state.wasteRows,period);syncCartonLines(cartonPeriodRows(state.cartonRows,period));renderCarton(state.cartonRows,period);renderTrend(state.lineRows,period);renderFocus(oee,waste);
  const noWeight=oee.all.count>0&&!oee.all.complete;const problem=!state.schemaReady||noWeight;const message=!state.schemaReady?'Kolom target_pcs/output_pcs belum tersedia di Supabase. Jalankan SQL migrasi sekali, kemudian admin upload ulang Excel OEE terbaru.':noWeight?'Volume per-line belum lengkap untuk periode ini. Periksa hasil upload Excel DATA atau ulangi upload setelah migrasi.':'OEE gedung dihitung berbobot volume dari satu database OEE admin.';
  $('coverageText').textContent=message+' '+(b.status==='fulfilled'&&!b.value.error?'Batas waste mengikuti Index.':'Batas waste menggunakan standar Index yang tersedia.');
  if(problem)status('Data tampil, tetapi OEE gedung perlu bobot Output/Target PCS yang lengkap. '+message,'warning');else if(!inPeriod.length&&!state.wasteRows.length)status('Belum ada data OEE maupun Waste untuk gedung dan periode yang dipilih.','warning');else status('Tersinkronisasi · OEE '+(inPeriod.length?'tersedia':'belum ada')+' · Waste '+(state.wasteRows.length?'tersedia':'belum ada')+' · '+fmtDate(period.end),'ok');
  }catch(err){if(token!==state.token)return;status('Gagal memuat: '+err.message,'error');$('coverageText').textContent='Periksa jaringan, RLS Supabase, dan kolom OEE per-line.';console.error(err)}
 }
 function changeMode(m){state.mode=m;document.querySelectorAll('#modeSwitch button').forEach(x=>x.classList.toggle('active',x.dataset.mode===m));load()}
-function prepare(){$('cartonShift').addEventListener('change',e=>{state.cartonShift=e.target.value;renderCarton(state.cartonRows,selectDateRange(state.date||today(),state.mode))});document.title=cfg.title+' | DMC KOBE';$('heroTitle').textContent=cfg.title;$('buildingTarget').textContent='≥ '+cfg.target+'%';$('badgeTarget').textContent='Target ≥ '+cfg.target+'%';document.querySelectorAll('[data-gd]').forEach(a=>a.classList.toggle('active',a.dataset.gd===active));document.querySelectorAll('#modeSwitch button').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));$('datePicker').addEventListener('change',e=>{if(e.target.value){state.date=e.target.value;load()}});$('latestBtn').addEventListener('click',()=>{state.date=state.latest;$('datePicker').value=state.date;load()});$('reloadBtn').addEventListener('click',()=>load());
+function prepare(){syncCartonLines([]);$('cartonLine').addEventListener('change',e=>{state.cartonLine=e.target.value;renderCarton(state.cartonRows,selectDateRange(state.date||today(),state.mode))});$('cartonShift').addEventListener('change',e=>{state.cartonShift=e.target.value;renderCarton(state.cartonRows,selectDateRange(state.date||today(),state.mode))});document.title=cfg.title+' | DMC KOBE';$('heroTitle').textContent=cfg.title;$('buildingTarget').textContent='≥ '+cfg.target+'%';$('badgeTarget').textContent='Target ≥ '+cfg.target+'%';document.querySelectorAll('[data-gd]').forEach(a=>a.classList.toggle('active',a.dataset.gd===active));document.querySelectorAll('#modeSwitch button').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));$('datePicker').addEventListener('change',e=>{if(e.target.value){state.date=e.target.value;load()}});$('latestBtn').addEventListener('click',()=>{state.date=state.latest;$('datePicker').value=state.date;load()});$('reloadBtn').addEventListener('click',()=>load());
  if(!window.supabase?.createClient){status('Supabase library tidak tersedia. Periksa koneksi internet.','error');return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);initializeLatest().then(load)}
 prepare();
 })();
