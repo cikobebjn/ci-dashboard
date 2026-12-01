@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tonase Produksi | Bojonegoro Monitoring</title>
-<meta name="ui-version" content="modern-output-tabs-v2">
+<meta name="ui-version" content="modern-output-tabs-v3-daily">
 <style>
 :root{
     --primary:#1268e8;--primary-dark:#0748ad;--primary-soft:#eaf3ff;--accent:#7c3aed;
@@ -217,11 +217,12 @@ button,select,input{font-family:Arial,sans-serif}
         <div class="chart-head">
             <div class="chart-title">
                 <h3>Grafik Tonase Produksi</h3>
-                <p>Weekly menggunakan periode <strong>Minggu–Sabtu</strong>. Monthly menggunakan agregasi bulan kalender.</p>
+                <p>Daily per tanggal · Weekly <strong>Minggu–Sabtu</strong> · Monthly per bulan kalender.</p>
             </div>
             <div class="chart-controls">
                 <div class="period-toggle">
-                    <button type="button" id="chart-weekly-btn" class="active" onclick="switchChartMode('weekly')">Weekly</button>
+                    <button type="button" id="chart-daily-btn" class="active" onclick="switchChartMode('daily')">Daily</button>
+                    <button type="button" id="chart-weekly-btn" onclick="switchChartMode('weekly')">Weekly</button>
                     <button type="button" id="chart-monthly-btn" onclick="switchChartMode('monthly')">Monthly</button>
                 </div>
                 <div class="filter-box"><label>Dari</label><select id="chart-from" onchange="handleChartRangeChange('from')"></select></div>
@@ -235,8 +236,8 @@ button,select,input{font-family:Arial,sans-serif}
         </div>
         <div class="chart-summary">
             <div class="chart-summary-box"><span>Total periode</span><strong id="chart-total">—</strong></div>
-            <div class="chart-summary-box"><span>Rata-rata / periode</span><strong id="chart-average">—</strong></div>
-            <div class="chart-summary-box"><span>Periode tertinggi</span><strong id="chart-peak">—</strong></div>
+            <div class="chart-summary-box"><span id="chart-average-label">Rata-rata / hari</span><strong id="chart-average">—</strong></div>
+            <div class="chart-summary-box"><span id="chart-peak-label">Hari tertinggi</span><strong id="chart-peak">—</strong></div>
         </div>
         <div class="chart-wrap" id="chart-wrap"><canvas id="tonase-chart"></canvas><div class="chart-tooltip" id="tonase-chart-tooltip"></div></div>
         <div class="chart-foot"><span><i class="legend-dot"></i>Tonase produksi</span><span id="chart-range-label"></span></div>
@@ -312,9 +313,14 @@ const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let parsedData=null;
 let currentData=null;
-let chartMode='weekly';
-let chartSeries={weekly:[],monthly:[]};
-let chartRange={weekly:{from:0,to:0},monthly:{from:0,to:0}};
+let chartMode='daily';
+const CHART_MODES={
+    daily:{label:'Daily',rangeLabel:'Daily',visible:14,averageLabel:'Rata-rata / hari',peakLabel:'Hari tertinggi'},
+    weekly:{label:'Weekly (Minggu-Sabtu)',rangeLabel:'Weekly · Sunday–Saturday',visible:8,averageLabel:'Rata-rata / minggu',peakLabel:'Minggu tertinggi'},
+    monthly:{label:'Monthly',rangeLabel:'Monthly',visible:6,averageLabel:'Rata-rata / bulan',peakLabel:'Bulan tertinggi'}
+};
+let chartSeries={daily:[],weekly:[],monthly:[]};
+let chartRange={daily:{from:0,to:0},weekly:{from:0,to:0},monthly:{from:0,to:0}};
 let chartResizeTimer=null;
 let chartHoverIndex=-1;
 let chartHitBars=[];
@@ -526,6 +532,18 @@ function computeMonthlyKpi(rows){
     if(!rows.length)return null;const lastDate=dateFromStr(rows[rows.length-1].tanggal);const y=lastDate.getFullYear(),m=lastDate.getMonth();const selected=rows.filter(r=>{const d=dateFromStr(r.tanggal);return d.getFullYear()===y&&d.getMonth()===m});return{value:selected.reduce((s,r)=>s+r.tonase,0),year:y,month:m,days:selected.length};
 }
 
+function buildDailySeries(rows){
+    // tonase_harian sudah berisi agregat per tanggal; jangan membuat angka nol untuk tanggal tanpa data.
+    const map=new Map();
+    rows.forEach(r=>{
+        if(!r?.tanggal)return;
+        const key=r.tanggal;
+        map.set(key,(map.get(key)||0)+safeNum(r.tonase));
+    });
+    return [...map.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({
+        key,start:key,end:key,value,count:1,label:fmtDate(key),axisLabel:fmtDateShort(key),detail:HARI[dateFromStr(key).getDay()]
+    }));
+}
 function buildWeeklySeries(rows){
     const map=new Map();
     rows.forEach(r=>{const start=startOfSundayWeek(r.tanggal);if(!map.has(start))map.set(start,{key:start,start,end:addDaysStr(start,6),value:0,count:0,lastDate:r.tanggal});const o=map.get(start);o.value+=Number(r.tonase)||0;o.count++;if(r.tanggal>o.lastDate)o.lastDate=r.tanggal});
@@ -550,20 +568,26 @@ function tampilkanData(d){
 
     if(Array.isArray(d.outputRows)){outputSummaryRows=d.outputRows;const badge=document.getElementById('output-source');if(badge)badge.textContent='Sumber: Excel terbaru';populateOutputYears();renderOutputTable();}
     else if(outputSummaryRows?.length){populateOutputYears();renderOutputTable();}
-    chartSeries.weekly=buildWeeklySeries(rows);chartSeries.monthly=buildMonthlySeries(rows);initChartRanges();populateChartSelectors();renderTonaseChart();
+    chartSeries.daily=buildDailySeries(rows);chartSeries.weekly=buildWeeklySeries(rows);chartSeries.monthly=buildMonthlySeries(rows);initChartRanges();populateChartSelectors();renderTonaseChart();
 }
 
 function initChartRanges(){
-    ['weekly','monthly'].forEach(mode=>{const n=chartSeries[mode].length;if(!n){chartRange[mode]={from:0,to:0};return}const visible=mode==='weekly'?Math.min(8,n):Math.min(6,n);chartRange[mode]={from:Math.max(0,n-visible),to:n-1}})
+    Object.keys(CHART_MODES).forEach(mode=>{const n=chartSeries[mode].length;if(!n){chartRange[mode]={from:0,to:0};return}const visible=Math.min(CHART_MODES[mode].visible,n);chartRange[mode]={from:Math.max(0,n-visible),to:n-1}})
 }
 function populateChartSelectors(){
     const data=chartSeries[chartMode],from=document.getElementById('chart-from'),to=document.getElementById('chart-to');
     from.innerHTML='';to.innerHTML='';data.forEach((d,i)=>{const text=d.label;from.add(new Option(text,i));to.add(new Option(text,i))});
     const r=chartRange[chartMode];if(data.length){from.value=String(Math.min(r.from,data.length-1));to.value=String(Math.min(r.to,data.length-1))}
 }
-function switchChartMode(mode){chartMode=mode;document.getElementById('chart-weekly-btn').classList.toggle('active',mode==='weekly');document.getElementById('chart-monthly-btn').classList.toggle('active',mode==='monthly');populateChartSelectors();renderTonaseChart()}
-function handleChartRangeChange(changed){const data=chartSeries[chartMode];if(!data.length)return;let from=Number(document.getElementById('chart-from').value),to=Number(document.getElementById('chart-to').value);if(from>to){if(changed==='from')to=from;else from=to}chartRange[chartMode]={from,to};document.getElementById('chart-from').value=String(from);document.getElementById('chart-to').value=String(to);renderTonaseChart()}
-function resetChartRange(){const n=chartSeries[chartMode].length;if(!n)return;const visible=chartMode==='weekly'?Math.min(8,n):Math.min(6,n);chartRange[chartMode]={from:Math.max(0,n-visible),to:n-1};populateChartSelectors();renderTonaseChart()}
+function clearChartHover(){chartHoverIndex=-1;document.getElementById('tonase-chart-tooltip')?.classList.remove('show')}
+function switchChartMode(mode){
+    if(!Object.prototype.hasOwnProperty.call(CHART_MODES,mode))return;
+    chartMode=mode;clearChartHover();
+    Object.keys(CHART_MODES).forEach(m=>document.getElementById(`chart-${m}-btn`).classList.toggle('active',m===mode));
+    populateChartSelectors();renderTonaseChart();
+}
+function handleChartRangeChange(changed){const data=chartSeries[chartMode];if(!data.length)return;let from=Number(document.getElementById('chart-from').value),to=Number(document.getElementById('chart-to').value);if(from>to){if(changed==='from')to=from;else from=to}chartRange[chartMode]={from,to};document.getElementById('chart-from').value=String(from);document.getElementById('chart-to').value=String(to);clearChartHover();renderTonaseChart()}
+function resetChartRange(){const n=chartSeries[chartMode].length;if(!n)return;const visible=Math.min(CHART_MODES[chartMode].visible,n);chartRange[chartMode]={from:Math.max(0,n-visible),to:n-1};clearChartHover();populateChartSelectors();renderTonaseChart()}
 function selectedChartSeries(){const data=chartSeries[chartMode];if(!data.length)return[];const r=chartRange[chartMode];return data.slice(Math.max(0,r.from),Math.min(data.length-1,r.to)+1)}
 
 function bindTonaseChartInteraction(canvas){
@@ -605,12 +629,12 @@ function bindTonaseChartInteraction(canvas){
         if(!bar || !tooltip) return;
         const item=bar.item;
         const title=item.label;
-        const period=chartMode==='weekly' ? item.detail : item.detail;
+        const period=item.detail;
         tooltip.innerHTML=`
             <div class="tt-title">${title}</div>
             <div class="tt-period">${period}</div>
             <div class="tt-row"><span>Tonase</span><strong>${fmtTon(item.value)} ton</strong></div>
-            <div class="tt-row"><span>Hari produksi</span><strong>${item.count||0} hari</strong></div>`;
+            ${chartMode==='daily'?'':`<div class="tt-row"><span>Hari produksi</span><strong>${item.count||0} hari</strong></div>`}`;
         const tw=tooltip.offsetWidth||210, th=tooltip.offsetHeight||90;
         let left=x+16, top=y-th-10;
         if(left+tw>wrap.clientWidth-8) left=x-tw-16;
@@ -660,10 +684,10 @@ function renderTonaseChart(){
     }
 
     const band=plotW/data.length;
-    const barW=Math.max(8,Math.min(52,band*.5));
+    const barW=Math.max(0.5,Math.min(52,band*.56));
     const maxLabels=Math.max(5,Math.floor(plotW/72));
     const labelStep=Math.max(1,Math.ceil(data.length/maxLabels));
-    const showAllValues=data.length<=14;
+    const showAllValues=data.length<=14&&(chartMode!=='daily'||band>=48);
     chartHitBars=[];
 
     data.forEach((item,i)=>{
@@ -688,7 +712,7 @@ function renderTonaseChart(){
         const showLabel=(i%labelStep===0)||i===data.length-1||hovered;
         if(showLabel){
             ctx.fillStyle=hovered?'#1e293b':'#60718a';ctx.font=hovered?'800 10px Arial, sans-serif':'700 10px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
-            const shortLabel=chartMode==='weekly' ? item.label.replace(/\s*\/\s*/,' / ') : item.label;
+            const shortLabel=chartMode==='daily' ? (data[0].key.slice(0,4)!==data[data.length-1].key.slice(0,4)?item.label:item.axisLabel) : chartMode==='weekly' ? item.label.replace(/\s*\/\s*/,' / ') : item.label;
             ctx.fillText(shortLabel,x+barW/2,bottom+17);
         }
 
@@ -709,13 +733,20 @@ function renderTonaseChart(){
 function updateChartSummary(data){
     const total=data.reduce((s,d)=>s+d.value,0),avg=data.length?total/data.length:0,peak=data.length?data.reduce((a,b)=>a.value>b.value?a:b):null;
     document.getElementById('chart-total').innerHTML=data.length?`${fmtTon(total)}<small> ton</small>`:'—';document.getElementById('chart-average').innerHTML=data.length?`${fmtTon(avg)}<small> ton</small>`:'—';document.getElementById('chart-peak').innerHTML=peak?`${peak.label}<small> · ${fmtTon(peak.value)} ton</small>`:'—';
-    document.getElementById('chart-range-label').textContent=data.length?`${chartMode==='weekly'?'Weekly · Sunday–Saturday':'Monthly'} · ${data[0].label} s.d. ${data[data.length-1].label}`:'';
+    const mode=CHART_MODES[chartMode];
+    document.getElementById('chart-average-label').textContent=mode.averageLabel;
+    document.getElementById('chart-peak-label').textContent=mode.peakLabel;
+    document.getElementById('chart-range-label').textContent=data.length?`${mode.rangeLabel} · ${data[0].label} s.d. ${data[data.length-1].label}${chartMode==='daily'?` · ${data.length} hari data`:''}`:'';
 }
 
 function selectedDailyRowsForExport(){
     if(!currentData?.rows?.length)return[];
     const periods=selectedChartSeries();
     if(!periods.length)return[];
+    if(chartMode==='daily'){
+        const dates=new Set(periods.map(p=>p.key));
+        return currentData.rows.filter(r=>dates.has(r.tanggal));
+    }
     if(chartMode==='weekly'){
         const starts=new Set(periods.map(p=>p.start));
         return currentData.rows.filter(r=>starts.has(startOfSundayWeek(r.tanggal)));
@@ -735,10 +766,10 @@ function exportTonaseExcel(){
     const dailyRows=selectedDailyRowsForExport();
 
     const summaryRows=periods.map(p=>({
-        'Mode':chartMode==='weekly'?'Weekly (Sun-Sat)':'Monthly',
+        'Mode':CHART_MODES[chartMode].label,
         'Periode':p.label,
-        'Tanggal Mulai':chartMode==='weekly'?p.start:(p.key+'-01'),
-        'Tanggal Selesai':chartMode==='weekly'?p.end:localDateToStr(new Date(p.year,p.month+1,0)),
+        'Tanggal Mulai':chartMode==='monthly'?(p.key+'-01'):p.start,
+        'Tanggal Selesai':chartMode==='monthly'?localDateToStr(new Date(p.year,p.month+1,0)):p.end,
         'Hari Produksi':p.count||0,
         'Tonase (ton)':Number(Number(p.value||0).toFixed(3))
     }));
@@ -754,7 +785,7 @@ function exportTonaseExcel(){
     const total=periods.reduce((s,p)=>s+Number(p.value||0),0);
     const metadata=[
         ['BOJONEGORO TONASE EXPORT',''],
-        ['Mode',chartMode==='weekly'?'Weekly (Minggu-Sabtu)':'Monthly'],
+        ['Mode',CHART_MODES[chartMode].label],
         ['Periode',`${periods[0].label} s.d. ${periods[periods.length-1].label}`],
         ['Total Tonase',Number(total.toFixed(3))],
         ['Jumlah Periode',periods.length],
@@ -774,7 +805,7 @@ function exportTonaseExcel(){
 
     const first=periods[0]?.label?.replace(/[^A-Za-z0-9_-]+/g,'_')||'periode';
     const last=periods[periods.length-1]?.label?.replace(/[^A-Za-z0-9_-]+/g,'_')||'periode';
-    const mode=chartMode==='weekly'?'Weekly':'Monthly';
+    const mode=chartMode.charAt(0).toUpperCase()+chartMode.slice(1);
     XLSX.writeFile(wb,`Tonase_Bojonegoro_${mode}_${first}_to_${last}.xlsx`);
 }
 
