@@ -1754,7 +1754,7 @@ body::after {
     .dor-core-name{font-size:13px;}
     .dor-core-id{font-size:10px;}
 }
-.dor-policy-stack{display:grid;grid-template-rows:repeat(3,auto);align-content:start;gap:14px;min-width:0;}
+.dor-policy-stack{display:grid;grid-template-rows:repeat(2,auto);align-content:start;gap:14px;min-width:0;}
 .dor-policy-card{
     min-width:0;position:relative;overflow:hidden;
     border:1px solid #e4eaf3;border-radius:20px;
@@ -1767,10 +1767,9 @@ body::after {
 .dor-policy-body p + p{margin-top:11px;}
 @media(min-width:901px) and (max-width:1250px) {
     .dor-values-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);}
-    .dor-policy-stack{grid-column:1 / -1;grid-template-columns:1.4fr 1fr;grid-template-rows:repeat(2,auto);}
-    .dor-policy-stack .quality{grid-column:1;grid-row:1 / span 2;}
+    .dor-policy-stack{grid-column:1 / -1;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto;}
+    .dor-policy-stack .quality{grid-column:1;grid-row:1;}
     .dor-policy-stack .halal{grid-column:2;grid-row:1;}
-    .dor-policy-stack .purpose{grid-column:2;grid-row:2;}
 }
 @media(max-width:900px) {
     .dor-policy-stack{grid-template-columns:1fr;grid-template-rows:auto;}
@@ -2055,6 +2054,48 @@ body::after {
 @media(max-width:900px){#fmGasCard{padding:19px}#fmGasCard .fm-gas-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#fmGasCard{padding:15px;border-radius:17px}#fmGasCard .fm-gas-controls{width:100%;align-items:flex-end}#fmGasCard .fm-gas-controls>div{flex:1;min-width:130px}#fmGasCard select{width:100%;min-width:0}#fmGasCard .fm-gas-link{flex:1 1 100%}#fmGasCard .fm-gas-metric{padding:11px}#fmGasCard .fm-gas-metric strong{font-size:20px}}
 </style>
+<style id="cost-period-revision-20261201">
+.cost-material-card .cost-period-toggle {margin-bottom:7px;}
+.cost-material-card .cost-period-select {display:block;width:100%;min-height:32px;margin:0 0 10px;padding:5px 7px;border:1px solid #dce5f0;border-radius:9px;background:#f8fbff;color:#51637e;font:inherit;font-size:10px;font-weight:650;cursor:pointer;}
+.cost-material-card .cost-period-select:focus-visible {outline:2px solid #93c5fd;outline-offset:2px;}
+.cost-material-card .cost-period-select:disabled {opacity:.65;cursor:default;}
+.cost-material-card .cost-period-note {margin-top:7px;font-size:9px;line-height:1.4;color:#8794a9;overflow-wrap:anywhere;}
+@media(max-width:640px){.cost-material-card .cost-period-select{min-height:38px;font-size:12px;}}
+</style>
+<style id="dor-purpose-first">
+/* KOBE Purpose is the first reading in the DOR opening. */
+.dor-values-grid > .purpose {
+    grid-column:1 / -1;
+    min-width:0;
+    border:1px solid #d7e3f4;
+    border-radius:20px;
+    background:linear-gradient(135deg,#ffffff 0%,#eef4ff 100%);
+}
+.dor-values-grid > .purpose .dor-card-band {
+    box-sizing:border-box;
+    width:100%;
+    margin:0;
+    padding:0 20px;
+    border-radius:0;
+    justify-content:center;
+    background:linear-gradient(135deg,#142c78,#0d1f5c);
+    font-size:17px;
+    min-height:52px;
+}
+.dor-values-grid > .purpose .dor-policy-body {
+    padding:22px 32px;
+    text-align:center;
+    color:#16214a;
+    font-size:clamp(16px,1.5vw,22px);
+    font-weight:750;
+    line-height:1.55;
+}
+@media(max-width:640px) {
+    .dor-values-grid > .purpose {border-radius:17px;}
+    .dor-values-grid > .purpose .dor-card-band {min-height:46px;font-size:15px;}
+    .dor-values-grid > .purpose .dor-policy-body {padding:18px 16px;font-size:16px;}
+}
+</style>
 </head>
 <body>
 <!-- Sidebar navigation is rendered and styled exclusively by sidebar.js. -->
@@ -2119,19 +2160,26 @@ body::after {
         </div>
     </details>
 
-    <details class="dor-opening dor-collapsible" id="dor-opening" aria-label="Pembukaan DOR: visi, misi, core values, kebijakan mutu, kebijakan halal dan KOBE Purpose">
+    <details class="dor-opening dor-collapsible" id="dor-opening" aria-label="Pembukaan DOR: KOBE Purpose, visi, misi, core values, kebijakan mutu dan kebijakan halal">
         <summary class="dor-opening-head dor-toggle-summary">
             <div>
                 <div class="dor-opening-kicker">Daily Operational Review Opening</div>
-                <h2>Visi, Misi, Core Values &amp; Kebijakan</h2>
+                <h2>KOBE Purpose, Visi, Misi, Core Values &amp; Kebijakan</h2>
             </div>
             <div class="dor-toggle-trailing">
-                <p class="dor-opening-sub">Visi, misi, nilai inti, kebijakan perusahaan, dan KOBE Purpose.</p>
+                <p class="dor-opening-sub">KOBE Purpose, visi, misi, nilai inti, dan kebijakan perusahaan.</p>
                 <span class="dor-toggle-pill"><span class="dor-toggle-closed">Buka</span><span class="dor-toggle-open">Tutup</span><span class="dor-toggle-chevron" aria-hidden="true"></span></span>
             </div>
         </summary>
 
         <div class="dor-values-grid">
+            <article class="dor-policy-card purpose" aria-label="KOBE Purpose">
+                <div class="dor-card-band blue"><span class="dor-band-icon">◎</span><span>KOBE Purpose</span></div>
+                <div class="dor-policy-body">
+                    <p>Berkembang dengan berkesinambungan agar menjadi tempat yang nyaman untuk karyawan, keluarga karyawan, lingkungan sekitar dan memberikan dampak besar yang positif kepada kemanusiaan.</p>
+                </div>
+            </article>
+
             <div class="dor-vm-stack">
                 <article class="dor-vm-card">
                     <div class="dor-card-band blue"><span class="dor-band-icon">◎</span><span>Company Vision</span></div>
@@ -2167,12 +2215,6 @@ body::after {
                     <div class="dor-card-band red"><span class="dor-band-icon">◎</span><span>Kebijakan Halal</span></div>
                     <div class="dor-policy-body">
                         <p>Kami bertekad untuk menghasilkan produk yang aman, baik dan halal sesuai dengan Syariat Islam dengan menjalankan Sistem Jaminan Halal.</p>
-                    </div>
-                </article>
-                <article class="dor-policy-card purpose" aria-label="KOBE Purpose">
-                    <div class="dor-card-band blue"><span class="dor-band-icon">◎</span><span>KOBE Purpose</span></div>
-                    <div class="dor-policy-body">
-                        <p>Berkembang dengan berkesinambungan agar menjadi tempat yang nyaman untuk karyawan, keluarga karyawan, lingkungan sekitar dan memberikan dampak besar yang positif kepada kemanusiaan.</p>
                     </div>
                 </article>
             </div>
@@ -2252,13 +2294,15 @@ body::after {
         <div class="card cost-material-card kpi-link-card" role="link" tabindex="0" aria-label="Buka detail Cost Material per Ton" data-href="cost-material.html" onclick="openKpiCard(event,this)" onkeydown="openKpiCardKey(event,this)">
             <h3>💰 Cost Material / Ton</h3>
             <div class="cost-period-toggle">
-                <button type="button" class="period-btn active" id="btn-cost-weekly" onclick="switchCostPeriod('weekly')">Mingguan</button>
-                <button type="button" class="period-btn" id="btn-cost-monthly" onclick="switchCostPeriod('monthly')">Bulanan</button>
+                <button type="button" class="period-btn active" id="btn-cost-weekly" aria-pressed="true" onclick="switchCostPeriod('weekly')">Mingguan</button>
+                <button type="button" class="period-btn" id="btn-cost-monthly" aria-pressed="false" onclick="switchCostPeriod('monthly')">Bulanan</button>
             </div>
+            <select class="cost-period-select" id="cost-period-select" aria-label="Pilih periode Cost Material" onchange="onCostPeriodChange(this.value)" disabled><option value="">Ikuti filter tanggal</option></select>
             <div class="value loading" id="val-cost-total">...</div>
             <div class="card-date" id="date-cost"></div>
             <span class="target-badge" id="cost-target-badge">Target: ≤ Rp 28.000/ton</span>
             <table class="waste-detail-table" id="cost-detail-table"><tbody></tbody></table>
+            <div class="cost-period-note" id="cost-period-note" hidden></div>
         </div>
     </div>
 
@@ -2696,6 +2740,10 @@ let lastLoadedData = {
 // diambil. Dipakai oleh toggle Mingguan / Bulanan di kartu Ringkasan.
 let costCardStats = { weekly: null, monthly: null };
 let costCardPeriod = 'weekly';
+let costRowsAll = [];
+let costPeriodSelection = {weekly:'',monthly:''};
+let costLoadPhase = 'idle';
+let costLoadToken = 0;
 
 // ── OEE Weekly / Monthly (kartu Ringkasan) ──
 // Dihitung dari tabel oee_daily, independen dari filter tanggal Ringkasan.
@@ -2831,6 +2879,7 @@ function gantiRentang(useLatestOee = false) {
 
     oeeUseLatestDate = Boolean(useLatestOee);
     startDate = s; endDate = e;
+    resetCostPeriodSelection();
     document.getElementById('filter-date-start').value = s;
     document.getElementById('filter-date-end').value = e;
 
@@ -3128,6 +3177,7 @@ async function loadData(sDate, eDate) {
     // OEE dipisahkan supaya data OEE tetap benar meski tanggal terakhir Waste berbeda.
     // Tidak memblokir pemuatan KPI lainnya.
     loadOeeCard(sDate, eDate);
+    loadCostMaterial(); // Independent request; refresh with date filter immediately.
 
     // ── Tonase — total dalam rentang tanggal ──
     const { data: tonRows } = await db
@@ -3328,9 +3378,6 @@ async function loadData(sDate, eDate) {
 
     // ── Waste Proses ──
     await loadWasteProses(sDate, eDate);
-
-    // ── Cost Material per Week ──
-    await loadCostMaterial();
 
     // ── Extruder ──
     await loadExtruder(sDate, eDate);
@@ -5177,136 +5224,215 @@ async function loadWasteProses(sDate, eDate) {
     scheduleWasteCardHeightSync();
 }
 
-// Menghitung ringkasan (ratio Rp/ton) dari sekumpulan baris cost_material_weekly.
+// ===== Cost Material / Ton: separate period selection, based on Index end date =====
+// Weekly: Excel WEEKNUM(date,1); Sunday-Saturday. Monthly: full weekly records
+// grouped by local Thursday, retaining the existing reporting convention.
+function costWeekKey(tahun, minggu) {
+    return `${Number(tahun)}-${Number(minggu)}`;
+}
+function costWeekKeyFromDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return '';
+    const [y,m,d] = date.split('-').map(Number);
+    const day = Date.UTC(y,m-1,d);
+    const jan1 = Date.UTC(y,0,1);
+    const days = Math.floor((day-jan1)/86400000);
+    const week = Math.floor((days + new Date(jan1).getUTCDay()) / 7) + 1;
+    return costWeekKey(y,week);
+}
+function costMonthKey(row) {
+    const thursday = sundayWeekThursday(row.tahun,row.minggu_ke);
+    return `${thursday.getFullYear()}-${String(thursday.getMonth()+1).padStart(2,'0')}`;
+}
+function costMonthLabel(key) {
+    const [y,m] = String(key).split('-').map(Number);
+    return `${NAMA_BULAN_ID[m-1] || ''} ${y}`.trim();
+}
+function costWeekLabel(key) {
+    const [y,w] = String(key).split('-').map(Number);
+    return `Week ${w} / ${y}`;
+}
+function costPeriodSort(a,b) {
+    const [ay,ap] = a.split('-').map(Number);
+    const [by,bp] = b.split('-').map(Number);
+    return (by-ay)||(bp-ap);
+}
+function costDefaultKey(period) {
+    const date = endDate || startDate;
+    if (date) return period === 'monthly' ? date.slice(0,7) : costWeekKeyFromDate(date);
+    const latest = costRowsAll[0];
+    return latest ? (period === 'monthly' ? costMonthKey(latest) : costWeekKey(latest.tahun,latest.minggu_ke)) : '';
+}
+function costActiveKey(period) {
+    return costPeriodSelection[period] || costDefaultKey(period);
+}
+function costRowsForKey(period,key) {
+    if (!key) return [];
+    return costRowsAll.filter(r => (period === 'monthly' ? costMonthKey(r) : costWeekKey(r.tahun,r.minggu_ke)) === key);
+}
+function costNum(value) {
+    if (value === null || value === undefined || value === '') return 0;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+}
+// Preserve the operational workbook ratio, including the existing x1000 factor.
+// Monthly = SUM(cost) / (SUM(tonase) x 1000), never an average of weekly ratios.
 function hitungRatioCost(rows) {
-    const totalPkg = rows.reduce((s, r) => s + (r.packaging_value || 0), 0);
-    const totalRaw = rows.reduce((s, r) => s + (r.raw_material_value || 0), 0);
-    const totalSfg = rows.reduce((s, r) => s + (r.sfg_value || 0), 0);
-    const totalTon = rows.reduce((s, r) => s + (r.tonase || 0), 0);
-    const target   = rows.length ? (rows[rows.length - 1].target_cost_per_ton || 28000) : 28000;
-    return {
-        pkgRatio: totalTon ? totalPkg / (totalTon * 1000) : 0,
-        rawRatio: totalTon ? totalRaw / (totalTon * 1000) : 0,
-        sfgRatio: totalTon ? totalSfg / (totalTon * 1000) : 0,
-        totalRatio: totalTon ? (totalPkg + totalRaw + totalSfg) / (totalTon * 1000) : 0,
-        target,
-    };
+    if (!rows.length) return null;
+    const sorted = [...rows].sort((a,b)=>Number(b.tahun)-Number(a.tahun)||Number(b.minggu_ke)-Number(a.minggu_ke));
+    const totalPkg = sorted.reduce((s,r)=>s+costNum(r.packaging_value),0);
+    const totalRaw = sorted.reduce((s,r)=>s+costNum(r.raw_material_value),0);
+    const totalSfg = sorted.reduce((s,r)=>s+costNum(r.sfg_value),0);
+    const totalTon = sorted.reduce((s,r)=>s+costNum(r.tonase),0);
+    const validTon = totalTon > 0 && sorted.every(r => r.tonase !== null && r.tonase !== undefined && String(r.tonase).trim() !== '' && Number.isFinite(Number(r.tonase)) && Number(r.tonase)>=0);
+    // Latest weekly target within the selected period, not an unrelated month.
+    const latestTarget = Number(sorted[0].target_cost_per_ton);
+    const target = Number.isFinite(latestTarget) && latestTarget > 0 ? latestTarget : 28000;
+    const ratio = value => validTon ? value / (totalTon * 1000) : null;
+    return {pkgRatio:ratio(totalPkg),rawRatio:ratio(totalRaw),sfgRatio:ratio(totalSfg),totalRatio:ratio(totalPkg+totalRaw+totalSfg),target,totalTon};
 }
-
-// Menampilkan salah satu ringkasan (weekly/monthly) yang sudah dihitung ke kartu Ringkasan.
-function renderCostCard(period) {
-    const stats = costCardStats[period];
-    const totalEl     = document.getElementById('val-cost-total');
-    const dateEl       = document.getElementById('date-cost');
-    const badgeEl      = document.getElementById('cost-target-badge');
-    const detailTbody  = document.querySelector('#cost-detail-table tbody');
-
-    if (!stats) {
-        totalEl.textContent = '—'; totalEl.className = 'value';
-        dateEl.textContent = 'Belum ada data';
-        badgeEl.textContent = 'Target: ≤ Rp 28.000/ton';
-        detailTbody.innerHTML = '';
-        return;
+function resetCostPeriodSelection() {
+    costPeriodSelection = {weekly:'',monthly:''};
+}
+function syncCostPeriodPicker() {
+    const select = document.getElementById('cost-period-select');
+    if (!select) return;
+    const period = costCardPeriod;
+    const keyFn = period === 'monthly' ? costMonthKey : r=>costWeekKey(r.tahun,r.minggu_ke);
+    const labelFn = period === 'monthly' ? costMonthLabel : costWeekLabel;
+    const keys = [...new Set(costRowsAll.map(keyFn))].sort(costPeriodSort);
+    const defaultKey = costDefaultKey(period);
+    const automatic = new Option((endDate || startDate ? 'Ikuti filter' : 'Terbaru') + (defaultKey ? ' \u00b7 '+labelFn(defaultKey) : ''),'');
+    select.replaceChildren(automatic,...keys.map(key=>new Option(labelFn(key),key)));
+    if (costPeriodSelection[period] && !keys.includes(costPeriodSelection[period])) costPeriodSelection[period] = '';
+    select.value = costPeriodSelection[period];
+    select.disabled = costLoadPhase !== 'ready' || !keys.length;
+}
+function rebuildCostCardStats() {
+    syncCostPeriodPicker();
+    for (const period of ['weekly','monthly']) {
+        const key = costActiveKey(period);
+        const rows = costRowsForKey(period,key);
+        const stats = hitungRatioCost(rows);
+        let label = key ? (period === 'monthly' ? costMonthLabel(key) : costWeekLabel(key)) : '';
+        let note = '';
+        if (period === 'weekly' && key) {
+            const [y,w] = key.split('-').map(Number);
+            const wr = sundayWeekRangeFromNumber(y,w);
+            label += ' \u00b7 '+fmtRange(wr.start,wr.end);
+        }
+        if (period === 'monthly' && key) {
+            const weeks = [...new Set(rows.map(r=>costWeekKey(r.tahun,r.minggu_ke)))].sort((a,b)=>-costPeriodSort(a,b));
+            const weekNames = weeks.map(k=>'W'+k.split('-')[1]);
+            label += ` (${weeks.length} minggu)`;
+            note = weekNames.length ? `${weekNames.join(', ')} \u00b7 Basis bulan: Kamis` : 'Basis bulan: Kamis';
+        }
+        costCardStats[period] = {stats,label,note};
     }
-
-    totalEl.innerHTML = Math.round(stats.totalRatio).toLocaleString('id-ID') + '<span class="kpi-unit"> /ton</span>';
-    totalEl.className = 'value ' + (stats.totalRatio <= stats.target ? 'good' : 'low');
-    dateEl.textContent = stats.label;
-    badgeEl.textContent = `Target: ≤ Rp ${Math.round(stats.target).toLocaleString('id-ID')}/ton`;
-
-    detailTbody.innerHTML = `
-        <tr><td class="mesin-name">Packaging Material</td><td class="waste-val">${fmtRupiah(stats.pkgRatio)}</td></tr>
-        <tr><td class="mesin-name">Raw Material</td><td class="waste-val">${fmtRupiah(stats.rawRatio)}</td></tr>
-        <tr><td class="mesin-name">SFG</td><td class="waste-val">${fmtRupiah(stats.sfgRatio)}</td></tr>
-    `;
-}
-
-// Dipanggil dari tombol toggle Mingguan / Bulanan di kartu Ringkasan.
-function switchCostPeriod(period) {
-    costCardPeriod = period;
-    document.getElementById('btn-cost-weekly').classList.toggle('active', period === 'weekly');
-    document.getElementById('btn-cost-monthly').classList.toggle('active', period === 'monthly');
-    renderCostCard(period);
-}
-
-// ── Cost Material per Week (Simulasi Ratio COGM) ──
-// Ratio mengikuti workbook operasional: value / (tonase * 1000). Total Actual Cost dari SAP dibagi kg produksi ekuivalen.
-// Tabel ini per-minggu dan tidak terikat pada filter tanggal harian.
-// Diambil lebih dari 8 minggu (limit 15) supaya cukup data untuk menghitung
-// agregat bulan berjalan (kartu Ringkasan → toggle Bulanan) tanpa mengubah
-// tabel tren mingguan di bawah, yang tetap menampilkan 8 minggu terakhir.
-async function loadCostMaterial() {
-    const { data: rowsRaw } = await db
-        .from('cost_material_weekly')
-        .select('*')
-        .order('tahun', { ascending: false })
-        .order('minggu_ke', { ascending: false })
-        .limit(15);
-
-    const rowsDesc = rowsRaw || [];
-    const rows = rowsDesc.slice(0, 8); // 8 minggu terakhir untuk tabel tren
-
-    lastLoadedData.costMaterial = rows;
-
-    const tbody       = document.getElementById('tbl-cost-body');
-    const titleWeek    = document.getElementById('title-cost-week');
-
-    if (rowsDesc.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#9ca3af; padding:20px;">Belum ada data cost material</td></tr>';
-        titleWeek.textContent = '';
-        costCardStats = { weekly: null, monthly: null };
-        renderCostCard(costCardPeriod);
-        return;
-    }
-
-    // ── Ringkasan Mingguan: data minggu terbaru saja ──
-    const latest = rowsDesc[0];
-    const weeklyStat = hitungRatioCost([latest]);
-    const latestWeekRange = sundayWeekRangeFromNumber(latest.tahun, latest.minggu_ke);
-    weeklyStat.label = `Week ${latest.minggu_ke} / ${latest.tahun} · ${fmtDate(latestWeekRange.start)} — ${fmtDate(latestWeekRange.end)}`;
-    costCardStats.weekly = weeklyStat;
-
-    // ── Ringkasan Bulanan: semua minggu (dari 15 yg diambil) yang jatuh di bulan
-    //    kalender yang sama dengan minggu terbaru. Bulan pemilik week ditentukan
-    //    dari hari Kamis pada rentang Minggu–Sabtu (sesuai WEEKNUM(...,1)). ──
-    const latestThu = sundayWeekThursday(latest.tahun, latest.minggu_ke);
-    const latestMonthKey = `${latestThu.getUTCFullYear()}-${latestThu.getUTCMonth()}`;
-    const monthRows = rowsDesc.filter(r => {
-        const thu = sundayWeekThursday(r.tahun, r.minggu_ke);
-        return `${thu.getUTCFullYear()}-${thu.getUTCMonth()}` === latestMonthKey;
-    });
-    const monthlyStat = hitungRatioCost(monthRows);
-    monthlyStat.label = `${NAMA_BULAN_ID[latestThu.getUTCMonth()]} ${latestThu.getUTCFullYear()} (${monthRows.length} minggu)`;
-    costCardStats.monthly = monthlyStat;
-
     renderCostCard(costCardPeriod);
-
-    titleWeek.textContent = `— Week ${rows[rows.length - 1].minggu_ke} s.d. Week ${latest.minggu_ke} / ${latest.tahun}`;
-
-    // Tabel tren mingguan, urut dari minggu terlama ke terbaru (kiri ke kanan waktu berjalan)
-    const rowsAsc = [...rows].reverse();
-    tbody.innerHTML = '';
-    rowsAsc.forEach(r => {
-        const pkgRatio = r.tonase ? (r.packaging_value || 0) / (r.tonase * 1000) : 0;
-        const rawRatio = r.tonase ? (r.raw_material_value || 0) / (r.tonase * 1000) : 0;
-        const sfgRatio = r.tonase ? (r.sfg_value || 0) / (r.tonase * 1000) : 0;
-        const totalValue = (r.packaging_value || 0) + (r.raw_material_value || 0) + (r.sfg_value || 0);
-        const totalRatio = r.tonase ? totalValue / (r.tonase * 1000) : 0;
-        const rTarget = r.target_cost_per_ton || 28000;
-        const isOver = totalRatio > rTarget;
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>Week ${r.minggu_ke} / ${r.tahun}<div style="margin-top:3px;color:#94a3b8;font-size:10px;font-weight:500;">${(()=>{const w=sundayWeekRangeFromNumber(r.tahun,r.minggu_ke);return `${fmtDate(w.start)} — ${fmtDate(w.end)}`;})()}</div></td>
-            <td>${(r.tonase || 0).toLocaleString('id-ID')}</td>
-            <td>${fmtRupiah(pkgRatio)}</td>
-            <td>${fmtRupiah(rawRatio)}</td>
-            <td>${fmtRupiah(sfgRatio)}</td>
-            <td class="total-col ${isOver ? 'low' : 'good'}">${fmtRupiah(totalRatio)}</td>
-            <td style="color:#6b7280; font-size:11px;">${fmtRupiah(rTarget)}</td>
-        `;
-        tbody.appendChild(tr);
-    });
+}
+function renderCostCard(period) {
+    const totalEl = document.getElementById('val-cost-total');
+    const dateEl = document.getElementById('date-cost');
+    const badgeEl = document.getElementById('cost-target-badge');
+    const detailTbody = document.querySelector('#cost-detail-table tbody');
+    const noteEl = document.getElementById('cost-period-note');
+    const entry = costCardStats[period];
+    const stats = entry?.stats;
+    const valid = costLoadPhase === 'ready' && stats && Number.isFinite(stats.totalRatio);
+    totalEl.className = 'value';
+    totalEl.textContent = '\u2014';
+    dateEl.textContent = entry?.label || '';
+    badgeEl.textContent = 'Target: \u2014';
+    detailTbody.replaceChildren();
+    noteEl.textContent = '';
+    noteEl.hidden = true;
+    if (costLoadPhase === 'loading' || costLoadPhase === 'idle') {
+        totalEl.textContent = 'Memuat...'; totalEl.className = 'value loading';
+        dateEl.textContent = 'Memuat Cost Material'; return;
+    }
+    if (costLoadPhase === 'error') {dateEl.textContent='Gagal memuat Cost Material';return;}
+    if (stats) badgeEl.textContent = `Target: \u2264 ${fmtRupiah(stats.target)}/ton`;
+    if (!valid) {
+        dateEl.textContent = (entry?.label ? entry.label+' \u00b7 ' : '')+(stats ? 'Tonase belum valid' : 'Belum ada data');
+    } else {
+        totalEl.innerHTML = Math.round(stats.totalRatio).toLocaleString('id-ID')+'<span class="kpi-unit"> /ton</span>';
+        totalEl.className = 'value '+(stats.totalRatio<=stats.target ? 'good' : 'low');
+        detailTbody.innerHTML = `<tr><td class="mesin-name">Packaging Material</td><td class="waste-val">${fmtRupiah(stats.pkgRatio)}</td></tr>
+            <tr><td class="mesin-name">Raw Material</td><td class="waste-val">${fmtRupiah(stats.rawRatio)}</td></tr>
+            <tr><td class="mesin-name">SFG</td><td class="waste-val">${fmtRupiah(stats.sfgRatio)}</td></tr>`;
+    }
+    if (entry?.note) {noteEl.textContent=entry.note;noteEl.hidden=false;}
+}
+function switchCostPeriod(period) {
+    if (!['weekly','monthly'].includes(period)) return;
+    costCardPeriod = period;
+    for (const mode of ['weekly','monthly']) {
+        const button = document.getElementById('btn-cost-'+mode);
+        button.classList.toggle('active',mode===period);
+        button.setAttribute('aria-pressed',String(mode===period));
+    }
+    rebuildCostCardStats();
+}
+function onCostPeriodChange(value) {
+    costPeriodSelection[costCardPeriod] = value || '';
+    rebuildCostCardStats();
+}
+// Read all available weekly records so historical month choices are not limited
+// to the latest 15 weeks. The existing 8-week trend and Excel export are retained.
+async function loadCostMaterial() {
+    const token = ++costLoadToken;
+    costLoadPhase = 'loading';
+    rebuildCostCardStats();
+    const tbody = document.getElementById('tbl-cost-body');
+    const titleWeek = document.getElementById('title-cost-week');
+    try {
+        const all = [];
+        const pageSize = 1000;
+        for (let offset=0;;offset+=pageSize) {
+            const {data,error} = await db.from('cost_material_weekly').select('*')
+                .order('tahun',{ascending:false}).order('minggu_ke',{ascending:false})
+                .order('id',{ascending:false}).range(offset,offset+pageSize-1);
+            if (token !== costLoadToken) return;
+            if (error) throw error;
+            const batch = data || [];
+            all.push(...batch);
+            if (batch.length < pageSize) break;
+            if (offset >= 99000) throw new Error('Data Cost Material melebihi batas pembacaan.');
+        }
+        if (token !== costLoadToken) return;
+        costRowsAll = all.filter(r=>Number.isInteger(Number(r.tahun))&&Number(r.tahun)>1900&&Number.isInteger(Number(r.minggu_ke))&&Number(r.minggu_ke)>=1&&Number(r.minggu_ke)<=54);
+        costRowsAll.sort((a,b)=>Number(b.tahun)-Number(a.tahun)||Number(b.minggu_ke)-Number(a.minggu_ke));
+        const rows = costRowsAll.slice(0,8);
+        lastLoadedData.costMaterial = rows;
+        costLoadPhase = 'ready';
+        rebuildCostCardStats();
+        if (!rows.length) {
+            tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:20px;">Belum ada data cost material</td></tr>';
+            titleWeek.textContent='';return;
+        }
+        const latest = rows[0];
+        titleWeek.textContent=`\u2014 Week ${rows.at(-1).minggu_ke} s.d. Week ${latest.minggu_ke} / ${latest.tahun}`;
+        tbody.replaceChildren();
+        [...rows].reverse().forEach(r=>{
+            const stat = hitungRatioCost([r]);
+            const wr = sundayWeekRangeFromNumber(r.tahun,r.minggu_ke);
+            const valid = Number.isFinite(stat.totalRatio);
+            const cls = valid ? (stat.totalRatio>stat.target?'low':'good') : '';
+            const tr = document.createElement('tr');
+            tr.innerHTML=`<td>Week ${Number(r.minggu_ke)} / ${Number(r.tahun)}<div style="margin-top:3px;color:#94a3b8;font-size:10px;font-weight:500;">${fmtRange(wr.start,wr.end)}</div></td>
+                <td>${costNum(r.tonase).toLocaleString('id-ID')}</td>
+                <td>${fmtRupiah(stat.pkgRatio)}</td><td>${fmtRupiah(stat.rawRatio)}</td><td>${fmtRupiah(stat.sfgRatio)}</td>
+                <td class="total-col ${cls}">${fmtRupiah(stat.totalRatio)}</td><td style="color:#6b7280;font-size:11px;">${fmtRupiah(stat.target)}</td>`;
+            tbody.appendChild(tr);
+        });
+    } catch (err) {
+        if (token !== costLoadToken) return;
+        console.warn('Gagal memuat Cost Material:',err);
+        costRowsAll=[];lastLoadedData.costMaterial=[];costLoadPhase='error';
+        rebuildCostCardStats();
+        tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px;">Gagal memuat data cost material</td></tr>';
+        titleWeek.textContent='';
+    }
 }
 
 // ── Extruder ──
