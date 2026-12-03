@@ -710,6 +710,7 @@ body{
 .report-line-card .downtime-format-hint{margin:4px 0 7px;font-size:9px;line-height:1.5;color:#718096}
 .report-line-card .downtime-live-hint{min-height:15px;margin-top:5px;font-size:9px;line-height:1.5;color:#64748b}
 
+.kpi-value.kpi-multi-target{font-size:27px;letter-spacing:-.025em}
 </style>
 <script src="sidebar.js" defer></script>
 </head>
@@ -877,6 +878,16 @@ const db = (window.supabase && typeof window.supabase.createClient === 'function
     : null;
 
 const OEE_TARGET = 55;
+// Target gedung mengikuti DMC Produksi (prd-gedung.html), bukan rata-rata target line.
+const OEE_BUILDING_TARGETS = Object.freeze({'Gd 4':55,'Gd 6':65,'Gd 7':55});
+function buildingOeeTarget(gedung){
+    const match=String(gedung??'').trim().match(/^(?:(?:gd|gedung)\s*)?([467])$/i);
+    return match ? OEE_BUILDING_TARGETS['Gd '+match[1]] : OEE_TARGET;
+}
+function formatOeeTarget(target){return Number(target).toLocaleString('id-ID',{maximumFractionDigits:2})+'%'}
+function buildingTargetText(buildings=selectedGedungs()){
+    return buildings.slice().sort().map(g=>g+' '+formatOeeTarget(buildingOeeTarget(g))).join(' · ');
+}
 let parsedData = null;
 let currentOeeData = null;
 let chartMode='weekly';
@@ -1170,8 +1181,17 @@ function getScopedDailyRows(){
     return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([tanggal,rows])=>{const m=aggregateScopedLineRows(rows);return m?{tanggal,oee:m.oee,target_pcs:m.target,output_pcs:m.output,_weighted:m.weighted}:null}).filter(Boolean);
 }
 function activeOeeTarget(){
-    const lines=oeeFilterSelection.line||[];
-    if(lines.length===1){const key=normalizeLineKey(lines[0]);const rows=canonicalLineRows(currentOeeData?.all_line||[]).filter(r=>normalizeLineKey(r.line)===key&&Number(r.target)>0).sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));if(rows.length)return Number(rows[rows.length-1].target)}
+    const lines=selectedLines(), buildings=selectedGedungs();
+    // Target gabungan tidak boleh dipaksakan menjadi target plant.
+    // Pada mode compare, status dihitung terhadap target setiap seri.
+    if(lines.length>1)return null;
+    if(lines.length===1){
+        const key=normalizeLineKey(lines[0]);
+        const rows=canonicalLineRows(currentOeeData?.all_line||[]).filter(r=>normalizeLineKey(r.line)===key&&Number(r.target)>0).sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
+        return latestTargetForLineRows(rows);
+    }
+    if(buildings.length>1)return null;
+    if(buildings.length===1)return buildingOeeTarget(buildings[0]);
     return OEE_TARGET;
 }
 function selectedGedungs(){return (oeeFilterSelection.gedung||[]).slice()}
@@ -1284,7 +1304,7 @@ function compareOeeGroups(){
     const all=canonicalLineRows(currentOeeData?.all_line||[]);
     if(oeeCompareMode==='building'){
         const allBuildings=[...new Set(availableOeeLines().map(x=>x.gedung).filter(x=>x&&x!=='Belum dipetakan'))].sort();const chosen=selectedGedungs().length?selectedGedungs():allBuildings;
-        return chosen.map(gedung=>{const i=allBuildings.indexOf(gedung),rows=all.filter(r=>r.gedung===gedung);return{key:`building-${gedung}`,label:gedung,shortLabel:gedung,color:OEE_COMPARE_COLORS[(i<0?0:i)%OEE_COMPARE_COLORS.length],target:OEE_TARGET,daily:dailyRowsFromLineRows(rows),rawRows:rows}}).filter(x=>x.daily.length);
+        return chosen.map(gedung=>{const i=allBuildings.indexOf(gedung),rows=all.filter(r=>r.gedung===gedung);return{key:`building-${gedung}`,label:gedung,shortLabel:gedung,color:OEE_COMPARE_COLORS[(i<0?0:i)%OEE_COMPARE_COLORS.length],target:buildingOeeTarget(gedung),daily:dailyRowsFromLineRows(rows),rawRows:rows}}).filter(x=>x.daily.length);
     }
     if(oeeCompareMode==='line'){
         const chosenKeys=new Set(selectedLines().map(normalizeLineKey));const master=availableOeeLines().filter(x=>chosenKeys.size?chosenKeys.has(normalizeLineKey(x.line)):(!selectedGedungs().length||selectedGedungs().includes(x.gedung)));
@@ -1303,15 +1323,21 @@ function selectedCompareSeries(){
     }).filter(s=>s.points.some(p=>hasNumericOee(p.value)));
 }
 function updateScopeTargetUi(){
-    const target=activeOeeTarget(),lineSpecific=selectedLines().length===1,label=currentScopeLabel(),isLineCompare=oeeCompareMode==='line';
+    const target=activeOeeTarget(),lineSpecific=selectedLines().length===1,label=currentScopeLabel(),isLineCompare=oeeCompareMode==='line',isBuildingCompare=oeeCompareMode==='building',multi=target===null;
     const active=document.getElementById('scope-active-label');if(active)active.textContent=label;
     const method=document.getElementById('scope-method-label');if(method){const exact=scopeHasExactWeights();method.classList.toggle('approx',!exact);method.textContent=(!selectedGedungs().length&&!selectedLines().length)?'OEE total pabrik · berbobot volume':exact?'Agregasi berbobot Target PCS / Output PCS':'Agregasi OEE line-shift · jalankan migrasi SQL untuk bobot volume';}
-    const val=document.getElementById('val-active-target');if(val)val.textContent=isLineCompare?'Multi':target.toFixed(2)+'%';
-    const date=document.getElementById('date-active-target');if(date)date.textContent=isLineCompare?'Target mengikuti masing-masing line':lineSpecific?'Target line dari workbook OEE':'Standar capaian Bojonegoro';
-    const badge=document.getElementById('badge-active-target');if(badge)badge.textContent=isLineCompare?'Target per line':lineSpecific?'Target line aktif':'Minimum target';
-    const hero=document.getElementById('hero-target-value');if(hero)hero.textContent=isLineCompare?'Per Line':'≥ '+target.toLocaleString('id-ID',{maximumFractionDigits:2})+'%';
-    const heroNote=document.getElementById('hero-target-note');if(heroNote)heroNote.textContent=isLineCompare?'Target sesuai workbook masing-masing line':lineSpecific?'Target line terpilih':'Daily · Weekly · Monthly';
-    const good=document.getElementById('chart-good-legend'),low=document.getElementById('chart-low-legend'),targetLegend=document.getElementById('chart-target-legend');if(good)good.textContent=`≥ ${target}%`;if(low)low.textContent=`< ${target}%`;if(targetLegend)targetLegend.textContent=`Target ${target}%`;
+    const singleBuilding=!lineSpecific&&selectedGedungs().length===1?selectedGedungs()[0]:'';
+    const multiLabel=isBuildingCompare?'Per Gedung':'Per Line';
+    const multiText=isBuildingCompare?buildingTargetText():'Target mengikuti masing-masing line';
+    const val=document.getElementById('val-active-target');if(val){val.textContent=multi?multiLabel:formatOeeTarget(target);val.className='kpi-value'+(multi?' kpi-multi-target':'');}
+    const date=document.getElementById('date-active-target');if(date)date.textContent=multi?multiText:lineSpecific?'Target line dari workbook OEE':singleBuilding?'Target OEE '+singleBuilding:'Standar capaian Bojonegoro';
+    const badge=document.getElementById('badge-active-target');if(badge)badge.textContent=multi?'Target masing-masing '+(isBuildingCompare?'gedung':'line'):lineSpecific?'Target line aktif':singleBuilding?'Target gedung aktif':'Target plant';
+    const hero=document.getElementById('hero-target-value');if(hero)hero.textContent=multi?multiLabel:'≥ '+formatOeeTarget(target);
+    const heroNote=document.getElementById('hero-target-note');if(heroNote)heroNote.textContent=multi?multiText:lineSpecific?'Target line terpilih':singleBuilding?'Target '+singleBuilding+' · Daily / Weekly / Monthly':'Daily · Weekly · Monthly';
+    const good=document.getElementById('chart-good-legend'),low=document.getElementById('chart-low-legend'),targetLegend=document.getElementById('chart-target-legend');
+    if(good)good.textContent=multi?'≥ target':'≥ '+formatOeeTarget(target);
+    if(low)low.textContent=multi?'< target':'< '+formatOeeTarget(target);
+    if(targetLegend)targetLegend.textContent=multi?'Target '+multiLabel.toLowerCase():'Target '+formatOeeTarget(target);
 }
 function scopeShiftSummary(){
     if(!currentOeeData)return{date:null,shift1:null,shift2:null,shift3:null};
@@ -1948,16 +1974,18 @@ function tampilkanPerLine(lines, tanggal) {
 }
 
 function setVal(valId, dateId, val, date, target=activeOeeTarget()) {
-    const el = document.getElementById(valId);
-    const de = document.getElementById(dateId);
-    if (val === null || val === undefined || !Number.isFinite(Number(val))) {
-        el.textContent = '—'; el.className = 'kpi-value kpi-empty'; de.textContent = ''; return;
+    const el=document.getElementById(valId),de=document.getElementById(dateId);
+    if(!el||!de)return;
+    const badge=el.closest('.kpi-card')?.querySelector('.target-badge');
+    if(badge)badge.textContent=target===null?'Target: per '+(oeeCompareMode==='building'?'gedung':'line'):'Target: ≥ '+formatOeeTarget(target);
+    if(!hasNumericOee(val)){
+        el.textContent='—';el.className='kpi-value kpi-empty';de.textContent='';return;
     }
-    el.textContent = Number(val).toFixed(2) + '%';
-    el.className = 'kpi-value ' + (Number(val) >= Number(target) ? 'good' : 'low');
-    de.textContent = date;
+    el.textContent=Number(val).toFixed(2)+'%';
+    // KPI gabungan multi-scope netral: tidak dinilai terhadap angka 55% yang keliru.
+    el.className='kpi-value'+(target===null?'':Number(val)>=Number(target)?' good':' low');
+    de.textContent=date;
 }
-
 function fmtDate(d) {
     if (!d) return '';
     try { return dateFromStr(String(d).slice(0,10)).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}); }
@@ -2046,7 +2074,7 @@ function bindOeeChartHover(){
 function setChartFooterMode(compare,series=[]){
     const status=document.getElementById('chart-status-legend'),hint=document.getElementById('chart-compare-hint');
     if(status)status.style.display=compare?'none':'';
-    if(hint){hint.classList.toggle('show',compare);if(!compare)hint.textContent='';else if(oeeCompareMode==='building')hint.textContent=`Compare ${selectedGedungs().join(' • ')} · Target standar 55%`;else{const names=selectedLines().map(line=>lineWithBuildingLabel(line,true));hint.textContent=`Compare ${names.length<=4?names.join(' • '):names.length+' Line dari '+selectionBuildingNames().join(', ')} · Target mengikuti masing-masing line`;}}
+    if(hint){hint.classList.toggle('show',compare);if(!compare)hint.textContent='';else if(oeeCompareMode==='building')hint.textContent=`Target gedung (garis putus-putus): ${buildingTargetText()}`;else{const names=selectedLines().map(line=>lineWithBuildingLabel(line,true));hint.textContent=`Compare ${names.length<=4?names.join(' • '):names.length+' Line dari '+selectionBuildingNames().join(', ')} · Target mengikuti masing-masing line`;}}
 }
 function updateCompareChartSummary(periods,series){
     const avgLabel=document.getElementById('chart-average-label'),peakLabel=document.getElementById('chart-peak-label'),hitLabel=document.getElementById('chart-target-hit-label');
@@ -2061,7 +2089,7 @@ function updateCompareChartSummary(periods,series){
 }
 function drawCompareLegend(ctx,series,cssW,marginLeft,right,top,itemW){
     const usable=cssW-marginLeft-right,cols=Math.max(1,Math.floor(usable/itemW));
-    series.forEach((s,i)=>{const col=i%cols,row=Math.floor(i/cols),x=marginLeft+col*itemW,y=top+row*22;ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+6);ctx.lineTo(x+18,y+6);ctx.stroke();ctx.beginPath();ctx.arc(x+9,y+6,3.1,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#526075';ctx.font='700 9px Arial, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';const label=oeeCompareMode==='line'?`${s.gedung?`${s.gedung} · `:''}${s.shortLabel} · T ${Number(s.target||OEE_TARGET).toLocaleString('id-ID',{maximumFractionDigits:1})}%`:s.shortLabel;ctx.fillText(label,x+25,y+6,itemW-31);});
+    series.forEach((s,i)=>{const col=i%cols,row=Math.floor(i/cols),x=marginLeft+col*itemW,y=top+row*22;ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+6);ctx.lineTo(x+18,y+6);ctx.stroke();ctx.beginPath();ctx.arc(x+9,y+6,3.1,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#526075';ctx.font='700 9px Arial, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';const label=oeeCompareMode==='line'?`${s.gedung?`${s.gedung} · `:''}${s.shortLabel} · T ${Number(s.target||OEE_TARGET).toLocaleString('id-ID',{maximumFractionDigits:1})}%`:`${s.shortLabel} · T ${formatOeeTarget(s.target)}`;ctx.fillText(label,x+25,y+6,itemW-31);});
 }
 function drawOeeTargetLabel(ctx,text,rightX,topY){
     ctx.save();
@@ -2083,18 +2111,38 @@ function drawOeeTargetLabel(ctx,text,rightX,topY){
     ctx.fillText(text,startX+lineW+gap,y+.5);
     ctx.restore();
 }
+function drawBuildingTargets(ctx,series,margin,cssW,yFor){
+    const groups=new Map();
+    series.forEach(s=>{const t=Number(s.target);if(!Number.isFinite(t))return;if(!groups.has(t))groups.set(t,[]);groups.get(t).push(s)});
+    [...groups.entries()].sort((a,b)=>b[0]-a[0]).forEach(([target,items])=>{
+        const y=yFor(target),color=items.length===1?items[0].color:'#b77905';
+        ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=.76;ctx.lineWidth=1.7;ctx.setLineDash([7,5]);
+        ctx.beginPath();ctx.moveTo(margin.left,y);ctx.lineTo(cssW-margin.right,y);ctx.stroke();ctx.restore();
+    });
+}
 function renderOeeCompareChart(){
     const wrap=document.getElementById('chart-wrap'),canvas=document.getElementById('oee-chart'),periods=selectedChartSeries(),series=selectedCompareSeries();if(!wrap||!canvas)return;
     const dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1)),cssW=Math.max(320,wrap.clientWidth-20),cssH=Math.max(270,wrap.clientHeight-18);canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
     const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);chartHitAreas=[];setChartFooterMode(true,series);
     if(!periods.length||!series.length){ctx.fillStyle='#94a3b8';ctx.font='12px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Belum ada data untuk pilihan yang dibandingkan.',cssW/2,cssH/2);updateCompareChartSummary([],[]);updateOeeChartTooltip(null);return;}
     const mobile=window.innerWidth<=720,itemW=oeeCompareMode==='building'?(mobile?110:150):(mobile?145:185),legendCols=Math.max(1,Math.floor((cssW-(mobile?62:80))/itemW)),legendRows=Math.ceil(series.length/legendCols),legendH=legendRows*22;
-    const margin={top:24+legendH,right:mobile?28:24,bottom:58,left:mobile?50:62},plotW=cssW-margin.left-margin.right,plotH=cssH-margin.top-margin.bottom;
-    const allVals=[];series.forEach(s=>s.points.forEach(p=>{if(hasNumericOee(p.value))allVals.push(Number(p.value));}));const targetVals=oeeCompareMode==='line'?series.map(s=>Number(s.target||OEE_TARGET)):[OEE_TARGET];const maxData=Math.max(...allVals,...targetVals,100),yMax=Math.max(100,Math.ceil((maxData*1.08)/10)*10),yMin=0;
+    const margin={top:24+legendH+(oeeCompareMode==='building'?20:0),right:mobile?28:24,bottom:58,left:mobile?50:62},plotW=cssW-margin.left-margin.right,plotH=cssH-margin.top-margin.bottom;
+    const allVals=[];series.forEach(s=>s.points.forEach(p=>{if(hasNumericOee(p.value))allVals.push(Number(p.value));}));const targetVals=series.map(s=>Number(s.target??OEE_TARGET));const maxData=Math.max(...allVals,...targetVals,100),yMax=Math.max(100,Math.ceil((maxData*1.08)/10)*10),yMin=0;
     const yFor=v=>margin.top+plotH-((Number(v||0)-yMin)/(yMax-yMin))*plotH,xFor=i=>margin.left+(periods.length===1?plotW/2:i*(plotW/(periods.length-1)));
     drawCompareLegend(ctx,series,cssW,margin.left,margin.right,10,itemW);
+    if(oeeCompareMode==='building'){
+        const groups=new Map();series.forEach(s=>{if(!groups.has(s.target))groups.set(s.target,[]);groups.get(s.target).push(s)});
+        const legend=[...groups.entries()].sort((a,b)=>b[0]-a[0]);
+        const available=cssW-margin.left-margin.right, slot=available/Math.max(1,legend.length);
+        legend.forEach(([t,items],i)=>{
+            const x=margin.left+i*slot,y=10+legendH+5,color=items.length===1?items[0].color:'#b77905';
+            ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+17,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.font='700 '+(mobile?'8px':'9px')+' Arial';ctx.textAlign='left';ctx.textBaseline='middle';
+            const names=items.map(s=>s.shortLabel).join('/');
+            ctx.fillText('Target '+names+' '+formatOeeTarget(t),x+22,y,Math.max(20,slot-26));ctx.restore();
+        });
+    }
     ctx.strokeStyle='#e8edf4';ctx.lineWidth=1;ctx.fillStyle='#8492a6';ctx.font=(mobile?'9px':'10px')+' Arial, sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';for(let i=0;i<=5;i++){const value=yMax-(yMax/5*i),yy=margin.top+plotH/5*i;ctx.beginPath();ctx.moveTo(margin.left,yy);ctx.lineTo(cssW-margin.right,yy);ctx.stroke();ctx.fillText(`${Math.round(value)}%`,margin.left-8,yy)}
-    if(oeeCompareMode==='building'){const targetY=yFor(OEE_TARGET);ctx.save();ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(margin.left,targetY);ctx.lineTo(cssW-margin.right,targetY);ctx.stroke();ctx.restore();drawOeeTargetLabel(ctx,`Target ${OEE_TARGET}%`,cssW-10,margin.top)}
+    if(oeeCompareMode==='building')drawBuildingTargets(ctx,series,margin,cssW,yFor);
     const activeIndex=periods.findIndex(p=>p.key===chartHoverKey||p.label===chartHoverKey);if(activeIndex>=0){const xx=xFor(activeIndex);ctx.save();ctx.strokeStyle='rgba(18,104,232,.22)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(xx,margin.top);ctx.lineTo(xx,margin.top+plotH);ctx.stroke();ctx.restore()}
     series.forEach((s,si)=>{ctx.strokeStyle=s.color;ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.lineCap='round';let open=false;ctx.beginPath();s.points.forEach((p,i)=>{if(!hasNumericOee(p.value)){open=false;return}const xx=xFor(i),yy=yFor(p.value);if(!open){ctx.moveTo(xx,yy);open=true}else ctx.lineTo(xx,yy)});ctx.stroke();s.points.forEach((p,i)=>{if(!hasNumericOee(p.value))return;const xx=xFor(i),yy=yFor(p.value),hit=Number(p.value)>=Number(s.target||OEE_TARGET);ctx.beginPath();ctx.arc(xx,yy,4.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=s.color;ctx.lineWidth=2.3;ctx.stroke();ctx.beginPath();ctx.arc(xx,yy,1.7,0,Math.PI*2);ctx.fillStyle=hit?'#16a065':'#ef4444';ctx.fill();if(series.length<=3){ctx.fillStyle=s.color;ctx.font='700 '+(mobile?'8px':'9px')+' Arial, sans-serif';ctx.textAlign=i===0?'left':i===periods.length-1?'right':'center';ctx.textBaseline='bottom';const offset=10+(si%3)*11,labelX=i===0?xx+5:i===periods.length-1?xx-5:xx;ctx.fillText(`${Number(p.value).toLocaleString('id-ID',{maximumFractionDigits:1})}%`,labelX,yy-offset)}})});
     periods.forEach((p,i)=>{const xx=xFor(i);ctx.fillStyle='#60718a';ctx.font='700 '+(mobile?'8px':'9px')+' Arial, sans-serif';ctx.textAlign=i===0?'left':i===periods.length-1?'right':'center';ctx.textBaseline='top';const labelX=i===0?xx+2:i===periods.length-1?xx-2:xx;ctx.fillText(p.label,labelX,margin.top+plotH+15);const values=series.map(s=>({label:s.label,shortLabel:s.shortLabel,gedung:s.gedung||'',color:s.color,target:s.target,value:s.points[i]?.value}));chartHitAreas.push({key:p.key,item:{compare:true,period:p,values},x:xx,y:margin.top+plotH/2,r:18})});
@@ -2244,9 +2292,9 @@ async function exportOeeSlide(){
             slide.addText(scopeValue,{x:9.57,y:0.56,w:2.78,h:scopeIsLine?0.38:0.25,fontFace:'Arial',fontSize:scopeIsLine?(scopeValue.length>55?7.3:8.7):(scopeValue.length>28?8.5:11),bold:true,color:'24334A',fit:'shrink',valign:'mid',breakLine:false});
         }
         const cards=[
-            {title:'OEE Periode Terpilih',value:avgText,fill:'EEF7FF',line:'D6E7FF'},
-            {title:'Periode Tertinggi',value:peakText,fill:'F5F3FF',line:'E5DEFF'},
-            {title:'Target Tercapai',value:hitText,fill:'ECFDF5',line:'CDEFE0'}
+            {title:document.getElementById('chart-average-label')?.textContent||'OEE Periode Terpilih',value:avgText,fill:'EEF7FF',line:'D6E7FF'},
+            {title:document.getElementById('chart-peak-label')?.textContent||'Periode Tertinggi',value:peakText,fill:'F5F3FF',line:'E5DEFF'},
+            {title:document.getElementById('chart-target-hit-label')?.textContent||'Target Tercapai',value:hitText,fill:'ECFDF5',line:'CDEFE0'}
         ];
         cards.forEach((card,idx)=>{
             const x=0.45+idx*4.16;
@@ -2258,8 +2306,8 @@ async function exportOeeSlide(){
         slide.addImage({data:chartImage,x:0.52,y:1.95,w:12.28,h:3.85});
 
         slide.addShape(pptx.ShapeType.line,{x:0.45,y:5.98,w:12.25,h:0,line:{color:'E5EBF3',pt:1}});
-        const targetFooter=oeeCompareMode==='line'?'Target mengikuti masing-masing line':`Target aktif: ≥ ${Number(target).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}%`;
-        slide.addText(targetFooter,{x:0.48,y:6.07,w:3.4,h:0.18,fontFace:'Arial',fontSize:8,color:'B77905',bold:true});
+        const targetFooter=oeeCompareMode==='building'?'Target: '+buildingTargetText():oeeCompareMode==='line'?'Target mengikuti masing-masing line':'Target aktif: ≥ '+formatOeeTarget(target);
+        slide.addText(targetFooter,{x:0.48,y:6.07,w:8.3,h:0.18,fontFace:'Arial',fontSize:8,color:'B77905',bold:true});
         slide.addText(`Diexport: ${exportTime}`,{x:9.2,y:6.07,w:3.45,h:0.18,fontFace:'Arial',fontSize:8,color:'94A3B8',align:'right'});
 
         const first=safeFileToken(periods[0].label),last=safeFileToken(periods[periods.length-1].label),scope=safeFileToken(oeeCompareMode==='building'?`Compare_Gedung_${selectedGedungs().join('_')}`:oeeCompareMode==='line'?`Compare_Line_${selectedLines().map(shortOeeCompareLabel).join('_')}`:(selectedLines()[0]||selectedGedungs()[0]||'All'));
@@ -2279,12 +2327,14 @@ function exportOeeExcel(){
     const summaryRows=oeeCompareMode==='trend'
         ? periods.map(p=>({'Mode':chartMode==='weekly'?'Weekly (Sun-Sat)':'Monthly','Periode':p.label,'OEE (%)':Number(Number(p.value||0).toFixed(2)),'Target (%)':target,'Status':Number(p.value)>=target?'Achieved':'Below Target','Target PCS':p.target===null?'':Number(p.target||0),'Output PCS':p.output===null?'':Number(p.output||0),'Hari Data':p.count||0}))
         : periods.flatMap((p,idx)=>compareSeries.map(s=>({'Mode':chartMode==='weekly'?'Weekly (Sun-Sat)':'Monthly','Periode':p.label,'Compare':oeeCompareMode==='building'?'Gedung':'Line','Gedung':oeeCompareMode==='building'?s.label:(s.gedung||''),'Line':oeeCompareMode==='line'?s.label:'','OEE (%)':hasNumericOee(s.points[idx]?.value)?Number(Number(s.points[idx].value).toFixed(2)):'','Target (%)':Number(s.target||OEE_TARGET),'Status':hasNumericOee(s.points[idx]?.value)?(Number(s.points[idx].value)>=Number(s.target||OEE_TARGET)?'Achieved':'Below Target'):'No Data'})));
-    const dailyRows=daily.map(r=>({'Tanggal':r.tanggal,'Hari':HARI[dateFromStr(r.tanggal).getDay()],'OEE (%)':Number(Number(r.oee||0).toFixed(2)),'Target PCS':r.target_pcs??'','Output PCS':r.output_pcs??'','Status':Number(r.oee)>=target?'Achieved':'Below Target'}));
+    const dailyRows=daily.map(r=>({'Tanggal':r.tanggal,'Hari':HARI[dateFromStr(r.tanggal).getDay()],'OEE (%)':Number(Number(r.oee||0).toFixed(2)),'Target (%)':target??'','Target PCS':r.target_pcs??'','Output PCS':r.output_pcs??'','Status':target===null?'Combined (per group target)':Number(r.oee)>=target?'Achieved':'Below Target'}));
+    const dailyBuildingRows=oeeCompareMode==='building'?compareSeries.flatMap(s=>s.daily.filter(r=>dateSet.has(r.tanggal)).map(r=>({'Tanggal':r.tanggal,'Gedung':s.label,'OEE (%)':Number(r.oee),'Target (%)':s.target,'Target PCS':r.target_pcs??'','Output PCS':r.output_pcs??'','Status':Number(r.oee)>=s.target?'Achieved':'Below Target'}))).sort((a,b)=>a.Tanggal.localeCompare(b.Tanggal)||a.Gedung.localeCompare(b.Gedung)):[];
     const shiftRows=(!selectedGedungs().length&&!selectedLines().length?(currentOeeData.all_shiftly||[]):scopedLineRows()).filter(r=>dateSet.has(r.tanggal)).map(r=>({'Tanggal':r.tanggal,'Gedung':r.gedung||'','Shift':r.shift,'Mesin / Line':r.line||r.mesin||'','OEE (%)':Number(Number(r.oee||0).toFixed(2)),'Target (%)':selectedLines().length===1?target:Number(r.target||OEE_TARGET),'Target PCS':r.target_pcs??'','Output PCS':r.output_pcs??''}));
     const lineRows=scopedLineRows().filter(r=>dateSet.has(r.tanggal)).map(r=>({'Tanggal':r.tanggal,'Gedung':r.gedung||gedungForLine(r.mesin),'Shift':r.shift,'Mesin / Line':r.line||r.mesin,'OEE (%)':Number(Number(r.oee||0).toFixed(2)),'Target (%)':Number(r.target||OEE_TARGET),'Target PCS':r.target_pcs??'','Output PCS':r.output_pcs??'','Status':Number(r.oee)>=Number(r.target||OEE_TARGET)?'Achieved':'Below Target'}));
-    const overall=aggregateOee(daily),metadata=[['BOJONEGORO OEE EXPORT',''],['Analisis',oeeCompareMode==='building'?'Compare Gedung':oeeCompareMode==='line'?'Compare Line':'Trend Normal'],['Scope',currentScopeLabel()],['Gedung',selectedGedungs().length?selectedGedungs().join('; '):'Semua Gedung'],['Line',selectedLines().length?selectedLines().join('; '):'Semua Line'],['Metode',scopeHasExactWeights()?'Berbobot Target PCS / Output PCS':'Rata-rata OEE line-shift'],['Mode',chartMode==='weekly'?'Weekly (Minggu-Sabtu)':'Monthly'],['Periode',`${periods[0].label} s.d. ${periods[periods.length-1].label}`],['OEE Gabungan (%)',overall?overall.oee:''],['Jumlah Periode',periods.length],['Jumlah Hari Data',daily.length]];
+    const overall=aggregateOee(daily),metadata=[['BOJONEGORO OEE EXPORT',''],['Analisis',oeeCompareMode==='building'?'Compare Gedung':oeeCompareMode==='line'?'Compare Line':'Trend Normal'],['Scope',currentScopeLabel()],['Gedung',selectedGedungs().length?selectedGedungs().join('; '):'Semua Gedung'],['Line',selectedLines().length?selectedLines().join('; '):'Semua Line'],['Metode',scopeHasExactWeights()?'Berbobot Target PCS / Output PCS':'Rata-rata OEE line-shift'],['Mode',chartMode==='weekly'?'Weekly (Minggu-Sabtu)':'Monthly'],['Periode',`${periods[0].label} s.d. ${periods[periods.length-1].label}`],['OEE Gabungan (%)',overall?overall.oee:''],['Target OEE',oeeCompareMode==='building'?buildingTargetText():oeeCompareMode==='line'?'Per line':formatOeeTarget(target)],['Jumlah Periode',periods.length],['Jumlah Hari Data',daily.length]];
     const wb=XLSX.utils.book_new(),wsSummary=XLSX.utils.aoa_to_sheet(metadata);XLSX.utils.sheet_add_aoa(wsSummary,[[]],{origin:-1});XLSX.utils.sheet_add_json(wsSummary,summaryRows,{origin:-1,skipHeader:false});wsSummary['!cols']=[{wch:28},{wch:26},{wch:16},{wch:12},{wch:38},{wch:14},{wch:14},{wch:18},{wch:16},{wch:16},{wch:12}];XLSX.utils.book_append_sheet(wb,wsSummary,oeeCompareMode==='trend'?'Summary':'Comparison');
-    const wsDaily=XLSX.utils.json_to_sheet(dailyRows);wsDaily['!cols']=[{wch:14},{wch:12},{wch:12},{wch:16},{wch:16},{wch:18}];XLSX.utils.book_append_sheet(wb,wsDaily,'Daily OEE');
+    const wsDaily=XLSX.utils.json_to_sheet(dailyRows);wsDaily['!cols']=[{wch:14},{wch:12},{wch:12},{wch:14},{wch:16},{wch:16},{wch:31}];XLSX.utils.book_append_sheet(wb,wsDaily,'Daily OEE');
+    if(dailyBuildingRows.length){const wsBuilding=XLSX.utils.json_to_sheet(dailyBuildingRows);wsBuilding['!cols']=[{wch:14},{wch:12},{wch:12},{wch:14},{wch:16},{wch:16},{wch:18}];XLSX.utils.book_append_sheet(wb,wsBuilding,'Daily per Gedung');}
     if(shiftRows.length){const wsShift=XLSX.utils.json_to_sheet(shiftRows);wsShift['!cols']=[{wch:14},{wch:10},{wch:10},{wch:38},{wch:12},{wch:12},{wch:16},{wch:16}];XLSX.utils.book_append_sheet(wb,wsShift,'Shiftly OEE')}
     if(lineRows.length){const wsLine=XLSX.utils.json_to_sheet(lineRows);wsLine['!cols']=[{wch:14},{wch:10},{wch:10},{wch:38},{wch:12},{wch:12},{wch:16},{wch:16},{wch:18}];XLSX.utils.book_append_sheet(wb,wsLine,'Per Line')}
     const first=periods[0].label.replace(/[^A-Za-z0-9_-]+/g,'_'),last=periods[periods.length-1].label.replace(/[^A-Za-z0-9_-]+/g,'_'),scope=(oeeCompareMode==='building'?`Compare_Gedung_${selectedGedungs().join('_')}`:oeeCompareMode==='line'?`Compare_Line_${selectedLines().map(shortOeeCompareLabel).join('_')}`:(selectedLines()[0]||selectedGedungs()[0]||'All')).replace(/[^A-Za-z0-9_-]+/g,'_');XLSX.writeFile(wb,`OEE_Bojonegoro_${scope}_${chartMode==='weekly'?'Weekly':'Monthly'}_${first}_to_${last}.xlsx`)
