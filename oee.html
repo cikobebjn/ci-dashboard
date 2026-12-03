@@ -2397,38 +2397,23 @@ async function loadFromSupabase() {
 
 async function simpanKeSupabase() {
     if(!parsedData)return;
-    if(!db){setStatus('error','Supabase tidak tersedia. Data lokal belum disimpan.');return;}
-    if(!(parsedData.all_daily||[]).length||!(parsedData.all_shiftly||[]).length){setStatus('error','Data Excel belum lengkap. Database tidak diubah.');return;}
-    const lastShift=(parsedData.all_shiftly||[]).reduce((m,r)=>r.tanggal>m?r.tanggal:m,'');
-    const lastDaily=(parsedData.all_daily||[]).reduce((m,r)=>r.tanggal>m?r.tanggal:m,'');
-    if (lastShift && lastDaily < lastShift) {
-        setStatus('error', `Data Daily berhenti di ${fmtDate(lastDaily)}, sementara Shiftly sampai ${fmtDate(lastShift)}. Perbaiki OEE DAILY atau DATA. Data Supabase lama tidak dihapus.`);
-        return;
-    }
-    if(!(parsedData.all_carton||[]).length){setStatus('error','Data karton belum terbaca. Data Supabase lama tidak diubah.');return;}
-    // Cek tabel baru SEBELUM data OEE existing dihapus.
-    const {error:cartonCheck}=await db.from('oee_carton_shiftly_line').select('tanggal').limit(1);
-    if(cartonCheck){setStatus('error','Tabel karton belum siap di Supabase. Jalankan SQL oee_carton_shiftly_line.sql terlebih dahulu. '+cartonCheck.message);return;}
-    if(!window.confirm('Ganti seluruh data OEE dan karton online dengan data workbook terbaru? Pastikan workbook lengkap.'))return;
-    const btn=document.getElementById('btn-save');btn.disabled=true;btn.textContent='Memperbarui...';setStatus('loading','Memperbarui database OEE, jangan tutup halaman sampai selesai...');
-    const BATCH=500;async function insertBatched(table,rows){for(let i=0;i<rows.length;i+=BATCH){const{error}=await db.from(table).insert(rows.slice(i,i+BATCH));if(error)throw error}}
-    try {
-        const allShiftly=parsedData.all_shiftly||[],allDaily=parsedData.all_daily||[],allLine=parsedData.all_line||[],allCarton=parsedData.all_carton||[];
-        if(!allLine.length)throw new Error('Data per-line belum terbaca. Database tidak diubah.');
-        for(const table of ['oee_carton_shiftly_line','oee_shiftly','oee_shiftly_line','oee_daily']){const{error}=await db.from(table).delete().gte('tanggal','2000-01-01');if(error)throw error}
-        if(allShiftly.length)await insertBatched('oee_shiftly',allShiftly);
-        let lineWeightedSaved=false;
-        if(allLine.length){
-            const baseRows=allLine.map(r=>({tanggal:r.tanggal,shift:Number(r.shift),mesin:r.mesin,target:Number(r.target||OEE_TARGET),oee:Number(r.oee)}));
-            const extendedRows=allLine.map((r,i)=>({...baseRows[i],gedung:r.gedung||gedungForLine(r.mesin)||null,target_pcs:r.target_pcs===null||r.target_pcs===undefined?null:Number(r.target_pcs),output_pcs:r.output_pcs===null||r.output_pcs===undefined?null:Number(r.output_pcs)}));
-            try{await insertBatched('oee_shiftly_line',extendedRows);lineWeightedSaved=true}catch(lineErr){const msg=String(lineErr?.message||lineErr||'');if(/gedung|target_pcs|output_pcs|schema cache|column/i.test(msg)){await insertBatched('oee_shiftly_line',baseRows)}else throw lineErr}
-        }
-        if(allDaily.length)await insertBatched('oee_daily',allDaily);
-        if(allCarton.length)await insertBatched('oee_carton_shiftly_line',allCarton);
-        const days=new Set(allDaily.map(r=>r.tanggal)).size;setStatus('active',`Database OEE & karton diperbarui. ${days} hari OEE dan ${allCarton.length} rekap karton tersimpan.${lineWeightedSaved?' Filter gedung/line tersimpan dengan bobot volume.':' Filter gedung/line aktif; jalankan SQL migrasi agar bobot volume per line ikut tersimpan permanen.'}`);btn.textContent='Diperbarui';document.getElementById('warning-badge').classList.remove('show');await loadFromSupabase();
-        // Sinyal cepat ke tab index (polling + realtime tetap menangani perangkat lain).
-        safeStorageSet('kobe-oee-data-updated', String(Date.now()));
-    } catch(err){setStatus('error','Gagal memperbarui database OEE: '+err.message);btn.disabled=false;btn.textContent='Perbarui Data Supabase';console.error(err)}
+    if(!db){setStatus('error','Supabase tidak tersedia. Data belum disimpan.');return;}
+    const allShiftly=parsedData.all_shiftly||[],allDaily=parsedData.all_daily||[],allLine=parsedData.all_line||[],allCarton=parsedData.all_carton||[];
+    if(!allShiftly.length||!allDaily.length||!allLine.length||!allCarton.length){setStatus('error','Data Excel belum lengkap. Database tidak diubah.');return;}
+    const lastShift=allShiftly.reduce((m,r)=>r.tanggal>m?r.tanggal:m,'');
+    const lastDaily=allDaily.reduce((m,r)=>r.tanggal>m?r.tanggal:m,'');
+    const lastLine=allLine.reduce((m,r)=>r.tanggal>m?r.tanggal:m,'');
+    if(lastDaily<lastShift||lastLine<lastShift){setStatus('error','Data Daily atau Line tertinggal dari Shiftly. Database tidak diubah.');return;}
+    if(!window.confirm('Perbarui OEE dan karton untuk tanggal yang ada pada workbook? Tanggal di luar workbook tetap tersimpan.'))return;
+    const btn=document.getElementById('btn-save');btn.disabled=true;btn.textContent='Memperbarui...';setStatus('loading','Memperbarui database OEE...');
+    try{
+       const p_line=allLine.map(r=>({tanggal:r.tanggal,shift:Number(r.shift),mesin:r.mesin,target:r.target==null?OEE_TARGET:Number(r.target),oee:r.oee==null?null:Number(r.oee),gedung:r.gedung||gedungForLine(r.mesin)||null,target_pcs:r.target_pcs==null?null:Number(r.target_pcs),output_pcs:r.output_pcs==null?null:Number(r.output_pcs)}));
+       const {data,error}=await db.rpc('sho_oee_replace_atomic',{p_shiftly:allShiftly,p_daily:allDaily,p_line,p_carton:allCarton});
+       if(error)throw error;if(!data?.ok)throw new Error('Respons transaksi belum terverifikasi. Muat ulang sebelum mencoba kembali.');
+       if(Number(data.line)!==p_line.length||Number(data.daily)!==allDaily.length||Number(data.shiftly)!==allShiftly.length||Number(data.carton)!==allCarton.length)throw new Error('Jumlah record tidak sesuai. Muat ulang data.');
+       setStatus('active',`OEE & karton diperbarui: ${data.line} baris line, ${data.carton} rekap karton.`);btn.textContent='Diperbarui';document.getElementById('warning-badge').classList.remove('show');safeStorageSet('kobe-oee-data-updated',String(Date.now()));
+       await loadFromSupabase();
+    }catch(err){setStatus('error','Upload atomik gagal atau belum terkonfirmasi: '+err.message+'. Muat ulang data; pastikan SQL 02 telah dijalankan.');console.error(err)}finally{btn.disabled=false;if(btn.textContent==='Memperbarui...')btn.textContent='Perbarui Data Supabase';}
 }
 
 window.addEventListener('resize',()=>{clearTimeout(chartResizeTimer);chartResizeTimer=setTimeout(()=>{if(currentOeeData)renderOeeChart()},120)});
