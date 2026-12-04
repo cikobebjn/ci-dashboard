@@ -59,12 +59,12 @@ document.addEventListener('DOMContentLoaded',function(){
   const cc = window.CCDashboard;
   const original = { model: getModel, filters, updateSummary, setSelection, paint, chartBlock, skuMatches };
   const categoryColors = Object.freeze({
-    BONCABE:'#2563eb', 'CAKAR NAGA':'#7c3aed', NOODLE:'#06b6d4',
-    'SNACK MAKARONI':'#f97316', 'SNACK MI KRISPI':'#14b8a6',
-    'SNACK PANGSIT':'#ec4899', 'SNACK PARTY':'#f59e0b',
-    'SNACK UBI':'#22c55e', UNMAPPED:'#64748b'
+    BONCABE:'#2563eb', 'CAKAR NAGA':'#6366f1', NOODLE:'#06b6d4',
+    'SNACK MAKARONI':'#0ea5e9', 'SNACK MI KRISPI':'#14b8a6',
+    'SNACK PANGSIT':'#a855f7', 'SNACK PARTY':'#22c55e',
+    'SNACK UBI':'#10b981', UNMAPPED:'#64748b'
   });
-  const palette = ['#2563eb','#7c3aed','#06b6d4','#f97316','#14b8a6','#ec4899','#22c55e','#f59e0b','#64748b'];
+  const palette = ['#2563eb','#6366f1','#06b6d4','#0ea5e9','#14b8a6','#a855f7','#22c55e','#10b981','#64748b'];
   const catLabel = key => key === 'UNMAPPED' ? 'Kategori belum terpetakan' : key;
   function categoryColor(key) {
     if (Object.prototype.hasOwnProperty.call(categoryColors,key)) return categoryColors[key];
@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded',function(){
     model.categoryComparison=comparison;
     model.ppmCharts[0].series=comparison.ppm;
     model.ppmCharts[1].series=comparison.qr;
-    model.ppmCharts[1].stacked=comparison.qr.length>4;
+    model.ppmCharts[1].stacked=comparison.qr.length>1;
     model.ppmCharts.forEach(g=>{g.scopeRestricted=model.ppmRestricted;});
     return model;
   };
