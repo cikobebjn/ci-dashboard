@@ -23,37 +23,15 @@
 .cc-category-tooltip{white-space:pre-line;max-width:calc(100% - 16px);}
 @media(max-width:620px){#categoryPanel{left:16px;right:16px;width:auto;max-width:none;}}
 
-/* Category analytics: aligned small multiples and compact display controls. */
-#ppm .cc-display-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;background:#fff;border:1px solid #e3e9f3;border-radius:12px}
-.cc-display-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:#172033;font-size:12px;font-weight:700}
-.cc-display-title small{font-size:11px;color:#64748b;font-weight:500}
-.cc-mode{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #e3e9f3;background:#f4f6fa;border-radius:9px}
-.cc-mode button{border:0;background:transparent;color:#64748b;cursor:pointer;padding:7px 12px;font-size:11px;font-weight:700;border-radius:6px;white-space:nowrap}
-.cc-mode button[aria-pressed=true]{background:#fff;color:#4338ca;box-shadow:0 1px 4px #15223818}
-.cc-mode button:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
-#ppmCharts{align-items:start}
-#ppmCharts .cc-category-chart{min-width:0;position:relative;padding:15px;overflow:hidden}
-#ppmCharts .cc-category-chart .chart-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-#ppmCharts .cc-category-chart .chart-header h3{margin:0;font-size:14px;font-weight:750;line-height:1.35}
-#ppmCharts .cc-category-chart .chart-header small{font-size:10px;color:#64748b;white-space:nowrap}
-.cc-small-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.cc-small-grid.cc-two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cc-small-grid.cc-one{grid-template-columns:minmax(0,1fr)}
-.cc-mini{position:relative;min-width:0;border:1px solid #e5ebf4;border-radius:9px;background:#fff;padding:10px 9px 7px;overflow:hidden}
-.cc-mini-name{display:flex;align-items:center;gap:6px;min-width:0;color:#334155;font-size:10px;line-height:1.3;font-weight:750;min-height:26px}
-.cc-mini-name span:last-child{overflow-wrap:anywhere}
-.cc-mini-mark{width:8px;height:8px;flex:0 0 8px;border-radius:3px;background:var(--cc-color)}
-.cc-mini-stat{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin:3px 0 3px;flex-wrap:wrap}
-.cc-mini-stat strong{font-size:21px;letter-spacing:-.035em;line-height:1.15;color:var(--cc-color);font-variant-numeric:tabular-nums}
-.cc-mini-stat small{font-size:9px;font-weight:600;color:#64748b}
-#ppmCharts .cc-mini canvas{display:block;width:100%;height:auto;aspect-ratio:2.3;min-height:0}
-.cc-category-tooltip{z-index:10;pointer-events:none;white-space:pre-line;line-height:1.5;font-size:12px;box-shadow:0 5px 18px #17203322}
-.cc-chart-empty{padding:38px 16px;color:#64748b;text-align:center;font-size:12px;min-height:110px;display:flex;align-items:center;justify-content:center}
-@media(max-width:1150px){.cc-small-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:780px){#ppmCharts{grid-template-columns:minmax(0,1fr)!important}.cc-small-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:540px){.cc-small-grid,.cc-small-grid.cc-two{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-mini-stat strong{font-size:18px}.cc-display-title small{font-size:10px}}
-@media(max-width:350px){.cc-small-grid,.cc-small-grid.cc-two{grid-template-columns:minmax(0,1fr)}}
-
+/* Full-width category comparison, report-ready layout. */
+#ppmCharts{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:14px;align-items:start}
+#ppmCharts .cc-category-chart{min-width:0;width:100%;box-sizing:border-box;position:relative;padding:16px 18px;overflow:hidden}
+#ppmCharts .cc-category-chart .chart-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+#ppmCharts .cc-category-chart .chart-header h3{margin:0;font-size:15px;font-weight:750;line-height:1.35}
+#ppmCharts .cc-category-chart .chart-header small{font-size:11px;color:#64748b;white-space:nowrap}
+#ppmCharts .cc-category-chart canvas{display:block;width:100%;height:auto;aspect-ratio:auto;min-height:0;max-height:none}
+.cc-category-tooltip{z-index:10;pointer-events:none;white-space:pre-line;line-height:1.5;font-size:12px;box-shadow:0 5px 18px #17203322;max-width:calc(100% - 16px)}
+@media(max-width:620px){#ppmCharts .cc-category-chart{padding:12px 10px}#ppmCharts .cc-category-chart .chart-header h3{font-size:13px}}
 </style></head>
 <body><header class="topbar"><button data-kobe-sidebar-toggle aria-label="Menu">&#9776;</button><div class="brand"><span class="logo">KOBE</span><span><b>BOJONEGORO MONITORING</b><small>Kobe Manufacturing System</small></span></div><div class="breadcrumb">DMC / Quality / <strong>Customer Complaint</strong></div><a class="btn ghost" href="../ftq/index.html">FTQ Monitoring</a></header>
 <main id="main-content"><section class="hero"><div><div class="eyebrow">DMC QUALITY / CUSTOMER COMPLAINT</div><h1>Customer Complaint</h1><p>Plant Bojonegoro <span class="sep">·</span> Quality Performance Monitoring</p></div><div class="hero-right"><span class="sync" id="syncState">Menghubungkan...</span><span id="syncTime">&mdash;</span></div></section>
@@ -61,7 +39,7 @@
 <section class="filters"><label>Report year<select id="year" disabled><option>—</option></select></label><div class="sku-field" id="categoryField"><span class="sku-label" id="categoryTitle">Product category</span><button id="categoryToggle" type="button" class="sku-toggle" aria-labelledby="categoryTitle categorySummary" aria-controls="categoryPanel" aria-expanded="false"><span id="categorySummary">All Product</span><span class="sku-caret" aria-hidden="true">&#9662;</span></button><select id="category" hidden aria-hidden="true" tabindex="-1"><option value="">All Product</option></select><div class="sku-panel" id="categoryPanel" hidden role="group" aria-label="Pilih product category"><input id="categorySearch" type="search" placeholder="Cari kategori..." aria-label="Cari kategori" autocomplete="off"><div class="sku-controls"><button type="button" id="categoryAll">Pilih semua</button><button type="button" id="categoryClear">Hapus pilihan</button></div><div id="categoryList" class="sku-list" role="group" aria-label="Daftar kategori"></div><div class="sku-footer"><span id="categoryCount" role="status">0 kategori</span><button id="categoryDone" type="button" class="btn primary">Selesai</button></div></div></div><div class="sku-field" id="buildingField"><span class="sku-label" id="buildingTitle">Gedung</span><button id="buildingToggle" type="button" class="sku-toggle" aria-labelledby="buildingTitle buildingSummary" aria-controls="buildingPanel" aria-expanded="false"><span id="buildingSummary">All Gedung</span><span class="sku-caret" aria-hidden="true">&#9662;</span></button><div class="sku-panel" id="buildingPanel" hidden role="group" aria-label="Pilih gedung"><input id="buildingSearch" type="search" placeholder="Cari gedung..." aria-label="Cari gedung" autocomplete="off"><div class="sku-controls"><button type="button" id="buildingAll">Pilih semua</button><button type="button" id="buildingClear">Hapus pilihan</button></div><div id="buildingList" class="sku-list" role="group" aria-label="Daftar gedung"></div><div class="sku-footer"><span id="buildingCount" role="status">0 gedung</span><button id="buildingDone" type="button" class="btn primary">Selesai</button></div></div></div><div class="sku-field" id="skuField"><span class="sku-label" id="skuLabel">Item / SKU</span><button id="skuToggle" type="button" class="sku-toggle" aria-labelledby="skuLabel skuSummary" aria-controls="skuPanel" aria-expanded="false"><span id="skuSummary">All SKU</span><span class="sku-caret" aria-hidden="true">&#9662;</span></button><div class="sku-panel" id="skuPanel" hidden role="group" aria-label="Pilih SKU"><input id="skuSearch" type="search" placeholder="Cari SKU..." aria-label="Cari SKU" autocomplete="off"><div class="sku-controls"><button type="button" id="skuAll">Pilih semua</button><button type="button" id="skuClear">Hapus pilihan</button></div><div id="skuList" class="sku-list" role="group" aria-label="Daftar SKU"></div><div class="sku-footer"><span id="skuCount" role="status">0 SKU</span><button id="skuDone" type="button" class="btn primary">Selesai</button></div></div></div><div class="sku-field" id="machineField"><span class="sku-label" id="machineTitle">Machine</span><button id="machineToggle" type="button" class="sku-toggle" aria-labelledby="machineTitle machineSummary" aria-controls="machinePanel" aria-expanded="false"><span id="machineSummary">All Machine</span><span class="sku-caret" aria-hidden="true">&#9662;</span></button><div class="sku-panel" id="machinePanel" hidden role="group" aria-label="Pilih mesin"><input id="machineSearch" type="search" placeholder="Cari mesin..." aria-label="Cari Machine" autocomplete="off"><div class="sku-controls"><button type="button" id="machineAll">Pilih semua</button><button type="button" id="machineClear">Hapus pilihan</button></div><div id="machineList" class="sku-list" role="group" aria-label="Daftar mesin"></div><div class="sku-footer"><span id="machineCount" role="status">0 Machine</span><button id="machineDone" type="button" class="btn primary">Selesai</button></div></div></div><label>Status<select id="status"><option value="">All Status</option><option value="CLOSED">Closed</option><option value="OPEN">Open</option><option value="ANULIR">Anulir</option></select></label><label>Report mode<select id="reportMode"><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label id="incomingMonthLabel" hidden>KPI month (akhir Sabtu)<select id="incomingMonth"><option value="">Latest Month</option></select></label><label id="weekLabel">KPI week (Minggu–Sabtu)<select id="week"><option value="">Latest Week</option></select></label><div class="sku-field" id="monthField" hidden><span class="sku-label" id="monthTitle">Production month</span><button id="monthToggle" type="button" class="sku-toggle" aria-labelledby="monthTitle monthSummary" aria-controls="monthPanel" aria-expanded="false"><span id="monthSummary">All Month (YTD)</span><span class="sku-caret" aria-hidden="true">&#9662;</span></button><div class="sku-panel" id="monthPanel" hidden role="group" aria-label="Pilih bulan produksi"><input id="monthSearch" type="search" placeholder="Cari bulan..." aria-label="Cari bulan produksi" autocomplete="off"><div class="sku-controls"><button type="button" id="monthAll">Pilih semua</button><button type="button" id="monthClear">Hapus pilihan</button></div><div id="monthList" class="sku-list" role="group" aria-label="Daftar bulan produksi"></div><div class="sku-footer"><span id="monthCount" role="status">12 bulan</span><button id="monthDone" type="button" class="btn primary">Selesai</button></div></div></div><label id="cutLabel" hidden>After improvement<select id="cut"></select></label><button id="reset" class="btn ghost reset">Reset</button></section>
 <div id="notice" class="notice" hidden></div>
 <section class="view" id="overview"><div class="section-heading"><div><h2>Complaint overview</h2><p id="overviewScope">By incoming Week KPI · Trend seluruh minggu; pilihan KPI week untuk kartu dan detail</p></div><span class="pill" id="latestLabel">Week —</span></div><div class="kpis" id="overviewKpi"></div><div class="charts four" id="overviewCharts"></div></section>
-<section class="view" id="ppm" hidden><div class="section-heading"><div><h2>PPM performance</h2><p>Complaint by production date ÷ QTY QR · scope produk dan periode yang sama</p></div><span class="pill" id="ppmLabel">YTD</span></div><div class="kpis" id="ppmKpi"></div><div class="charts two" id="ppmCharts"></div><article class="panel"><div class="panel-title"><div><h3>PPM by SKU</h3><p>Qty complaint seluruh bulan terpilih, QTY QR dan PPM (N/A bila pasangan QR tidak lengkap)</p></div></div><div class="table-scroll"><table><thead><tr><th>Item / SKU</th><th class="num">Qty complaint</th><th class="num">Qty QR</th><th class="num">PPM</th><th class="num">Complaint (%)</th></tr></thead><tbody id="ppmBody"></tbody></table></div></article></section>
+<section class="view" id="ppm" hidden><div class="section-heading"><div><h2>PPM performance</h2><p>Complaint by production date ÷ QTY QR · scope produk dan periode yang sama</p></div><span class="pill" id="ppmLabel">YTD</span></div><div class="kpis" id="ppmKpi"></div><div class="charts cc-stacked" id="ppmCharts"></div><article class="panel"><div class="panel-title"><div><h3>PPM by SKU</h3><p>Qty complaint seluruh bulan terpilih, QTY QR dan PPM (N/A bila pasangan QR tidak lengkap)</p></div></div><div class="table-scroll"><table><thead><tr><th>Item / SKU</th><th class="num">Qty complaint</th><th class="num">Qty QR</th><th class="num">PPM</th><th class="num">Complaint (%)</th></tr></thead><tbody id="ppmBody"></tbody></table></div></article></section>
 <section class="view" id="production" hidden><div class="section-heading"><div><h2>Complaint by production date</h2><p>Before / after improvement · based on production year</p></div><span class="pill" id="prodLabel">YTD</span></div><div class="kpis" id="prodKpi"></div><div class="charts" id="prodCharts"></div></section>
 <section class="view" id="review" hidden><div class="section-heading"><div><h2 id="reviewHeading">Customer Complaint · Weekly Review</h2><p id="reviewScope">Week KPI · data sesuai filter</p></div><span class="pill" id="reviewLabel">Week —</span></div><div class="review-controls"><nav class="tabs" id="reviewPresetBar" aria-label="Weekly review product"><button type="button" data-review="all" class="active">All Product</button><button type="button" data-review="pangsit">Pangsit &amp; Ubi Krispi</button><button type="button" data-review="makaroni">Makaroni Krispi</button><button type="button" data-review="cakar">Cakar Naga</button></nav><label>Prod. date mulai<input id="reviewFrom" type="date"></label><label>Prod. date sampai<input id="reviewTo" type="date"></label><button class="btn ghost" id="reviewClearDates" type="button">Semua tanggal</button></div><div class="kpis" id="reviewKpi"></div><div class="review-finding"><small>FINDING DOMINAN · VALUE TERTINGGI</small><div id="reviewFinding" style="display:flex;flex-direction:column;gap:4px"></div></div><div class="review-panels" id="reviewPanels"></div><article class="panel review-date"><div class="panel-title"><h3>Value Akhir by Production Date</h3><span id="reviewTopDates"></span></div><div id="reviewDateChart"></div><p id="reviewDateWarning"></p><details><summary>Lihat rincian value per tanggal &amp; kode mesin</summary><div class="table-scroll"><table><thead><tr><th>Production date</th><th>Breakdown mesin (Rp)</th><th class="num">Value akhir</th></tr></thead><tbody id="reviewDateBody"></tbody></table></div></details></article></section>
 <section class="panel detail"><div class="panel-title"><div><h3>Complaint detail</h3><p id="detailLabel">Data sesuai filter aktif</p></div><input id="search" class="search" type="search" placeholder="Cari SKU, mesin, kategori…"></div><div class="table-scroll"><table><thead><tr><th>Week KPI</th><th>Production date</th><th>Product category</th><th>Item / SKU</th><th>Machine</th><th>Category complaint</th><th>Status</th><th class="num">Qty</th><th class="num">Value akhir (Rp)</th></tr></thead><tbody id="detailBody"></tbody></table></div><div class="pager"><span id="pageInfo">0 records</span><button id="prev" class="btn ghost">‹ Prev</button><button id="next" class="btn ghost">Next ›</button></div></section><footer>KOBE Manufacturing System · DMC Quality <span>Customer Complaint Monitoring</span></footer></main>
@@ -201,145 +179,101 @@ document.addEventListener('DOMContentLoaded',function(){
   cc.getModel=getModel;
 
   function finite(v){return v!==null&&Number.isFinite(v);}
-  function plotComparison(canvas,g,w=1000,h=430) {
+  function plotComparison(canvas,g,w=1400,h=440) {
     canvas.width=w;canvas.height=h;
     const ctx=canvas.getContext('2d'), series=g.series, count=series.length, n=g.labels.length;
-    const s=Math.min(w/1000,h/410), font=(size,bold=false)=>`${bold?'600 ':''}${Math.max(9,Math.round(size*s))}px Arial`;
+    const s=Math.max(.85,Math.min(1.15,w/1100)), font=(size,bold=false)=>`${bold?'600 ':''}${Math.max(9,Math.round(size*s))}px Arial`;
     const bar=g.type==='bar', stacked=bar&&g.stacked, points=[];
+    const chartNumber=v=>v>=1e6?fmt(v/1e6,1)+' jt':v>=1e3?fmt(v/1e3,v%1000===0?0:1)+' rb':fmt(v,Number.isInteger(v)?0:1);
     ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
     ctx.lineJoin='round';ctx.lineCap='round';
     const all=series.flatMap(a=>a.values.filter(finite));
     const message=g.scopeRestricted?'QTY QR tidak tersedia per gedung / mesin':!count?'Pilih Product Category':!all.length?'Belum ada data QTY QR pada periode ini':'';
-    if(message){ctx.font=font(19);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=SLATE;ctx.fillText(message,w/2,h/2);return points;}
-    // Fixed identity colors and identical legend order in both charts.
-    ctx.font=font(14,true);ctx.textAlign='left';ctx.textBaseline='middle';
-    let lx=20*s,ly=19*s;
-    for(const a of series){const lw=ctx.measureText(a.label).width+38*s;if(lx+lw>w-15*s&&lx>20*s){lx=20*s;ly+=22*s;}
-      ctx.fillStyle=a.color;ctx.fillRect(lx,ly-5*s,12*s,10*s);ctx.fillStyle='#475569';ctx.fillText(a.label,lx+18*s,ly);lx+=lw;}
+    if(message){ctx.font=font(16);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=SLATE;ctx.fillText(message,w/2,h/2);return {points,valid:false};}
+    // The same legend order and colors in both panels.
+    ctx.font=font(12,true);ctx.textAlign='left';ctx.textBaseline='middle';
+    let lx=12*s,ly=14*s;
+    for(const a of series){const lw=ctx.measureText(a.label).width+39*s;if(lx+lw>w-12*s&&lx>12*s){lx=12*s;ly+=21*s;}
+      ctx.fillStyle=a.color;
+      if(bar){ctx.fillRect(lx,ly-5*s,12*s,10*s);}else{ctx.strokeStyle=a.color;ctx.lineWidth=2.5*s;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+14*s,ly);ctx.stroke();ctx.beginPath();ctx.arc(lx+7*s,ly,2.9*s,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='#475569';ctx.fillText(a.label,lx+19*s,ly);lx+=lw;}
     const totals=Array.from({length:n},(_,i)=>series.reduce((v,a)=>v+(finite(a.values[i])?a.values[i]:0),0));
-    const max=niceMax(Math.max(stacked?Math.max(0,...totals):Math.max(0,...all),1)*1.15);
-    const left=78*s,right=25*s,top=ly+31*s,bottom=38*s,pw=w-left-right,ph=Math.max(35*s,h-top-bottom);
+    const max=niceMax(Math.max(stacked?Math.max(0,...totals):Math.max(0,...all),1)*1.12);
+    const left=62*s,right=24*s,top=ly+34*s,bottom=35*s,pw=Math.max(1,w-left-right),ph=Math.max(35*s,h-top-bottom);
     const step=pw/Math.max(1,n), x=i=>left+(i+.5)*step, y=v=>top+ph-v/max*ph;
-    ctx.font=font(15);ctx.textAlign='right';ctx.textBaseline='middle';
-    for(let i=0;i<=4;i++){const val=max*i/4,yy=y(val);ctx.beginPath();ctx.strokeStyle='#e6ecf5';ctx.lineWidth=Math.max(1,s);ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillStyle=SLATE;ctx.fillText(compact(val),left-9*s,yy);}
+    const bottomY=top+ph;
+    ctx.font=font(12);ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let i=0;i<=5;i++){const val=max*i/5,yy=y(val);ctx.beginPath();ctx.strokeStyle=i===0?'#cbd5e1':'#e9eef6';ctx.lineWidth=1;ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillStyle=SLATE;ctx.fillText(chartNumber(val),left-9*s,yy);}
     ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=SLATE;
-    g.labels.forEach((l,i)=>ctx.fillText(l,x(i),top+ph+10*s));
+    g.labels.forEach((l,i)=>ctx.fillText(l,x(i),bottomY+11*s));
     if(bar){
-      const cluster=Math.min(step*.78,72*s), bw=stacked?cluster:cluster/Math.max(1,count), gap=stacked?0:Math.min(3*s,bw*.15);
+      const cluster=Math.min(step*.76,92*s), bw=stacked?cluster:cluster/Math.max(1,count), gap=stacked?0:Math.min(4*s,bw*.15);
       for(let i=0;i<n;i++){let running=0;series.forEach((a,j)=>{const v=a.values[i];if(!finite(v))return;const base=stacked?running:0, high=base+v;const xx=x(i)-cluster/2+(stacked?0:j*bw)+gap/2, yy=y(high), hh=y(base)-yy;ctx.fillStyle=a.color;ctx.fillRect(xx,yy,Math.max(1,bw-gap),Math.max(0,hh));points.push({x:xx+(bw-gap)/2,y:yy+hh/2,i,j,v,left:xx,right:xx+bw-gap,top:yy,bottom:yy+hh,labelY:yy});if(stacked)running=high;});}
     } else {
-      series.forEach((a,j)=>{let open=false;ctx.beginPath();ctx.strokeStyle=a.color;ctx.lineWidth=3*s;
+      series.forEach((a,j)=>{let open=false;ctx.beginPath();ctx.strokeStyle=a.color;ctx.lineWidth=2.5*s;
         a.values.forEach((v,i)=>{if(!finite(v)){open=false;return;}const xx=x(i),yy=y(v);if(open)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);open=true;points.push({x:xx,y:yy,i,j,v,labelY:yy});});ctx.stroke();
-        for(const p of points.filter(p=>p.j===j)){ctx.beginPath();ctx.fillStyle=a.color;ctx.arc(p.x,p.y,3.7*s,0,Math.PI*2);ctx.fill();}
+        for(const p of points.filter(p=>p.j===j)){ctx.beginPath();ctx.fillStyle=a.color;ctx.arc(p.x,p.y,3.5*s,0,Math.PI*2);ctx.fill();}
       });
     }
-    // Keep numeric labels readable: all values for one/two lines, peak and last
-    // for larger selections; totals for stacked bars. Exact values remain in tooltips.
+    // Full-width labels. All nonzero line points are candidates; crowded labels
+    // are staggered with leader lines and omitted only if no readable slot exists.
+    // A month tooltip provides the exact values for all selected categories.
     const labels=[];
-    if(stacked){totals.forEach((v,i)=>{if(v>0)labels.push({x:x(i),y:y(v),v,color:'#334155'});});}
-    else if(bar){if(count<=2)points.forEach(p=>labels.push({...p,y:p.labelY,color:series[p.j].color}));else series.forEach((a,j)=>{const p=points.filter(p=>p.j===j).at(-1);if(p)labels.push({...p,y:p.labelY,color:a.color});});}
-    else if(count<=2)series.forEach((a,j)=>{for(const p of points.filter(p=>p.j===j))labels.push({...p,color:a.color});});
-    else if(points.length){const p=points.reduce((best,v)=>v.v>best.v?v:best);labels.push({...p,color:series[p.j].color});}
-    const occupied=[];ctx.font=font(count>4?13:15,true);ctx.textAlign='center';ctx.textBaseline='bottom';
-    for(const p of labels){const text=bar?compact(p.v):fmt(p.v,1),tw=ctx.measureText(text).width,th=17*s,xx=Math.max(tw/2+2*s,Math.min(w-tw/2-2*s,p.x));
-      for(const baseline of [p.y-6*s,p.y+20*s,p.y-23*s]){const box={l:xx-tw/2-2*s,r:xx+tw/2+2*s,t:baseline-th,b:baseline+2*s};if(box.t<top-19*s||box.b>top+ph||occupied.some(b=>box.l<b.r&&box.r>b.l&&box.t<b.b&&box.b>b.t))continue;occupied.push(box);ctx.fillStyle=p.color;ctx.fillText(text,xx,baseline);break;}}
-    return points;
-  }
-  paint = function(canvas,g,w=1000,h=365) {return g.series?plotComparison(canvas,g,w,h):original.paint(canvas,g,w,h);};
-  let displayMode=null;
-  function currentMode(g){return displayMode||(g.series.length>2?'category':'combined');}
-  function displayToolbar(g){
-    let bar=$('ccDisplayBar');
-    if(!bar){
-      bar=document.createElement('div');bar.id='ccDisplayBar';bar.className='cc-display-bar';
-      const label=document.createElement('div');label.className='cc-display-title';
-      const title=document.createElement('span');title.textContent='Category comparison';
-      const detail=document.createElement('small');detail.id='ccDisplayDetail';label.append(title,detail);
-      const group=document.createElement('div');group.className='cc-mode';group.setAttribute('role','group');group.setAttribute('aria-label','Tampilan grafik');
-      for(const [key,text] of [['category','Per kategori'],['combined','Gabungan']]){
-        const button=document.createElement('button');button.type='button';button.dataset.mode=key;button.textContent=text;
-        button.onclick=()=>{displayMode=key;render();};group.append(button);
+    if(stacked){
+      totals.forEach((v,i)=>{if(v>0)labels.push({x:x(i),y:y(v),v,color:'#334155',kind:'total'});});
+      ctx.font=font(11,true);ctx.textAlign='center';ctx.textBaseline='middle';
+      for(const p of points){const label=chartNumber(p.v),width=ctx.measureText(label).width;
+        if(p.v<=0||p.right-p.left<width+8*s||p.bottom-p.top<18*s)continue;
+        const color=series[p.j].color, rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4), lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+        ctx.fillStyle=lum>.179?'#111827':'#ffffff';ctx.fillText(label,p.x,p.y);
       }
-      bar.append(label,group);$('ppmCharts').before(bar);
-    }
-    const mode=currentMode(g);
-    $('ccDisplayDetail').textContent=`${g.series.length} kategori · ${mode==='category'?'Skala tiap kategori berbeda':'Skala bersama per grafik'}`;
-    bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  }
-  function periodValue(a,bar){
-    let total=0,qty=0,found=false;
-    a.denom.forEach((v,i)=>{if(finite(v)&&v>0){found=true;total+=v;qty+=a.qty[i]||0;}});
-    return found?(bar?total:qty/total*1e6):null;
-  }
-  function miniNumber(v,bar){
-    if(!finite(v))return 'N/A';
-    if(bar&&v>=1e6)return fmt(v/1e6,1)+' jt';
-    if(bar&&v>=1e3)return fmt(v/1e3,1)+' rb';
-    return fmt(v,bar?0:1);
-  }
-  function drawMini(c,g,a){
-    const bar=g.type==='bar',w=600,h=260; c.width=w;c.height=h;
-    const ctx=c.getContext('2d'),vs=a.values,n=vs.length;
-    const good=vs.filter(finite), max=niceMax(Math.max(1,...good)*1.08);
-    // The labeled top tick and zero baseline make the separate linear scale explicit.
-    const l=86,r=16,t=21,b=42,pw=w-l-r,ph=h-t-b,step=pw/Math.max(1,n);
-    const x=i=>l+(i+.5)*step,y=v=>t+ph-v/max*ph;
-    ctx.clearRect(0,0,w,h);ctx.font='23px Arial';ctx.textBaseline='middle';ctx.textAlign='right';
-    for(const v of [0,max/2,max]){const yy=y(v);ctx.strokeStyle=v===0?'#cbd5e1':'#edf1f7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(l,yy);ctx.lineTo(w-r,yy);ctx.stroke();if(v!==max/2){ctx.fillStyle='#64748b';ctx.fillText(compact(v),l-9,yy);}}
-    if(good.length){
-      if(bar){const bw=Math.min(step*.64,44);for(let i=0;i<n;i++){const v=vs[i];if(!finite(v))continue;ctx.fillStyle=a.color;ctx.fillRect(x(i)-bw/2,y(v),bw,Math.max(1,y(0)-y(v)));}}
-      else{
-        ctx.beginPath();ctx.strokeStyle=a.color;ctx.lineWidth=4.5;ctx.lineCap='round';ctx.lineJoin='round';let open=false;
-        vs.forEach((v,i)=>{if(!finite(v)){open=false;return;}if(open)ctx.lineTo(x(i),y(v));else ctx.moveTo(x(i),y(v));open=true;});ctx.stroke();
-        vs.forEach((v,i)=>{if(!finite(v))return;ctx.beginPath();ctx.fillStyle=a.color;ctx.arc(x(i),y(v),4.8,0,Math.PI*2);ctx.fill();});
+    } else if(bar){for(const p of points)if(p.v>0||count===1)labels.push({...p,y:p.labelY,color:series[p.j].color,kind:'bar'});}
+    else {for(const p of points)if(p.v!==0||count<=3)labels.push({...p,color:series[p.j].color,kind:'line'});}
+    // Show nonzero values first; preserve a common zero baseline. Avoid other
+    // label boxes and other series markers, and never print on the month axis.
+    labels.sort((a,b)=>(b.v>0)-(a.v>0)||b.v-a.v);
+    const occupied=[];ctx.font=font(11.5,true);ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const p of labels){const text=bar?chartNumber(p.v):fmt(p.v,1),tw=ctx.measureText(text).width,th=14*s;
+      const offsets=p.kind==='line'?[[0,-13],[0,13],[0,-29],[0,-45],[0,29],[0,-61],[0,-77],[0,45],[0,-93]]:[[0,-11],[0,-26],[0,-41]];
+      for(const [dx,dy] of offsets){const xx=Math.max(tw/2+3,Math.min(w-tw/2-3,p.x+dx*s)),yy=p.y+dy*s;
+        const box={l:xx-tw/2-2*s,r:xx+tw/2+2*s,t:yy-th/2-1*s,b:yy+th/2+1*s};
+        if(box.t<top-20*s||box.b>bottomY-2||occupied.some(b=>box.l<b.r&&box.r>b.l&&box.t<b.b&&box.b>b.t))continue;
+        if(p.kind==='line'&&points.some(q=>q!==p&&q.x>box.l-3*s&&q.x<box.r+3*s&&q.y>box.t-3*s&&q.y<box.b+3*s))continue;
+        occupied.push(box);
+        if(p.kind==='line'&&Math.abs(dy)>16){ctx.strokeStyle=p.color;ctx.globalAlpha=.6;ctx.lineWidth=.8*s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(xx,yy+(dy<0?th/2:-th/2));ctx.stroke();ctx.globalAlpha=1;}
+        // A subtle white halo keeps labels legible over trend lines without boxes.
+        ctx.strokeStyle='#ffffff';ctx.lineWidth=3*s;ctx.strokeText(text,xx,yy);ctx.fillStyle=p.color;ctx.fillText(text,xx,yy);break;
       }
-    }else{ctx.font='25px Arial';ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.fillText('N/A',l+pw/2,t+ph/2);}
-    ctx.font='23px Arial';ctx.fillStyle='#64748b';ctx.textAlign='center';ctx.textBaseline='top';
-    const ticks=new Set([0,Math.floor((n-1)/2),n-1]);if(n<=5)for(let i=0;i<n;i++)ticks.add(i);
-    for(const i of ticks)if(i>=0&&i<n)ctx.fillText(g.labels[i],x(i),h-b+12);
-    return {l,r,t,b,pw,ph,step,w,h};
-  }
-  function showMiniTip(tip,article,event,content){
-    tip.textContent=content;tip.hidden=false;const ar=article.getBoundingClientRect();
-    tip.style.left=Math.max(8,Math.min(event.clientX-ar.left+10,article.clientWidth-tip.offsetWidth-8))+'px';
-    tip.style.top=Math.max(8,Math.min(event.clientY-ar.top-tip.offsetHeight-9,article.clientHeight-tip.offsetHeight-8))+'px';
-  }
-  function smallMultipleBlock(g){
-    const a=document.createElement('article');a.className='chart cc-category-chart';
-    const head=document.createElement('div');head.className='chart-header';const title=document.createElement('h3');title.textContent=g.title;
-    const unit=document.createElement('small');unit.textContent=g.type==='bar'?'Total PCS per kategori':'PPM periode per kategori';head.append(title,unit);a.append(head);
-    const message=g.scopeRestricted?'QTY QR tidak tersedia per gedung / mesin':!g.series.length?'Pilih Product Category':'';
-    if(message){const empty=document.createElement('div');empty.className='cc-chart-empty';empty.textContent=message;a.append(empty);return a;}
-    const grid=document.createElement('div');grid.className='cc-small-grid'+(g.series.length===1?' cc-one':g.series.length<=4?' cc-two':'');a.append(grid);
-    const tip=document.createElement('div');tip.className='tooltip cc-category-tooltip';tip.hidden=true;a.append(tip);
-    const bar=g.type==='bar';
-    for(const series of g.series){
-      const card=document.createElement('div');card.className='cc-mini';card.style.setProperty('--cc-color',series.color);
-      const name=document.createElement('div');name.className='cc-mini-name';const sw=document.createElement('span');sw.className='cc-mini-mark';const label=document.createElement('span');label.textContent=series.label;name.append(sw,label);
-      const stat=document.createElement('div');stat.className='cc-mini-stat';const val=periodValue(series,bar),v=document.createElement('strong');v.textContent=miniNumber(val,bar);v.title=finite(val)?fmt(val,bar?0:2)+(bar?' PCS':' PPM'):'N/A';const sub=document.createElement('small');sub.textContent=bar?'PCS':'PPM';stat.append(v,sub);
-      const c=document.createElement('canvas');c.setAttribute('role','img');c.setAttribute('aria-label',`${g.title} - ${series.label}: ${g.labels.map((m,i)=>m+' '+(finite(series.values[i])?fmt(series.values[i],bar?0:2):'N/A')).join(', ')}`);
-      card.append(name,stat,c);grid.append(card);const bounds=drawMini(c,g,series);
-      c.addEventListener('pointermove',e=>{const rect=c.getBoundingClientRect(),xx=(e.clientX-rect.left)*c.width/rect.width;if(xx<bounds.l||xx>bounds.w-bounds.r){tip.hidden=true;return;}const i=Math.min(g.labels.length-1,Math.max(0,Math.floor((xx-bounds.l)/bounds.step)));const qr=series.denom[i],qty=series.qty[i]||0,ppm=finite(qr)&&qr>0?qty/qr*1e6:null;
-        showMiniTip(tip,a,e,`${series.label} · ${g.labels[i]}\nPPM: ${finite(ppm)?fmt(ppm,2):'N/A'}\nQTY QR: ${finite(qr)?fmt(qr):'N/A'} PCS`);
-      });c.addEventListener('pointerleave',()=>tip.hidden=true);
     }
-    return a;
+    return {points,valid:true,left,right,top,bottomY,step};
   }
+  paint = function(canvas,g,w=1000,h=365) {return g.series?plotComparison(canvas,g,w,h).points:original.paint(canvas,g,w,h);};
+  // A single observer handles all visible PPM charts, including sidebar/viewport resize.
+  const chartResize = typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+    for(const a of $('ppmCharts').querySelectorAll('.cc-category-chart'))a.ccRedraw?.();
+  }):null;
+  if(chartResize)chartResize.observe($('ppmCharts'));
   chartBlock = function(g) {
     if(!g.series)return original.chartBlock(g);
-    displayToolbar(g);
-    if(currentMode(g)==='category')return smallMultipleBlock(g);
     const a=document.createElement('article');a.className='chart cc-category-chart';
     const head=document.createElement('div');head.className='chart-header';
     const title=document.createElement('h3');title.textContent=g.title;
     const unit=document.createElement('small');unit.textContent=g.unit+(g.type==='bar'&&g.stacked?' \u00b7 Stacked':'');head.append(title,unit);a.append(head);
     const c=document.createElement('canvas');c.setAttribute('role','img');c.setAttribute('aria-label',`${g.title}: ${g.series.map(v=>v.label).join(', ')}`);a.append(c);
     const tip=document.createElement('div');tip.className='tooltip cc-category-tooltip';tip.hidden=true;a.append(tip);
-    const pts=plotComparison(c,g,1000,430);
-    c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),xx=(e.clientX-b.left)*c.width/b.width,yy=(e.clientY-b.top)*c.height/b.height;
-      let p=pts.find(p=>p.left!==undefined&&xx>=p.left&&xx<=p.right&&yy>=p.top&&yy<=p.bottom);
-      if(!p){let best=Infinity;for(const v of pts){const dist=(v.x-xx)**2+(v.y-yy)**2;if(dist<best){best=dist;p=v;}}if(best>(55**2))p=null;}
-      if(!p){tip.hidden=true;return;}const item=g.series[p.j];tip.textContent=`${item.label} \u00b7 ${g.labels[p.i]}\n${fmt(p.v,g.type==='bar'?0:2)} ${g.unit}`;tip.hidden=false;const ar=a.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(e.clientX-ar.left+8,a.clientWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(32,e.clientY-ar.top-tip.offsetHeight-8)+'px';});
+    let bounds,previousWidth=0;
+    a.ccRedraw=()=>{const w=Math.max(280,Math.floor(c.clientWidth||(a.clientWidth>36?a.clientWidth-36:1400)));if(w===previousWidth)return;previousWidth=w;const h=Math.round(w<600?425:g.type==='bar'?Math.min(420,Math.max(320,w*.30)):Math.min(480,Math.max(370,w*.34)));bounds=plotComparison(c,g,w,h);};
+    // Detached chart: start with a useful default, then measure after insertion.
+    a.ccRedraw();requestAnimationFrame(()=>a.ccRedraw());
+    c.addEventListener('pointermove',e=>{if(!bounds?.valid||!g.labels.length){tip.hidden=true;return;}const b=c.getBoundingClientRect(),xx=(e.clientX-b.left)*c.width/b.width,yy=(e.clientY-b.top)*c.height/b.height;
+      if(xx<bounds.left||xx>c.width-bounds.right||yy<bounds.top-15||yy>bounds.bottomY+18){tip.hidden=true;return;}
+      const i=Math.max(0,Math.min(g.labels.length-1,Math.floor((xx-bounds.left)/bounds.step)));
+      const digits=g.type==='bar'?0:2,entries=g.series.map(v=>`${v.label}: ${finite(v.values[i])?fmt(v.values[i],digits):'N/A'}`);
+      if(g.type==='bar'&&g.stacked){const values=g.series.map(v=>v.values[i]).filter(finite);entries.push(`Total: ${values.length?fmt(values.reduce((x,y)=>x+y,0)):'N/A'} PCS`);}
+      tip.textContent=`${g.labels[i]} \u00b7 ${g.unit}\n${entries.join('\n')}`;tip.hidden=false;const ar=a.getBoundingClientRect();
+      const preferRight=e.clientX-ar.left+12,preferLeft=e.clientX-ar.left-tip.offsetWidth-12;
+      tip.style.left=Math.max(8,Math.min(preferRight+tip.offsetWidth<a.clientWidth?preferRight:preferLeft,a.clientWidth-tip.offsetWidth-8))+'px';
+      tip.style.top=Math.max(35,Math.min(e.clientY-ar.top-tip.offsetHeight-8,a.clientHeight-tip.offsetHeight-8))+'px';});
     c.addEventListener('pointerleave',()=>tip.hidden=true);return a;
   };
   // Existing export PNG calls paint(), so it also gets the category series and legend.
