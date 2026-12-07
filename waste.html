@@ -177,6 +177,23 @@ body::after{width:320px;height:320px;right:-130px;top:32%;background:rgba(124,58
 
 
 
+
+/* ===== Daily / shift waste filters ===== */
+.chart-head{flex-direction:column;gap:16px}.chart-controls{width:100%;justify-content:flex-start;align-items:flex-end;gap:10px}
+.chart-controls .filter-box>label,.chart-controls .filter-label{font-size:10px;letter-spacing:.045em;color:#64748b;font-weight:800;text-transform:uppercase}
+.chart-controls .filter-box select,.chart-controls input[type=date]{font:600 12px Arial,sans-serif;color:#334155;background:#fff;border:1px solid #dfe7f2;border-radius:11px;height:40px;padding:0 10px;outline:none}
+.chart-controls input[type=date]:focus{border-color:#9bbff8;box-shadow:0 0 0 3px rgba(18,104,232,.09)}
+.chart-controls .line-filter{flex:1 1 230px;max-width:360px}.chart-controls .line-filter select{width:100%;min-width:0;padding-right:26px}
+.chart-controls .period-toggle button,.chart-controls .metric-toggle button{font-size:11px;min-height:32px;padding:7px 12px}
+.shift-filter{flex:0 0 auto;min-width:0}.shift-choices{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-height:40px;padding:4px;border:1px solid #dfe7f2;border-radius:11px;background:#f7f9fc}
+.shift-choices label{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;min-height:30px;border:1px solid transparent;border-radius:8px;color:#617189;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;text-transform:none;letter-spacing:0}
+.shift-choices label:has(input:checked){color:#164eb3;background:#eaf1ff;border-color:#cddfff}.shift-choices input{margin:0;accent-color:#1268e8;cursor:pointer;width:14px;height:14px}
+.date-range-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.date-range-controls[hidden]{display:none!important}.btn-latest-date{height:40px;padding:0 12px;border:1px solid #c9dcfa;border-radius:11px;background:#edf4ff;color:#1656bf;font-size:11px;font-weight:800;cursor:pointer}.btn-latest-date:disabled{opacity:.5;cursor:not-allowed}.btn-reset-chart{height:40px;font-size:11px}
+.chart-foot{flex-wrap:wrap;font-size:11px;line-height:1.5}.chart-foot>span:last-child{overflow-wrap:anywhere}
+.shift-breakdown{margin-top:18px;border:1px solid #e8edf5;border-radius:15px;overflow:hidden;background:#fff}.shift-breakdown-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#f8faff}.shift-breakdown-header strong{font-size:13px;color:#24334a}.shift-breakdown-header span{font-size:11px;color:#64748b}.shift-breakdown-scroll{overflow-x:auto}.shift-breakdown table{width:100%;border-collapse:collapse;min-width:440px;font-size:12px;font-variant-numeric:tabular-nums}.shift-breakdown th{font-size:10px;text-transform:uppercase;letter-spacing:.035em;color:#63758d;font-weight:800;padding:11px 14px;background:#fbfcfe;text-align:right;border-bottom:1px solid #e8edf5}.shift-breakdown th:first-child,.shift-breakdown td:first-child{text-align:left}.shift-breakdown td{padding:11px 14px;text-align:right;border-bottom:1px solid #eef2f7;color:#26354d;font-weight:600}.shift-breakdown td:last-child{text-align:right;font-size:11px;color:#687991}.shift-breakdown tr:last-child td{border-bottom:none}.shift-breakdown .shift-total td{background:#eef3ff;font-weight:800;color:#174eac}.shift-breakdown .no-record{color:#8492a6;font-weight:500}.shift-breakdown-note{padding:10px 16px;font-size:11px;color:#64748b;line-height:1.5;border-top:1px solid #edf1f6}
+.history-scope{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.history-scope strong{display:block;font-size:13px;color:#24334a}.history-scope small{display:block;margin-top:5px;font-size:11px;color:#64748b;line-height:1.5}.history-actions{display:flex;gap:8px;flex-wrap:wrap}.history-actions button:disabled{opacity:.45;cursor:not-allowed}.history-pagination{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding-top:14px;color:#64748b;font-size:11px}.history-pagination button{min-height:34px;padding:6px 12px;border:1px solid #dfe7f2;background:#fff;color:#334155;cursor:pointer}.history-pagination button:disabled{opacity:.4;cursor:not-allowed}.history-table-scroll{overflow-x:auto}
+@media(max-width:720px){.chart-controls .line-filter{max-width:none;flex:1 1 100%}.shift-filter{flex:1 1 100%}.shift-choices{width:100%}.chart-controls .date-range-controls{width:100%}.date-range-controls .filter-box{flex:1 1 calc(50% - 8px);min-width:0}.date-range-controls select,.date-range-controls input{width:100%;min-width:0}.btn-latest-date{flex:1 1 100%}.history-actions{width:100%}.history-actions button{flex:1 1 130px;width:auto!important}.history-pagination button{width:auto!important}.chart-foot{font-size:10px}}
+
 </style>
 <script src="sidebar.js" defer></script>
 </head>
@@ -242,7 +259,7 @@ body::after{width:320px;height:320px;right:-130px;top:32%;background:rgba(124,58
     </div>
 
     <!-- KPI Summary -->
-    <div class="sec-title">📊 Ringkasan Hari Terakhir</div>
+    <div class="sec-title">📊 Ringkasan Hari Terakhir — Semua Line &amp; Shift</div>
     <div class="kpi-grid">
         <div class="kpi-card kemasan">
             <div class="kpi-label">Waste Kemasan</div>
@@ -269,7 +286,7 @@ body::after{width:320px;height:320px;right:-130px;top:32%;background:rgba(124,58
         <div class="chart-head">
             <div class="chart-title">
                 <h3>Grafik Waste Produksi</h3>
-                <p>Weekly menggunakan periode Minggu–Sabtu. Monthly menggunakan agregasi bulan kalender.</p>
+                <p>Daily per tanggal · Weekly Minggu–Sabtu · Monthly bulan kalender.</p>
             </div>
             <div class="chart-controls">
                 <div class="metric-toggle" aria-label="Pilih metrik waste">
@@ -278,12 +295,29 @@ body::after{width:320px;height:320px;right:-130px;top:32%;background:rgba(124,58
                     <button type="button" id="metric-karton-btn" onclick="switchWasteMetric('karton')">Karton</button>
                 </div>
                 <div class="period-toggle" aria-label="Pilih periode grafik">
+                    <button type="button" id="waste-daily-btn" onclick="switchWasteChartMode('daily')">Daily</button>
                     <button type="button" id="waste-weekly-btn" class="active" onclick="switchWasteChartMode('weekly')">Weekly</button>
                     <button type="button" id="waste-monthly-btn" onclick="switchWasteChartMode('monthly')">Monthly</button>
                 </div>
-                <div class="filter-box line-filter"><label>Line</label><select id="waste-chart-line" onchange="handleWasteChartLineChange(this.value)"></select></div>
-                <div class="filter-box"><label>Dari</label><select id="waste-chart-from" onchange="handleWasteChartRangeChange('from')"></select></div>
-                <div class="filter-box"><label>Sampai</label><select id="waste-chart-to" onchange="handleWasteChartRangeChange('to')"></select></div>
+                <div class="filter-box line-filter"><label for="waste-chart-line">Line</label><select id="waste-chart-line" onchange="handleWasteChartLineChange(this.value)"></select></div>
+                <div class="filter-box shift-filter">
+                    <span class="filter-label" id="shift-filter-label">Shift</span>
+                    <div class="shift-choices" role="group" aria-labelledby="shift-filter-label">
+                        <label><input type="checkbox" id="waste-shift-all" checked onchange="handleWasteShiftAll(this.checked)">Semua</label>
+                        <label><input type="checkbox" class="waste-shift-check" value="1" checked onchange="handleWasteShiftChange()">1</label>
+                        <label><input type="checkbox" class="waste-shift-check" value="2" checked onchange="handleWasteShiftChange()">2</label>
+                        <label><input type="checkbox" class="waste-shift-check" value="3" checked onchange="handleWasteShiftChange()">3</label>
+                    </div>
+                </div>
+                <div class="date-range-controls" id="waste-period-controls">
+                    <div class="filter-box"><label for="waste-chart-from">Dari</label><select id="waste-chart-from" onchange="handleWasteChartRangeChange('from')"></select></div>
+                    <div class="filter-box"><label for="waste-chart-to">Sampai</label><select id="waste-chart-to" onchange="handleWasteChartRangeChange('to')"></select></div>
+                </div>
+                <div class="date-range-controls" id="waste-daily-controls" hidden>
+                    <div class="filter-box"><label for="waste-date-from">Tanggal dari</label><input type="date" id="waste-date-from" onchange="handleWasteDailyRangeChange('from')"></div>
+                    <div class="filter-box"><label for="waste-date-to">Tanggal sampai</label><input type="date" id="waste-date-to" onchange="handleWasteDailyRangeChange('to')"></div>
+                    <button type="button" id="waste-latest-date" class="btn-latest-date" onclick="selectLatestWasteDate()">Tanggal terakhir</button>
+                </div>
                 <button type="button" class="btn-reset-chart" onclick="resetWasteChartRange()">Reset Periode</button>
             </div>
         </div>
@@ -294,48 +328,32 @@ body::after{width:320px;height:320px;right:-130px;top:32%;background:rgba(124,58
         </div>
         <div class="chart-wrap" id="waste-chart-wrap"><canvas id="waste-chart"></canvas><div class="chart-tooltip" id="waste-chart-tooltip"></div></div>
         <div class="chart-foot"><span><i class="legend-dot"></i><span id="waste-chart-legend">Waste Kemasan</span></span><span id="waste-chart-range-label"></span></div>
+        <div class="shift-breakdown">
+            <div class="shift-breakdown-header"><strong>Rincian Waste per Shift</strong><span id="waste-shift-scope"></span></div>
+            <div class="shift-breakdown-scroll"><table>
+                <thead><tr><th>Shift</th><th>Kemasan (Kg)</th><th>SFG (Kg)</th><th>Karton (Pcs)</th><th>Catatan</th></tr></thead>
+                <tbody id="waste-shift-breakdown"><tr><td colspan="5" class="no-record">Memuat data...</td></tr></tbody>
+            </table></div>
+            <div class="shift-breakdown-note">Tidak ada catatan &ne; nol waste atau tidak running. Tanggal terakhir mengikuti catatan waste pada line terpilih, bukan jadwal produksi SKU.</div>
+        </div>
     </section>
 
     <!-- Export & Riwayat -->
     <div class="sec-title">📋 Riwayat & Export Data</div>
     <div class="table-card">
 
-        <!-- Filter + Export Bar -->
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid #f3f4f6;">
-            <div style="display:flex; flex-direction:column; gap:4px;">
-                <label style="font-size:11px; color:#6b7280; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">Filter Bulan</label>
-                <input type="month" id="filter-bulan"
-                    style="padding:8px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; color:#1f2937;">
-            </div>
-            <div style="display:flex; flex-direction:column; gap:4px;">
-                <label style="font-size:11px; color:#6b7280; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">Filter Shift</label>
-                <select id="filter-shift"
-                    style="padding:8px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; color:#1f2937; min-width:120px;">
-                    <option value="">Semua Shift</option>
-                    <option value="1">Shift 1</option>
-                    <option value="2">Shift 2</option>
-                    <option value="3">Shift 3</option>
-                </select>
-            </div>
-            <button onclick="terapkanFilter()"
-                style="background:#1f2937; color:white; border:none; padding:9px 16px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; margin-top:18px;">
-                🔍 Filter
-            </button>
-            <div style="margin-left:auto; display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
-                <button onclick="exportExcel()"
-                    style="background:#16a34a; color:white; border:none; padding:9px 18px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px;">
-                    📥 Export Excel
-                </button>
-                <button onclick="exportExcelRekapHarian()"
-                    style="background:#2563eb; color:white; border:none; padding:9px 18px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px;">
-                    📊 Rekap Harian
-                </button>
+        <!-- Export uses the exact same line, dates and shifts as the chart. -->
+        <div class="history-scope">
+            <div><strong>Data sesuai filter grafik</strong><small>Line, periode, dan shift mengikuti pilihan di atas.</small></div>
+            <div class="history-actions">
+                <button id="btn-export-shiftly" onclick="exportExcel()" disabled style="background:#16a34a;color:white;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">📥 Export Excel</button>
+                <button id="btn-export-daily" onclick="exportExcelRekapHarian()" disabled style="background:#2563eb;color:white;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">📊 Rekap Harian</button>
             </div>
         </div>
 
         <div id="filter-info" style="font-size:12px; color:#6b7280; margin-bottom:10px;"></div>
 
-        <table class="riwayat-table">
+        <div class="history-table-scroll"><table class="riwayat-table">
             <thead>
                 <tr>
                     <th>Tanggal</th>
@@ -350,7 +368,12 @@ body::after{width:320px;height:320px;right:-130px;top:32%;background:rgba(124,58
             <tbody id="tbl-riwayat">
                 <tr><td colspan="7" class="empty-msg">Memuat data...</td></tr>
             </tbody>
-        </table>
+        </table></div>
+        <div class="history-pagination">
+            <button type="button" id="waste-history-prev" onclick="changeWasteHistoryPage(-1)" disabled>Sebelumnya</button>
+            <span id="waste-history-page">0 data</span>
+            <button type="button" id="waste-history-next" onclick="changeWasteHistoryPage(1)" disabled>Berikutnya</button>
+        </div>
     </div>
 
 </div>
@@ -391,9 +414,9 @@ async function loadKPI() {
 
     let batasKemasan, batasSfg, batasKarton;
     if (batasRows && batasRows.length > 0) {
-        batasKemasan = batasRows.reduce((s, b) => s + (b.batas_kemasan || 0), 0) * 3;
-        batasSfg     = batasRows.reduce((s, b) => s + (b.batas_sfg || 0), 0) * 3;
-        batasKarton  = batasRows.reduce((s, b) => s + (b.batas_karton || 0), 0) * 3;
+        batasKemasan = batasRows.reduce((s, b) => s + (Number(b.batas_kemasan) || 0), 0) * 3;
+        batasSfg     = batasRows.reduce((s, b) => s + (Number(b.batas_sfg) || 0), 0) * 3;
+        batasKarton  = batasRows.reduce((s, b) => s + (Number(b.batas_karton) || 0), 0) * 3;
     } else {
         batasKemasan = MESIN_LIST.reduce((s, m) => s + m.batas_kemasan, 0) * 3;
         batasSfg     = MESIN_LIST.reduce((s, m) => s + m.batas_sfg, 0) * 3;
@@ -415,9 +438,9 @@ async function loadKPI() {
     const lastDate = data[0].tanggal;
     const todayRows = data.filter(r => r.tanggal === lastDate);
 
-    const totalKemasan = todayRows.reduce((s, r) => s + (r.waste_kemasan || 0), 0);
-    const totalSFG     = todayRows.reduce((s, r) => s + (r.waste_sfg || 0), 0);
-    const totalKarton  = todayRows.reduce((s, r) => s + (r.waste_karton || 0), 0);
+    const totalKemasan = todayRows.reduce((s, r) => s + (Number(r.waste_kemasan) || 0), 0);
+    const totalSFG     = todayRows.reduce((s, r) => s + (Number(r.waste_sfg) || 0), 0);
+    const totalKarton  = todayRows.reduce((s, r) => s + (Number(r.waste_karton) || 0), 0);
     const fmtTgl = fmtDate(lastDate);
 
     setKPI('kpi-kemasan', 'kpi-date-kemasan', totalKemasan, 'Kg', batasKemasan, fmtTgl);
@@ -443,113 +466,139 @@ function setKPI(valId, dateId, val, unit, batas, tgl) {
     document.getElementById(dateId).textContent = tgl;
 }
 
-// ── State filter ──
-let filterState = { bulan: '', shift: '' };
+// ── Shared read-only dashboard filters ──
+const WASTE_SHIFTS = [1,2,3];
+const WASTE_HISTORY_PAGE_SIZE = 100;
 let wasteChartLine = '';
-let allRiwayatData = [];
+let wasteSelectedShifts = [...WASTE_SHIFTS];
+let wasteAllRows = [];
 let wasteChartRows = [];
+let allRiwayatData = [];
 let wasteChartMode = 'weekly';
 let wasteChartMetric = 'kemasan';
-let wasteChartSeries = { weekly: [], monthly: [] };
+let wasteChartSeries = { weekly: [], monthly: [] }; // Range options use all shifts for the selected line.
 let wasteChartRange = { weekly: {from:0,to:0}, monthly: {from:0,to:0} };
+let wasteDailyRange = {from:'',to:''};
+let wasteScope = {from:'',to:''};
 let wasteChartHoverIndex = -1;
 let wasteChartHitBars = [];
 let wasteChartResizeTimer = null;
+let wasteHistoryPage = 1;
+let wasteDataReady = false;
+let wasteDataError = false;
+let wasteLoadToken = 0;
 
+function wasteEscape(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function getActiveLineLabel() {
     if (!wasteChartLine) return 'Semua Line';
     const line = MESIN_LIST.find(m => m.id === wasteChartLine);
-    return line ? line.nama : wasteChartLine;
+    return line ? line.nama : (wasteAllRows.find(r=>r.mesin_id===wasteChartLine)?.mesin_nama || wasteChartLine);
 }
-
 function populateWasteChartLineFilter() {
     const select = document.getElementById('waste-chart-line');
-    if (!select) return;
     select.innerHTML = '';
     select.add(new Option('Semua Line', ''));
-    MESIN_LIST.forEach(m => select.add(new Option(m.nama, m.id)));
+    const lines = new Map(MESIN_LIST.map(m=>[m.id,m.nama]));
+    wasteAllRows.forEach(r=>{if(r.mesin_id && !lines.has(r.mesin_id))lines.set(r.mesin_id,r.mesin_nama || r.mesin_id);});
+    lines.forEach((name,id)=>select.add(new Option(name,id)));
+    if(wasteChartLine && !lines.has(wasteChartLine))wasteChartLine='';
     select.value = wasteChartLine;
 }
-
-async function handleWasteChartLineChange(lineId) {
-    wasteChartLine = lineId || '';
-    setStatus('loading', `Memuat grafik: ${getActiveLineLabel()}...`);
-    await loadWasteChartData();
-    setStatus('active', `Grafik aktif: ${getActiveLineLabel()}`);
+function wasteShiftLabel(){
+    return wasteSelectedShifts.length===3?'Semua Shift':wasteSelectedShifts.length?'Shift '+wasteSelectedShifts.join(' + '):'Tidak ada shift dipilih';
 }
-
-
-function terapkanFilter() {
-    filterState.bulan = document.getElementById('filter-bulan').value;
-    filterState.shift = document.getElementById('filter-shift').value;
-    loadRiwayat();
+function handleWasteShiftAll(checked){
+    document.querySelectorAll('.waste-shift-check').forEach(el=>el.checked=checked);
+    handleWasteShiftChange();
 }
-
-// ── Load riwayat tabel ──
-async function loadRiwayat() {
-    const tbody = document.getElementById('tbl-riwayat');
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-msg">Memuat...</td></tr>';
-
-    let query = db.from('waste_shiftly').select('*')
-        .order('tanggal', { ascending: false })
-        .order('shift',   { ascending: true })
-        .order('mesin_id',{ ascending: true });
-
-    // Filter bulan
-    if (filterState.bulan) {
-        const [yr, mo] = filterState.bulan.split('-');
-        const dari  = `${yr}-${mo}-01`;
-        const akhir = `${yr}-${mo}-31`;
-        query = query.gte('tanggal', dari).lte('tanggal', akhir);
-    }
-    // Filter shift
-    if (filterState.shift) {
-        query = query.eq('shift', parseInt(filterState.shift));
-    }
-    const { data, error } = await query.limit(500);
-    allRiwayatData = data || [];
-
-    // Info filter
-    const info = document.getElementById('filter-info');
-    if (filterState.bulan || filterState.shift) {
-        const label = [
-            filterState.bulan ? `Bulan: ${filterState.bulan}` : '',
-            filterState.shift ? `Shift: ${filterState.shift}` : ''
-        ].filter(Boolean).join(', ');
-        info.textContent = `Filter aktif — ${label} — ${allRiwayatData.length} baris`;
-    } else {
-        info.textContent = `Menampilkan ${allRiwayatData.length} data terbaru`;
-    }
-
-    if (error || allRiwayatData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-msg">Belum ada data</td></tr>';
+function handleWasteShiftChange(){
+    const checks=[...document.querySelectorAll('.waste-shift-check')];
+    wasteSelectedShifts=checks.filter(el=>el.checked).map(el=>Number(el.value));
+    const all=document.getElementById('waste-shift-all');
+    all.checked=wasteSelectedShifts.length===3;
+    all.indeterminate=wasteSelectedShifts.length>0 && wasteSelectedShifts.length<3;
+    refreshWasteSelection();
+}
+function wasteLineRows(){ return wasteAllRows.filter(r=>!wasteChartLine || r.mesin_id===wasteChartLine); }
+function latestWasteLineDate(){ return wasteLineRows().reduce((last,r)=>r.tanggal>last?r.tanggal:last,''); }
+function handleWasteChartLineChange(lineId){
+    wasteChartLine=lineId || '';
+    rebuildWastePeriods(true);
+    refreshWasteSelection();
+}
+function wasteScopeLabel(){
+    const {from,to}=wasteScope;
+    const date=from?(from===to?fmtDate(from):`${fmtDate(from)} – ${fmtDate(to)}`):'Periode belum tersedia';
+    return `${getActiveLineLabel()} · ${wasteShiftLabel()} · ${date}`;
+}
+function sumWasteRows(rows){
+    return rows.reduce((out,r)=>{
+        out.kemasan+=Number(r.waste_kemasan)||0;
+        out.sfg+=Number(r.waste_sfg)||0;
+        out.karton+=Number(r.waste_karton)||0;
+        return out;
+    },{kemasan:0,sfg:0,karton:0});
+}
+function renderWasteShiftBreakdown(){
+    const tbody=document.getElementById('waste-shift-breakdown');
+    document.getElementById('waste-shift-scope').textContent=wasteScopeLabel();
+    if(!wasteDataReady || !wasteSelectedShifts.length){
+        tbody.innerHTML=`<tr><td colspan="5" class="no-record">${wasteDataError?'Gagal memuat data.':!wasteDataReady?'Memuat data...':'Pilih minimal satu shift.'}</td></tr>`;
         return;
     }
-
-    tbody.innerHTML = '';
-    allRiwayatData.forEach(r => {
-        const dt = new Date(r.tanggal + 'T00:00:00');
-        const hari = HARI[dt.getDay()];
-        const shiftClass = ['','s1','s2','s3'][r.shift] || '';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${fmtDate(r.tanggal)} <span style="color:#9ca3af;font-size:11px;">${hari}</span></td>
-            <td><span class="badge-shift ${shiftClass}">Shift ${r.shift}</span></td>
-            <td style="font-size:12px; color:#374151;">${r.mesin_nama}</td>
-            <td style="text-align:right;" class="${r.waste_kemasan > 0 ? '' : 'kpi-unit'}">${r.waste_kemasan ? r.waste_kemasan.toFixed(2) : '—'}</td>
-            <td style="text-align:right;" class="${r.waste_sfg > 0 ? '' : 'kpi-unit'}">${r.waste_sfg ? r.waste_sfg.toFixed(2) : '—'}</td>
-            <td style="text-align:right;" class="${r.waste_karton > 0 ? '' : 'kpi-unit'}">${r.waste_karton ? r.waste_karton : '—'}</td>
-            <td style="text-align:center;">
-                <button class="btn-hapus" onclick="hapusRow(${r.id})" title="Hapus">🗑</button>
-            </td>
-        `;
-        tbody.appendChild(tr);
+    const byShift=wasteSelectedShifts.map(shift=>({shift,rows:allRiwayatData.filter(r=>Number(r.shift)===shift)}));
+    const cells=(rows)=>{
+        if(!rows.length)return '<td class="no-record">—</td><td class="no-record">—</td><td class="no-record">—</td><td>Tidak ada catatan</td>';
+        const t=sumWasteRows(rows);
+        return `<td>${wasteFmtNumber(t.kemasan)}</td><td>${wasteFmtNumber(t.sfg)}</td><td>${wasteFmtNumber(t.karton)}</td><td>${rows.length.toLocaleString('id-ID')} baris</td>`;
+    };
+    tbody.innerHTML=byShift.map(({shift,rows})=>`<tr><td><span class="badge-shift s${shift}">Shift ${shift}</span></td>${cells(rows)}</tr>`).join('')+
+        `<tr class="shift-total"><td>Total shift dipilih</td>${cells(allRiwayatData)}</tr>`;
+}
+function changeWasteHistoryPage(delta){
+    wasteHistoryPage=Math.max(1,Math.min(Math.max(1,Math.ceil(allRiwayatData.length/WASTE_HISTORY_PAGE_SIZE)),wasteHistoryPage+delta));
+    renderWasteHistory();
+}
+function renderWasteHistory(){
+    const tbody=document.getElementById('tbl-riwayat');
+    const info=document.getElementById('filter-info');
+    const count=allRiwayatData.length;
+    const pages=Math.max(1,Math.ceil(count/WASTE_HISTORY_PAGE_SIZE));
+    wasteHistoryPage=Math.min(wasteHistoryPage,pages);
+    const start=(wasteHistoryPage-1)*WASTE_HISTORY_PAGE_SIZE;
+    const end=Math.min(start+WASTE_HISTORY_PAGE_SIZE,count);
+    info.textContent=`${wasteScopeLabel()} · ${count.toLocaleString('id-ID')} baris`;
+    document.getElementById('waste-history-page').textContent=count?`${start+1}–${end} dari ${count.toLocaleString('id-ID')} data`:'0 data';
+    document.getElementById('waste-history-prev').disabled=wasteHistoryPage<=1;
+    document.getElementById('waste-history-next').disabled=wasteHistoryPage>=pages;
+    document.getElementById('btn-export-shiftly').disabled=!count || !wasteDataReady;
+    document.getElementById('btn-export-daily').disabled=!count || !wasteDataReady;
+    if(!count){
+        const msg=wasteDataError?'Gagal memuat data. Muat ulang halaman.':!wasteDataReady?'Memuat...':!wasteSelectedShifts.length?'Pilih minimal satu shift.':'Tidak ada catatan untuk filter ini.';
+        tbody.innerHTML=`<tr><td colspan="7" class="empty-msg">${msg}</td></tr>`;
+        return;
+    }
+    tbody.innerHTML='';
+    const frag=document.createDocumentFragment();
+    allRiwayatData.slice(start,end).forEach(r=>{
+        const hari=HARI[wasteDateFromStr(r.tanggal).getDay()];
+        const shift=Number(r.shift);
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${fmtDate(r.tanggal)} <span style="color:#9ca3af;font-size:11px;">${hari}</span></td>
+            <td><span class="badge-shift s${shift}">Shift ${shift}</span></td>
+            <td style="font-size:12px;color:#374151;">${wasteEscape(r.mesin_nama || r.mesin_id)}</td>
+            <td style="text-align:right;">${wasteFmtNumber(r.waste_kemasan)}</td>
+            <td style="text-align:right;">${wasteFmtNumber(r.waste_sfg)}</td>
+            <td style="text-align:right;">${wasteFmtNumber(r.waste_karton)}</td>
+            <td style="text-align:center;"></td>`;
+        const btn=document.createElement('button');btn.className='btn-hapus';btn.title='Hapus';btn.textContent='🗑';btn.onclick=()=>hapusRow(r.id);
+        tr.lastElementChild.appendChild(btn);frag.appendChild(tr);
     });
+    tbody.appendChild(frag);
 }
 
-
 // ════════════════════════════════
-// GRAFIK WASTE WEEKLY / MONTHLY
+// GRAFIK WASTE DAILY / WEEKLY / MONTHLY
 // ════════════════════════════════
 function wasteDateFromStr(s){ return new Date(s+'T00:00:00'); }
 function wasteDateToStr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -557,70 +606,167 @@ function wasteAddDays(s,n){ const d=wasteDateFromStr(s); d.setDate(d.getDate()+n
 function wasteStartOfSundayWeek(s){ const d=wasteDateFromStr(s); d.setDate(d.getDate()-d.getDay()); return wasteDateToStr(d); }
 function wasteWeekNumberSunday(s){ const d=wasteDateFromStr(s); const y=d.getFullYear(); const jan1=new Date(y,0,1); const doy=Math.floor((d-jan1)/86400000)+1; return Math.floor((doy+jan1.getDay()-1)/7)+1; }
 function wasteFmtDateShort(s){ return wasteDateFromStr(s).toLocaleDateString('id-ID',{day:'2-digit',month:'short'}); }
-function wasteFmtNumber(v){ return Number(v||0).toLocaleString('id-ID',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function wasteFmtNumber(v){ return (Number(v)||0).toLocaleString('id-ID',{minimumFractionDigits:0,maximumFractionDigits:3}); }
 function wasteMetricMeta(){
     if(wasteChartMetric==='sfg') return {field:'waste_sfg',label:'Waste SFG',unit:'Kg'};
     if(wasteChartMetric==='karton') return {field:'waste_karton',label:'Waste Karton',unit:'Pcs'};
     return {field:'waste_kemasan',label:'Waste Kemasan',unit:'Kg'};
 }
+function buildWasteDailySeries(rows){
+    const map=new Map();
+    rows.forEach(r=>{if(!map.has(r.tanggal))map.set(r.tanggal,[]);map.get(r.tanggal).push(r);});
+    return [...map.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,rs])=>({key,start:key,end:key,...sumWasteRows(rs),days:1,label:wasteFmtDateShort(key),detail:fmtDate(key),shiftTotals:buildWasteShiftTotals(rs)}));
+}
+function buildWasteShiftTotals(rows){
+    return WASTE_SHIFTS.map(shift=>{const rs=rows.filter(r=>Number(r.shift)===shift);return {shift,count:rs.length,...sumWasteRows(rs)};});
+}
 function buildWasteWeeklySeries(rows){
     const map=new Map();
-    rows.forEach(r=>{
-        const start=wasteStartOfSundayWeek(r.tanggal);
-        if(!map.has(start)) map.set(start,{key:start,start,end:wasteAddDays(start,6),kemasan:0,sfg:0,karton:0,dates:new Set(),lastDate:r.tanggal});
-        const o=map.get(start);o.kemasan+=Number(r.waste_kemasan)||0;o.sfg+=Number(r.waste_sfg)||0;o.karton+=Number(r.waste_karton)||0;o.dates.add(r.tanggal);if(r.tanggal>o.lastDate)o.lastDate=r.tanggal;
+    rows.forEach(r=>{const start=wasteStartOfSundayWeek(r.tanggal);if(!map.has(start))map.set(start,[]);map.get(start).push(r);});
+    return [...map.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([start,rs])=>{
+        const end=wasteAddDays(start,6),lastDate=rs.reduce((last,r)=>r.tanggal>last?r.tanggal:last,start);
+        const week=wasteWeekNumberSunday(lastDate),year=wasteDateFromStr(lastDate).getFullYear();
+        return {key:start,start,end,...sumWasteRows(rs),days:new Set(rs.map(r=>r.tanggal)).size,label:`W${week} / ${year}`,detail:`${wasteFmtDateShort(start)} – ${wasteFmtDateShort(end)}`,shiftTotals:buildWasteShiftTotals(rs)};
     });
-    return [...map.values()].sort((a,b)=>a.start.localeCompare(b.start)).map(o=>{const ref=o.lastDate||o.start;const week=wasteWeekNumberSunday(ref);const year=wasteDateFromStr(ref).getFullYear();return{...o,days:o.dates.size,label:`W${week} / ${year}`,detail:`${wasteFmtDateShort(o.start)} – ${wasteFmtDateShort(o.end)}`};});
 }
 function buildWasteMonthlySeries(rows){
     const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const map=new Map();
-    rows.forEach(r=>{const d=wasteDateFromStr(r.tanggal);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;if(!map.has(key))map.set(key,{key,year:d.getFullYear(),month:d.getMonth(),kemasan:0,sfg:0,karton:0,dates:new Set()});const o=map.get(key);o.kemasan+=Number(r.waste_kemasan)||0;o.sfg+=Number(r.waste_sfg)||0;o.karton+=Number(r.waste_karton)||0;o.dates.add(r.tanggal);});
-    return [...map.values()].sort((a,b)=>a.key.localeCompare(b.key)).map(o=>({...o,days:o.dates.size,label:`${bulan[o.month]} ${o.year}`,detail:`${o.dates.size} hari data`}));
+    rows.forEach(r=>{const key=r.tanggal.slice(0,7);if(!map.has(key))map.set(key,[]);map.get(key).push(r);});
+    return [...map.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,rs])=>{
+        const [year,month]=key.split('-').map(Number),start=key+'-01',end=wasteDateToStr(new Date(year,month,0));
+        const days=new Set(rs.map(r=>r.tanggal)).size;
+        return {key,start,end,...sumWasteRows(rs),days,label:`${bulan[month-1]} ${year}`,detail:`${days} hari tercatat`,shiftTotals:buildWasteShiftTotals(rs)};
+    });
 }
 async function loadAllWasteForChart(){
-    const all=[]; const size=1000;
+    const all=[],size=500;
+    // Stable ordering and pagination: no 500-row history/export cap.
     for(let from=0;;from+=size){
-        let query=db.from('waste_shiftly').select('tanggal,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton');
-        if(wasteChartLine) query=query.eq('mesin_id',wasteChartLine);
-        const {data,error}=await query.order('tanggal',{ascending:true}).range(from,from+size-1);
-        if(error) throw error;
-        if(data?.length) all.push(...data);
-        if(!data || data.length<size) break;
+        const {data,error}=await db.from('waste_shiftly')
+            .select('id,tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton')
+            .order('tanggal',{ascending:true}).order('shift',{ascending:true}).order('mesin_id',{ascending:true}).order('id',{ascending:true})
+            .range(from,from+size-1);
+        if(error)throw error;
+        if(data?.length)all.push(...data);
+        if(!data || data.length<size)break;
     }
     return all;
 }
 async function loadWasteChartData(){
+    const token=++wasteLoadToken;
+    const wasReady=wasteDataReady;
+    wasteDataReady=false;wasteDataError=false;
+    setStatus('loading','Memuat data waste...');
+    refreshWasteSelection();
     try{
-        wasteChartRows=await loadAllWasteForChart();
-        wasteChartSeries.weekly=buildWasteWeeklySeries(wasteChartRows);
-        wasteChartSeries.monthly=buildWasteMonthlySeries(wasteChartRows);
-        initWasteChartRanges();populateWasteChartSelectors();renderWasteChart();
-    }catch(err){console.error('Grafik waste gagal dimuat:',err);}
+        const data=await loadAllWasteForChart();
+        if(token!==wasteLoadToken)return false;
+        wasteAllRows=data;wasteDataReady=true;
+        populateWasteChartLineFilter();
+        rebuildWastePeriods(!wasReady);
+        refreshWasteSelection();
+        setStatus('active',`Data waste dimuat · ${data.length.toLocaleString('id-ID')} baris`);
+        return true;
+    }catch(err){
+        if(token!==wasteLoadToken)return false;
+        console.error('Grafik waste gagal dimuat:',err);
+        wasteAllRows=[];wasteDataReady=false;wasteDataError=true;
+        rebuildWastePeriods(true);refreshWasteSelection();
+        setStatus('error','Gagal memuat data waste. Muat ulang halaman.');
+        return false;
+    }
 }
-function initWasteChartRanges(){
-    ['weekly','monthly'].forEach(mode=>{const n=wasteChartSeries[mode].length;if(!n){wasteChartRange[mode]={from:0,to:0};return;}const visible=mode==='weekly'?Math.min(8,n):Math.min(6,n);wasteChartRange[mode]={from:Math.max(0,n-visible),to:n-1};});
+function defaultWastePeriodRange(mode){
+    const n=wasteChartSeries[mode].length,visible=mode==='weekly'?8:6;
+    return {from:Math.max(0,n-visible),to:Math.max(0,n-1)};
+}
+function rebuildWastePeriods(reset){
+    const rows=wasteLineRows();
+    const previous=wasteChartSeries;
+    wasteChartSeries={weekly:buildWasteWeeklySeries(rows),monthly:buildWasteMonthlySeries(rows)};
+    ['weekly','monthly'].forEach(mode=>{
+        const current=wasteChartSeries[mode],oldRange=wasteChartRange[mode],old=previous[mode];
+        const first=old[oldRange.from]?.key,last=old[oldRange.to]?.key;
+        const from=current.findIndex(d=>d.key===first),to=current.findIndex(d=>d.key===last);
+        wasteChartRange[mode]=!reset && from>=0 && to>=from?{from,to}:defaultWastePeriodRange(mode);
+    });
+    if(reset || !wasteDailyRange.from || !wasteDailyRange.to){
+        const latest=latestWasteLineDate();wasteDailyRange={from:latest,to:latest};
+    }
+    populateWasteChartSelectors();
 }
 function populateWasteChartSelectors(){
-    const data=wasteChartSeries[wasteChartMode],from=document.getElementById('waste-chart-from'),to=document.getElementById('waste-chart-to'); if(!from||!to)return;
+    const daily=wasteChartMode==='daily';
+    document.getElementById('waste-daily-controls').hidden=!daily;
+    document.getElementById('waste-period-controls').hidden=daily;
+    const dateFrom=document.getElementById('waste-date-from'),dateTo=document.getElementById('waste-date-to');
+    dateFrom.value=wasteDailyRange.from;dateTo.value=wasteDailyRange.to;
+    const latest=latestWasteLineDate();
+    const latestBtn=document.getElementById('waste-latest-date');
+    latestBtn.disabled=!latest || !wasteDataReady;
+    latestBtn.title=latest?`Tanggal catatan terakhir line: ${fmtDate(latest)}`:'Belum ada catatan line';
+    if(daily)return;
+    const data=wasteChartSeries[wasteChartMode],from=document.getElementById('waste-chart-from'),to=document.getElementById('waste-chart-to');
     from.innerHTML='';to.innerHTML='';data.forEach((d,i)=>{from.add(new Option(d.label,i));to.add(new Option(d.label,i));});
-    const r=wasteChartRange[wasteChartMode];if(data.length){from.value=String(Math.min(r.from,data.length-1));to.value=String(Math.min(r.to,data.length-1));}
+    from.disabled=to.disabled=!data.length;
+    const r=wasteChartRange[wasteChartMode];if(data.length){from.value=String(r.from);to.value=String(r.to);}
 }
 function switchWasteMetric(metric){
-    wasteChartMetric=metric;['kemasan','sfg','karton'].forEach(m=>document.getElementById(`metric-${m}-btn`)?.classList.toggle('active',m===metric));renderWasteChart();
+    if(!['kemasan','sfg','karton'].includes(metric))return;
+    wasteChartMetric=metric;['kemasan','sfg','karton'].forEach(m=>document.getElementById(`metric-${m}-btn`)?.classList.toggle('active',m===metric));
+    clearWasteHover();renderWasteChart();
 }
 function switchWasteChartMode(mode){
-    wasteChartMode=mode;document.getElementById('waste-weekly-btn')?.classList.toggle('active',mode==='weekly');document.getElementById('waste-monthly-btn')?.classList.toggle('active',mode==='monthly');populateWasteChartSelectors();renderWasteChart();
+    if(!['daily','weekly','monthly'].includes(mode))return;
+    wasteChartMode=mode;
+    ['daily','weekly','monthly'].forEach(m=>document.getElementById(`waste-${m}-btn`).classList.toggle('active',m===mode));
+    populateWasteChartSelectors();refreshWasteSelection();
 }
 function handleWasteChartRangeChange(changed){
-    const data=wasteChartSeries[wasteChartMode];if(!data.length)return;let from=Number(document.getElementById('waste-chart-from').value),to=Number(document.getElementById('waste-chart-to').value);if(from>to){if(changed==='from')to=from;else from=to;}wasteChartRange[wasteChartMode]={from,to};document.getElementById('waste-chart-from').value=String(from);document.getElementById('waste-chart-to').value=String(to);renderWasteChart();
+    if(wasteChartMode==='daily')return;
+    const data=wasteChartSeries[wasteChartMode];if(!data.length)return;
+    let from=Number(document.getElementById('waste-chart-from').value),to=Number(document.getElementById('waste-chart-to').value);
+    if(from>to){if(changed==='from')to=from;else from=to;}
+    wasteChartRange[wasteChartMode]={from,to};populateWasteChartSelectors();refreshWasteSelection();
+}
+function handleWasteDailyRangeChange(changed){
+    let from=document.getElementById('waste-date-from').value,to=document.getElementById('waste-date-to').value;
+    if(!from && to)from=to;if(!to && from)to=from;
+    if(from>to){if(changed==='from')to=from;else from=to;}
+    wasteDailyRange={from,to};populateWasteChartSelectors();refreshWasteSelection();
+}
+function selectLatestWasteDate(){
+    const latest=latestWasteLineDate();if(!latest)return;
+    wasteDailyRange={from:latest,to:latest};populateWasteChartSelectors();refreshWasteSelection();
 }
 function resetWasteChartRange(){
-    const n=wasteChartSeries[wasteChartMode].length;if(!n)return;const visible=wasteChartMode==='weekly'?Math.min(8,n):Math.min(6,n);wasteChartRange[wasteChartMode]={from:Math.max(0,n-visible),to:n-1};populateWasteChartSelectors();renderWasteChart();
+    if(wasteChartMode==='daily'){selectLatestWasteDate();return;}
+    wasteChartRange[wasteChartMode]=defaultWastePeriodRange(wasteChartMode);populateWasteChartSelectors();refreshWasteSelection();
+}
+function activeWasteScope(){
+    if(wasteChartMode==='daily')return {...wasteDailyRange};
+    const data=wasteChartSeries[wasteChartMode],range=wasteChartRange[wasteChartMode];
+    return {from:data[range.from]?.start || '',to:data[range.to]?.end || ''};
+}
+function filterWasteRows(rows,line,shifts,scope){
+    if(!scope.from || !scope.to || !shifts.length)return [];
+    return rows.filter(r=>(!line||r.mesin_id===line) && shifts.includes(Number(r.shift)) && r.tanggal>=scope.from && r.tanggal<=scope.to);
+}
+function refreshWasteSelection(){
+    wasteScope=activeWasteScope();
+    wasteChartRows=wasteDataReady?filterWasteRows(wasteAllRows,wasteChartLine,wasteSelectedShifts,wasteScope):[];
+    allRiwayatData=[...wasteChartRows].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)||Number(a.shift)-Number(b.shift)||String(a.mesin_id).localeCompare(String(b.mesin_id))||String(a.id).localeCompare(String(b.id)));
+    wasteHistoryPage=1;clearWasteHover();renderWasteChart();renderWasteShiftBreakdown();renderWasteHistory();
 }
 function selectedWasteChartSeries(){
-    const data=wasteChartSeries[wasteChartMode];if(!data.length)return[];const r=wasteChartRange[wasteChartMode];return data.slice(Math.max(0,r.from),Math.min(data.length-1,r.to)+1);
+    if(wasteChartMode==='daily')return buildWasteDailySeries(wasteChartRows);
+    if(wasteChartMode==='monthly')return buildWasteMonthlySeries(wasteChartRows);
+    // Use the base range label so checking a shift never changes a cross-year week label.
+    const base=new Map(wasteChartSeries.weekly.map(d=>[d.key,d.label]));
+    return buildWasteWeeklySeries(wasteChartRows).map(d=>({...d,label:base.get(d.key)||d.label}));
 }
+function clearWasteHover(){wasteChartHoverIndex=-1;document.getElementById('waste-chart-tooltip')?.classList.remove('show');}
 function bindWasteChartInteraction(canvas){
     if(canvas.dataset.bound==='1')return;canvas.dataset.bound='1';const wrap=document.getElementById('waste-chart-wrap');const tooltip=document.getElementById('waste-chart-tooltip');
     canvas.addEventListener('mouseleave',()=>{wasteChartHoverIndex=-1;tooltip?.classList.remove('show');renderWasteChart();});
@@ -632,21 +778,23 @@ function bindWasteChartInteraction(canvas){
         if(wasteChartHoverIndex!==hit){wasteChartHoverIndex=hit;renderWasteChart();}
         const bar=wasteChartHitBars[hit],item=bar.item,meta=wasteMetricMeta();if(!tooltip)return;
         const value=Number(item[meta.field.replace('waste_','')])||0;
-        tooltip.innerHTML=`<div class="tt-title">${item.label}</div><div class="tt-period">${wasteChartMode==='weekly'?item.detail:item.detail}</div><div class="tt-row"><span>${meta.label}</span><strong>${wasteFmtNumber(value)} ${meta.unit}</strong></div><div class="tt-row"><span>Hari data</span><strong>${item.days||0}</strong></div>`;
+        const key=meta.field.replace('waste_','');
+        const shiftDetails=(item.shiftTotals||[]).filter(s=>wasteSelectedShifts.includes(s.shift)).map(s=>`<div class="tt-row"><span>Shift ${s.shift}</span><strong>${s.count?`${wasteFmtNumber(s[key])} ${meta.unit}`:'—'}</strong></div>`).join('');
+        tooltip.innerHTML=`<div class="tt-title">${item.label}</div><div class="tt-period">${item.detail}</div><div class="tt-row"><span>${meta.label}</span><strong>${wasteFmtNumber(value)} ${meta.unit}</strong></div>${shiftDetails}<div class="tt-row"><span>Hari tercatat</span><strong>${item.days||0}</strong></div>`;
         const wrapRect=wrap.getBoundingClientRect(),tw=tooltip.offsetWidth||220,th=tooltip.offsetHeight||100;let left=e.clientX-wrapRect.left+14,top=e.clientY-wrapRect.top-th-12;if(left+tw>wrap.clientWidth-8)left=e.clientX-wrapRect.left-tw-14;if(top<8)top=e.clientY-wrapRect.top+14;tooltip.style.left=Math.max(8,left)+'px';tooltip.style.top=Math.max(8,top)+'px';tooltip.classList.add('show');
     });
 }
 function renderWasteChart(){
     const wrap=document.getElementById('waste-chart-wrap');if(!wrap)return;let canvas=document.getElementById('waste-chart');const data=selectedWasteChartSeries();const meta=wasteMetricMeta();
-    if(!data.length){wrap.innerHTML='<div class="chart-empty">Belum ada data untuk grafik waste.</div>';wasteChartHitBars=[];wasteChartHoverIndex=-1;updateWasteChartSummary([]);return;}
+    if(!data.length){const msg=wasteDataError?'Gagal memuat data waste.':!wasteDataReady?'Memuat data...':!wasteSelectedShifts.length?'Pilih minimal satu shift.':'Tidak ada catatan waste untuk filter ini.';wrap.innerHTML=`<div class="chart-empty">${msg}</div>`;wasteChartHitBars=[];wasteChartHoverIndex=-1;updateWasteChartSummary([]);return;}
     if(!canvas){wrap.innerHTML='<canvas id="waste-chart"></canvas><div class="chart-tooltip" id="waste-chart-tooltip"></div>';canvas=document.getElementById('waste-chart');}else if(!document.getElementById('waste-chart-tooltip'))wrap.insertAdjacentHTML('beforeend','<div class="chart-tooltip" id="waste-chart-tooltip"></div>');
     bindWasteChartInteraction(canvas);
     const dpr=window.devicePixelRatio||1,cssW=Math.max(320,wrap.clientWidth-20),cssH=Math.max(250,wrap.clientHeight-20);canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);
     const margin={top:34,right:18,bottom:60,left:72},plotW=cssW-margin.left-margin.right,plotH=cssH-margin.top-margin.bottom;const values=data.map(d=>Number(d[meta.field.replace('waste_','')])||0),maxVal=Math.max(...values,1),yMax=maxVal*1.18,yFor=v=>margin.top+(1-v/yMax)*plotH;
-    ctx.strokeStyle='#e9eef5';ctx.lineWidth=1;ctx.fillStyle='#8492a6';ctx.font='11px Arial, sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';for(let i=0;i<=5;i++){const value=yMax-(yMax/5*i),y=margin.top+plotH/5*i;ctx.beginPath();ctx.moveTo(margin.left,y);ctx.lineTo(cssW-margin.right,y);ctx.stroke();ctx.fillText(`${value.toLocaleString('id-ID',{maximumFractionDigits:1})} ${meta.unit}`,margin.left-10,y);}
+    ctx.strokeStyle='#e9eef5';ctx.lineWidth=1;ctx.fillStyle='#8492a6';ctx.font='11px Arial, sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';for(let i=0;i<=5;i++){const value=i===5?0:yMax-(yMax/5*i),y=margin.top+plotH/5*i;ctx.beginPath();ctx.moveTo(margin.left,y);ctx.lineTo(cssW-margin.right,y);ctx.stroke();ctx.fillText(`${value.toLocaleString('id-ID',{maximumFractionDigits:1})} ${meta.unit}`,margin.left-10,y);}
     const band=plotW/data.length,barW=Math.max(8,Math.min(52,band*.5)),maxLabels=Math.max(5,Math.floor(plotW/72)),labelStep=Math.max(1,Math.ceil(data.length/maxLabels)),showAllValues=data.length<=14;wasteChartHitBars=[];
     data.forEach((item,i)=>{const value=values[i],x=margin.left+i*band+(band-barW)/2,y=yFor(value),bottom=margin.top+plotH,h=bottom-y,hovered=i===wasteChartHoverIndex;const grad=ctx.createLinearGradient(0,y,0,bottom);const colors=wasteChartMetric==='kemasan'?['#f59e0b','#f97316']:wasteChartMetric==='sfg'?['#7c3aed','#5b21b6']:['#ef4444','#e11d48'];grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);ctx.globalAlpha=hovered?1:.9;ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,y,barW,Math.max(3,h),Math.min(10,barW/2));ctx.fill();ctx.globalAlpha=1;if(hovered){ctx.strokeStyle='rgba(18,104,232,.22)';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x-3,y-3,barW+6,Math.max(9,h+6),Math.min(12,(barW+6)/2));ctx.stroke();}
-        if(showAllValues||hovered){ctx.fillStyle='#334155';ctx.font=hovered?'800 12px Arial, sans-serif':'700 10px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(`${value.toLocaleString('id-ID',{maximumFractionDigits:1})} ${meta.unit}`,x+barW/2,y-7);}
+        if(showAllValues||hovered){ctx.fillStyle='#334155';ctx.font=hovered?'800 12px Arial, sans-serif':'700 10px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(`${wasteFmtNumber(value)} ${meta.unit}`,x+barW/2,y-7);}
         const showLabel=(i%labelStep===0)||i===data.length-1||hovered;if(showLabel){ctx.fillStyle=hovered?'#1e293b':'#60718a';ctx.font=hovered?'800 10px Arial, sans-serif':'700 10px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(item.label,x+barW/2,bottom+17);}
         wasteChartHitBars.push({item,index:i,x,y,w:barW,h,bandLeft:margin.left+i*band,bandRight:margin.left+(i+1)*band,plotTop:margin.top,plotBottom:bottom});
     });
@@ -654,9 +802,14 @@ function renderWasteChart(){
 }
 function updateWasteChartSummary(data){
     const meta=wasteMetricMeta(),key=meta.field.replace('waste_',''),values=data.map(d=>Number(d[key])||0),total=values.reduce((s,v)=>s+v,0),avg=data.length?total/data.length:0,peak=data.length?data.reduce((a,b)=>(Number(a[key])||0)>(Number(b[key])||0)?a:b):null;
-    document.getElementById('waste-chart-total').innerHTML=data.length?`${wasteFmtNumber(total)}<small> ${meta.unit}</small>`:'—';document.getElementById('waste-chart-average').innerHTML=data.length?`${wasteFmtNumber(avg)}<small> ${meta.unit}</small>`:'—';document.getElementById('waste-chart-peak').innerHTML=peak?`${peak.label}<small> · ${wasteFmtNumber(peak[key])} ${meta.unit}</small>`:'—';document.getElementById('waste-chart-legend').textContent=meta.label;document.getElementById('waste-chart-range-label').textContent=data.length?`${getActiveLineLabel()} · ${wasteChartMode==='weekly'?'Weekly · Sunday–Saturday':'Monthly'} · ${data[0].label} s.d. ${data[data.length-1].label}`:'';
+    document.getElementById('waste-chart-total').innerHTML=data.length?`${wasteFmtNumber(total)}<small> ${meta.unit}</small>`:'—';document.getElementById('waste-chart-average').innerHTML=data.length?`${wasteFmtNumber(avg)}<small> ${meta.unit}</small>`:'—';document.getElementById('waste-chart-peak').innerHTML=peak?`${peak.label}<small> · ${wasteFmtNumber(peak[key])} ${meta.unit}</small>`:'—';document.getElementById('waste-chart-legend').textContent=meta.label;document.getElementById('waste-chart-range-label').textContent=wasteScopeLabel();
 }
 window.addEventListener('resize',()=>{clearTimeout(wasteChartResizeTimer);wasteChartResizeTimer=setTimeout(renderWasteChart,120);});
+
+function wasteExportFilename(prefix){
+    const line=(wasteChartLine||'Semua_Line').replace(/[^a-zA-Z0-9_-]/g,'_');
+    return `${prefix}_${line}_${wasteScope.from}_${wasteScope.to}_Shift_${wasteSelectedShifts.join('-')}.xlsx`;
+}
 
 // ── Export Excel — Data mentah per shift per mesin ──
 function exportExcel() {
@@ -665,9 +818,7 @@ function exportExcel() {
         return;
     }
 
-    const namaFile = filterState.bulan
-        ? `Waste_Shiftly_${filterState.bulan}.xlsx`
-        : `Waste_Shiftly_Semua.xlsx`;
+    const namaFile = wasteExportFilename('Waste_Shiftly');
 
     const rows = allRiwayatData.map(r => ({
         'Tanggal'         : r.tanggal,
@@ -675,9 +826,9 @@ function exportExcel() {
         'Shift'           : r.shift,
         'Mesin ID'        : r.mesin_id,
         'Mesin Nama'      : r.mesin_nama,
-        'Waste Kemasan (Kg)': r.waste_kemasan || 0,
-        'Waste SFG (Kg)'  : r.waste_sfg || 0,
-        'Waste Karton (Pcs)': r.waste_karton || 0,
+        'Waste Kemasan (Kg)': Number(r.waste_kemasan) || 0,
+        'Waste SFG (Kg)'  : Number(r.waste_sfg) || 0,
+        'Waste Karton (Pcs)': Number(r.waste_karton) || 0,
     }));
 
     const ws = XLSX.utils.json_to_sheet(rows);
@@ -713,7 +864,7 @@ function exportExcelRekapHarian() {
                 kemasan: 0, sfg: 0, karton: 0,
             };
         }
-        map[key].kemasan += r.waste_kemasan || 0;
+        map[key].kemasan += Number(r.waste_kemasan) || 0;
         map[key].sfg     += r.waste_sfg     || 0;
         map[key].karton  += r.waste_karton  || 0;
     });
@@ -796,16 +947,15 @@ function exportExcelRekapHarian() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Rekap Harian');
 
-    const namaFile = filterState.bulan
-        ? `Waste_Rekap_Harian_${filterState.bulan}.xlsx`
-        : `Waste_Rekap_Harian_Semua.xlsx`;
+    const namaFile = wasteExportFilename('Waste_Rekap_Harian');
     XLSX.writeFile(wb, namaFile);
 }
 
 async function hapusRow(id) {
     if (!confirm('Hapus data ini?')) return;
     const { error } = await db.from('waste_shiftly').delete().eq('id', id);
-    if (!error) { loadRiwayat(); loadKPI(); }
+    if (error) { alert('Gagal menghapus data: '+error.message); return; }
+    await Promise.all([loadWasteChartData(),loadKPI()]);
 }
 
 function setStatus(type, msg) {
@@ -1242,7 +1392,7 @@ async function importKeSupabase() {
         document.getElementById('import-warning').classList.remove('show');
         btn.textContent = '✅ Database Diperbarui';
 
-        await Promise.all([loadKPI(), loadRiwayat(), loadWasteChartData()]);
+        await Promise.all([loadKPI(), loadWasteChartData()]);
 
     } catch (err) {
         document.getElementById('import-msg').textContent = '❌ Gagal: ' + err.message;
@@ -1254,17 +1404,10 @@ async function importKeSupabase() {
 }
 
 
-// Set filter bulan ke bulan ini secara default
-const now = new Date();
-const bulanIni = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-document.getElementById('filter-bulan').value = bulanIni;
-filterState.bulan = bulanIni;
-
 async function init() {
     populateWasteChartLineFilter();
-    setStatus('loading', 'Memuat data...');
-    await Promise.all([loadKPI(), loadRiwayat(), loadWasteChartData()]);
-    setStatus('active', 'Data berhasil dimuat');
+    populateWasteChartSelectors();
+    await Promise.all([loadKPI(),loadWasteChartData()]);
 }
 init();
 </script>
