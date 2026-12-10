@@ -1,5 +1,5 @@
 /*
- * KOBE Bojonegoro | Shared Sidebar v2.9.5 - Accordion + DMC DOR Navigation
+ * KOBE Bojonegoro | Shared Sidebar v2.9.7 - Accordion + DMC DOR Navigation
  * The only source of truth for navigation items, sidebar CSS and interactions.
  * Install ONCE in every HTML page: <script src="sidebar.js" defer></script>
  * For a page inside a subfolder: <script src="../sidebar.js" defer></script>
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.5';
+  const VERSION = '2.9.7';
   if (window.KobeSidebar && window.KobeSidebar.version === VERSION) return;
 
   // Accordion: grup aktif terbuka otomatis, grup lain tertutup.
@@ -46,7 +46,8 @@
       { name: 'Waste', url: 'waste.html', icon: 'chart' },
       { name: 'Cost Material / Ton', url: 'cost-material.html', icon: 'chart' },
       { name: 'Energy (Listrik & Gas)', url: 'energy.html', icon: 'bolt' },
-      { name: 'Variance', url: 'input-variance.html', icon: 'chart' }
+      { name: 'Variance', url: 'input-variance.html', icon: 'chart' },
+      { name: 'Overtime Monitoring', url: 'overtime/index.html', icon: 'gauge' }
     ] },
     { title: 'Data & Improvement', items: [
       { name: 'Shift Hand Over (SQCDP)', url: 'sho.html', icon: 'activity' },
