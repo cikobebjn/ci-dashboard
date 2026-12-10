@@ -1872,7 +1872,21 @@ body::after {
 .variance-week-line-table td{padding:7px 12px;font-size:9px;color:#4e5d73;text-align:right;border-bottom:1px solid #f0f3f7;font-variant-numeric:tabular-nums;}
 .variance-week-line-table td:first-child{text-align:left;}
 .variance-week-line-parent td{font-weight:850;background:#edf5ff;color:#1c4c7d;}
-.variance-week-line-child td:first-child{padding-left:26px;font-weight:650;}
+.variance-week-line-child td:first-child{padding-left:18px;font-weight:650;}
+.variance-week-line-clickable{cursor:pointer;transition:background .15s ease;}
+.variance-week-line-clickable td{background:#fff;}
+.variance-week-line-clickable:hover td,.variance-week-line-clickable.open td{background:#f1f7ff;}
+.variance-week-line-clickable:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px;}
+.variance-line-caret{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:6px;border:1px solid #dbe5f2;border-radius:5px;background:#f8fbff;color:#2563eb;font-size:14px;line-height:1;transition:transform .16s ease;vertical-align:middle;}
+.variance-line-caret.open{transform:rotate(90deg);}
+.variance-line-label{color:#28507b;font-weight:800;}
+.variance-line-sku-count{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:999px;background:#eff6ff;color:#2563eb;font-size:7px;font-weight:800;vertical-align:middle;}
+.variance-week-line-sku td{background:#f8fbff;color:#596b82;font-size:8.5px;}
+.variance-week-line-sku td:first-child{padding-left:47px;}
+.variance-sku-indent{display:inline-block;margin-right:7px;color:#8aa4c4;font-weight:900;}
+.variance-sku-name{color:#344b68;font-weight:800;}
+.variance-week-line-sku small{display:block;margin:3px 0 0 17px;color:#91a0b3;font-size:7.5px;line-height:1.35;}
+.variance-week-line-empty{padding:12px!important;text-align:center!important;color:#94a3b8!important;}
 .variance-week-line-table td.over{color:#dc2626;font-weight:800;}
 .variance-week-line-table td.saving{color:#16a34a;font-weight:800;}
 @media(max-width:650px){.variance-week-line-section{padding:11px}.variance-week-line-scroll{max-height:260px}}
@@ -2631,7 +2645,7 @@ body::after {
                     <button class="variance-week-line-toggle" type="button" id="variance-week-line-toggle" onclick="toggleVarianceWeekLinePivot()" aria-expanded="true">Sembunyikan Detail Line</button>
                 </div>
                 <div class="variance-week-line-scroll" id="variance-week-line-scroll">
-                    <table class="variance-week-line-table"><thead><tr><th>Week / Line</th><th>Variance Value</th><th>% Var Value</th><th>% Var Qty</th></tr></thead>
+                    <table class="variance-week-line-table"><thead><tr><th>Week / Line / SKU</th><th>Variance Value</th><th>% Var Value</th><th>% Var Qty</th></tr></thead>
                     <tbody id="variance-week-line-body"></tbody></table>
                 </div>
             </div>
@@ -5136,6 +5150,8 @@ function renderVariancePeriodComparison(){
 }
 
 let varianceWeekLineVisible=true;
+// Menyimpan status buka/tutup setiap Line agar pilihan tetap terbuka saat filter dirender ulang.
+const varianceWeekLineExpanded=new Set();
 function toggleVarianceWeekLinePivot(){
     varianceWeekLineVisible=!varianceWeekLineVisible;
     const wrap=document.getElementById('variance-week-line-scroll');
@@ -5143,13 +5159,21 @@ function toggleVarianceWeekLinePivot(){
     if(wrap)wrap.style.display=varianceWeekLineVisible?'block':'none';
     if(btn){btn.setAttribute('aria-expanded',String(varianceWeekLineVisible));btn.textContent=varianceWeekLineVisible?'Sembunyikan Detail Line':'Tampilkan Detail Line';}
 }
+function toggleVarianceWeekLineSku(encodedKey){
+    let key='';
+    try{key=decodeURIComponent(encodedKey);}catch(_){return;}
+    if(!key)return;
+    if(varianceWeekLineExpanded.has(key))varianceWeekLineExpanded.delete(key);
+    else varianceWeekLineExpanded.add(key);
+    renderVarianceWeekLinePivot();
+}
 function renderVarianceWeekLinePivot(){
     const body=document.getElementById('variance-week-line-body');if(!body)return;
     const keys=varianceSelectedPeriodKeysChronological();
     const title=document.getElementById('variance-week-line-title');
     if(title) title.textContent=(variancePeriod==='weekly'?'Variance per Week & Line':'Variance per Month & Line');
     const note=document.getElementById('variance-week-line-note');
-    if(note)note.textContent=varianceSkuScope==='detail' ? 'Mengikuti Pivot Excel: % Variance Qty per periode dan Line. Filter SKU detail tidak mengubah angka.' : 'Periode dan Line mengikuti semua filter, termasuk SKU.';
+    if(note)note.textContent='Klik nama Line atau tanda panah untuk melihat rincian variance setiap SKU. Perhitungan mengikuti periode dan filter yang sedang aktif.';
     body.innerHTML=keys.map(key=>{
         const rows=varianceApplyFilters(varianceRowsForSinglePeriod(key));
         if(!rows.length)return '';
@@ -5159,7 +5183,18 @@ function renderVarianceWeekLinePivot(){
         const parent=`<tr class="variance-week-line-parent"><td>${escapeHtml(period)}</td><td class="${varianceMetricClass(m.varianceValue)}">${fmtRupiah(m.varianceValue)}</td><td class="${varianceMetricClass(m.pctValue||0)}">${fmtVariancePct(m.pctValue)}</td><td class="${varianceMetricClass(m.pctQty||0)}">${fmtVariancePct(m.pctQty)}</td></tr>`;
         const children=lines.map(line=>{
             const v=line.metric;
-            return `<tr class="variance-week-line-child"><td>${escapeHtml(line.name)}</td><td class="${varianceMetricClass(v.varianceValue)}">${fmtRupiah(v.varianceValue)}</td><td class="${varianceMetricClass(v.pctValue||0)}">${fmtVariancePct(v.pctValue)}</td><td class="${varianceMetricClass(v.pctQty||0)}">${fmtVariancePct(v.pctQty)}</td></tr>`;
+            const detailKey=encodeURIComponent(`${key}||${line.name}`).replace(/'/g,'%27');
+            const isOpen=varianceWeekLineExpanded.has(`${key}||${line.name}`);
+            const skuItems=varianceAggregate(line.rows,'material_description').sort((a,b)=>a.name.localeCompare(b.name,'id',{sensitivity:'base'}));
+            const lineRow=`<tr class="variance-week-line-child variance-week-line-clickable ${isOpen?'open':''}" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleVarianceWeekLineSku('${detailKey}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVarianceWeekLineSku('${detailKey}')}" title="Klik untuk melihat variance per SKU"><td><span class="variance-line-caret ${isOpen?'open':''}">›</span><span class="variance-line-label">${escapeHtml(line.name)}</span><span class="variance-line-sku-count">${skuItems.length} SKU</span></td><td class="${varianceMetricClass(v.varianceValue)}">${fmtRupiah(v.varianceValue)}</td><td class="${varianceMetricClass(v.pctValue||0)}">${fmtVariancePct(v.pctValue)}</td><td class="${varianceMetricClass(v.pctQty||0)}">${fmtVariancePct(v.pctQty)}</td></tr>`;
+            if(!isOpen)return lineRow;
+            const skuRows=skuItems.length?skuItems.map(sku=>{
+                const sm=sku.metric;
+                const descriptions=varianceUnique(sku.rows,'short_text');
+                const subtitle=descriptions.length?`<small>${escapeHtml(descriptions.slice(0,2).join(' · '))}${descriptions.length>2?' · +'+(descriptions.length-2)+' material':''}</small>`:'';
+                return `<tr class="variance-week-line-sku"><td><span class="variance-sku-indent">↳</span><span class="variance-sku-name">${escapeHtml(sku.name)}</span>${subtitle}</td><td class="${varianceMetricClass(sm.varianceValue)}">${fmtRupiah(sm.varianceValue)}</td><td class="${varianceMetricClass(sm.pctValue||0)}">${fmtVariancePct(sm.pctValue)}</td><td class="${varianceMetricClass(sm.pctQty||0)}">${fmtVariancePct(sm.pctQty)}</td></tr>`;
+            }).join(''):'<tr class="variance-week-line-sku"><td colspan="4" class="variance-week-line-empty">Tidak ada rincian SKU pada filter ini.</td></tr>';
+            return lineRow+skuRows;
         }).join('');
         return parent+children;
     }).join('') || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:15px">Belum ada data.</td></tr>';
