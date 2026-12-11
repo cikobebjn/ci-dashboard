@@ -396,6 +396,33 @@ tbody tr:hover td {background:#f7fbff;}
 @media(max-width:1100px){.psa-filter{grid-template-columns:repeat(3,minmax(0,1fr));}.psa-impact-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:640px){.psa-section{padding:15px 13px;}.psa-impact-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.psa-filter{grid-template-columns:repeat(2,minmax(0,1fr));}.psa-impact-body{padding:9px;}.psa-section-head h3{font-size:15px;}.psa-filter .fg:first-child{grid-column:1/-1;}}
 
+
+/* Export PPT options: one-slide total with department scope selection. */
+.kkm-export-dialog {width:min(650px,calc(100vw - 30px));max-height:calc(100dvh - 30px);padding:0;border:1px solid #dbe5f2;border-radius:22px;background:#fff;color:#24324b;box-shadow:0 28px 90px rgba(15,23,42,.28);overflow:auto;}
+.kkm-export-dialog::backdrop {background:rgba(16,29,52,.55);backdrop-filter:blur(3px);}
+.kkm-export-accent {height:6px;background:linear-gradient(105deg,#1268e8,#7c3aed);}
+.kkm-export-inner {padding:23px;}
+.kkm-export-head {display:flex;align-items:flex-start;gap:12px;}
+.kkm-export-head-copy {min-width:0;}
+.kkm-export-kicker {font-size:10px;letter-spacing:.1em;font-weight:800;color:#64748b;text-transform:uppercase;margin:1px 0 5px;}
+.kkm-export-title {font-size:20px;line-height:1.25;font-weight:850;margin:0;color:#172b4d;}
+.kkm-export-description {font-size:12px;line-height:1.55;color:#64748b;margin:7px 0 0;}
+.kkm-export-close {margin-left:auto;flex:none;border:0;background:#f1f5f9;color:#64748b;width:30px;height:30px;border-radius:9px;font-size:19px;cursor:pointer;}
+.kkm-export-summary {margin:12px 0 13px;padding:11px 13px;border:1px solid #dce8f8;background:#f4f8ff;border-radius:12px;font-size:12px;font-weight:700;color:#31527f;}
+.kkm-export-scope {display:flex;flex-direction:column;gap:6px;margin-top:16px;}
+.kkm-export-scope label {font-size:11px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#64748b;}
+.kkm-export-scope select {width:100%;min-height:42px;padding:9px 12px;border:1px solid #d7e2f0;border-radius:11px;background:#fbfdff;color:#24324b;font:inherit;font-size:13px;font-weight:650;}
+.kkm-export-option.is-required {opacity:.78;}
+.kkm-export-fields-title {font-size:11px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin:17px 0 9px;}
+.kkm-export-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.kkm-export-option {display:flex;align-items:center;gap:9px;min-width:0;padding:10px 11px;border:1px solid #e1e8f2;border-radius:11px;background:#fff;color:#334155;font-size:12px;font-weight:650;cursor:pointer;}
+.kkm-export-option:has(input:checked) {border-color:#8bb8f4;background:#f1f7ff;color:#174fb6;}
+.kkm-export-option input {width:16px;height:16px;flex:none;accent-color:#2563eb;margin:0;}
+.kkm-export-note {margin:14px 0 0;font-size:11px;line-height:1.55;color:#718096;}
+.kkm-export-actions {display:flex;justify-content:flex-end;gap:9px;margin-top:20px;}
+.kkm-export-actions .btn {min-height:42px;}
+@media(max-width:520px){.kkm-export-inner{padding:18px;}.kkm-export-fields{grid-template-columns:1fr;}.kkm-export-actions .btn{flex:1;}}
+
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 </head>
@@ -458,7 +485,7 @@ tbody tr:hover td {background:#f7fbff;}
                 </div>
             </div>
             <div class="toolbar-actions">
-                <button type="button" class="btn btn-export" id="btn-export-ppt" onclick="exportKKMPpt()" disabled title="Export 1 slide PPT berdasarkan departemen dan filter"><span aria-hidden="true">&#8681;</span> Export PPT</button>
+                <button type="button" class="btn btn-export" id="btn-export-ppt" onclick="exportKKMPpt()" disabled title="Export satu slide; pilih satu departemen atau semua departemen"><span aria-hidden="true">&#8681;</span> Export PPT</button>
             </div>
         </div>
     </section>
@@ -570,6 +597,43 @@ tbody tr:hover td {background:#f7fbff;}
         <div class="dialog-heading"><span class="dialog-icon" id="kkm-dialog-icon" aria-hidden="true"></span><div><div class="dialog-kicker">Monitoring KKM</div><h2 class="dialog-title" id="kkm-dialog-title"></h2></div><button type="button" class="feedback-close" id="kkm-dialog-close" aria-label="Tutup dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <p class="dialog-description" id="kkm-dialog-description"></p><div class="dialog-detail" id="kkm-dialog-detail" hidden></div>
         <div class="dialog-actions"><button type="button" class="btn btn-secondary" id="kkm-dialog-cancel">Batal</button><button type="button" class="btn btn-primary dialog-confirm" id="kkm-dialog-confirm">OK</button></div>
+    </div>
+</dialog>
+<dialog id="kkm-export-dialog" class="kkm-export-dialog" aria-labelledby="kkm-export-title" aria-describedby="kkm-export-description">
+    <div class="kkm-export-accent"></div>
+    <div class="kkm-export-inner">
+        <div class="kkm-export-head">
+            <div class="kkm-export-head-copy">
+                <div class="kkm-export-kicker">Weekly Meeting / PowerPoint</div>
+                <h2 class="kkm-export-title" id="kkm-export-title">Atur Tampilan Slide</h2>
+                <p class="kkm-export-description" id="kkm-export-description">Pilih satu departemen atau gabungkan semua departemen. Hasil export selalu satu slide; gunakan checklist untuk menjaga isi tetap ringkas.</p>
+            </div>
+            <button type="button" class="kkm-export-close" onclick="closeKKMExportOptions(false)" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="kkm-export-scope">
+            <label for="export-department">Cakupan Departemen</label>
+            <select id="export-department" onchange="updateKKMExportDialog()">
+                <option value="all">Semua Departemen</option>
+            </select>
+        </div>
+        <div class="kkm-export-summary" id="kkm-export-summary">-</div>
+        <div class="kkm-export-fields-title">Informasi yang ditampilkan</div>
+        <div class="kkm-export-fields">
+            <label class="kkm-export-option" data-export-option="department"><input type="checkbox" data-export-field="department"> Departemen / Plant</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="reference" checked> PSA Number / Index</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="project" checked> Project / Improvement</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="pic" checked> PIC / Problem Owner</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="target" checked> Target Date</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="progress" checked> Progress (%)</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="status" checked> Status</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="realization"> Tanggal Realisasi</label>
+            <label class="kkm-export-option"><input type="checkbox" data-export-field="saving"> Impact / Saving</label>
+        </div>
+        <p class="kkm-export-note">Semua departemen otomatis menampilkan kolom Departemen / Plant agar setiap project mudah dikenali. Font dan tinggi baris menyesuaikan jumlah data. Status yang melewati target ditampilkan sebagai In Progress pada PPT tanpa mengubah data asli.</p>
+        <div class="kkm-export-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeKKMExportOptions(false)">Batal</button>
+            <button type="button" class="btn btn-primary" onclick="closeKKMExportOptions(true)">Gunakan Pilihan &amp; Export</button>
+        </div>
     </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -921,14 +985,26 @@ async function deleteImprovement(id) {
     showToast('Project telah dihapus dari daftar monitoring.','success','Project dihapus');
     await loadImprovements();
 }
-// KKM weekly meeting export: exactly one slide for each successful export.
+// KKM weekly meeting export: one compact slide total, with department scope selection.
 const KKM = Object.freeze({
-    width: 13.333333, height: 7.5, x: .44, w: 12.45, rowStart: 2.59, rowEnd: 7.19,
+    width: 13.333333, height: 7.5, x: .44, w: 12.45, rowStart: 2.48, rowEnd: 7.22,
     colors: {bg:'F7F9FC', white:'FFFFFF', ink:'24324B', muted:'64748B', line:'E2E8F0', blue:'2563EB', deep:'1D4ED8', purple:'6D28D9', green:'10B981', red:'EF4444', grey:'94A3B8'},
-    widths: [1.35, 4.05, 1.55, 1.65, 1.15, 1.25, 1.45],
     font: 'Arial'
 });
+const KKM_EXPORT_FIELDS = Object.freeze({
+    department: {label:'DEPT / PLANT', weight:1.55, bold:true, maxLines:2},
+    reference: {label:'PSA / INDEX', weight:1.05, bold:false, maxLines:2},
+    project: {label:'PROJECT / IMPROVEMENT', weight:3.30, bold:true, maxLines:2},
+    pic: {label:'PIC / OWNER', weight:1.25, bold:false, maxLines:2},
+    target: {label:'TARGET DATE', weight:1.10, bold:false, maxLines:2},
+    realization: {label:'REALISASI', weight:1.05, bold:false, maxLines:2},
+    saving: {label:'IMPACT / SAVING', weight:1.35, bold:false, maxLines:2},
+    progress: {label:'PROGRES', weight:1.00, bold:true, maxLines:1},
+    status: {label:'STATUS', weight:1.10, bold:true, maxLines:1}
+});
+const KKM_DEFAULT_FIELDS = ['reference','project','pic','target','progress','status'];
 let pptLibraryPromise;
+let kkmExportOptionsResolve = null;
 function loadPptLibrary() {
     if (typeof window.PptxGenJS === 'function') return Promise.resolve(window.PptxGenJS);
     if (pptLibraryPromise) return pptLibraryPromise;
@@ -976,17 +1052,31 @@ function kkmGroupData(rows) {
     const groups = new Map();
     for (const item of rows) {
         const name = departmentValue(item) || 'Belum ditentukan';
-        if (!groups.has(name)) groups.set(name, []);
-        groups.get(name).push(item);
+        const plant = plantValue(item) || '';
+        const key = `${name}|||${plant || 'unassigned'}`;
+        if (!groups.has(key)) groups.set(key, {name, plant, items:[]});
+        groups.get(key).items.push(item);
     }
     const order = [...departmentOptions(), 'Belum ditentukan'];
     const rank = name => order.includes(name) ? order.indexOf(name) : order.length;
-    return [...groups.entries()].sort((a,b)=>rank(a[0])-rank(b[0]) || a[0].localeCompare(b[0],'id'));
+    const plantRank = plant => plant === '1100' ? 0 : plant === '1500' ? 1 : 2;
+    return [...groups.values()].sort((a,b) =>
+        rank(a.name)-rank(b.name) ||
+        a.name.localeCompare(b.name,'id') ||
+        plantRank(a.plant)-plantRank(b.plant)
+    );
 }
 function kkmStatusColor(status) {
-    return ({completed:KKM.colors.green,overdue:KKM.colors.red,'in-progress':KKM.colors.blue,'not-started':KKM.colors.grey})[status.key] || KKM.colors.grey;
+    if (status.key === 'overdue' || status.key === 'in-progress') return KKM.colors.blue;
+    if (status.key === 'completed') return KKM.colors.green;
+    return KKM.colors.grey;
 }
-// All row text is wrapped before layout. Canvas metrics are conservative; fallback for non-browser tests.
+function kkmPresentationStatus(item) {
+    const status = getStatus(item);
+    if (status.key === 'completed') return {label:'Selesai', key:'completed', color:KKM.colors.green};
+    if (status.key === 'overdue' || status.key === 'in-progress') return {label:'In Progress', key:'in-progress', color:KKM.colors.blue};
+    return {label:'Belum Mulai', key:'not-started', color:KKM.colors.grey};
+}
 let kkmMeasureContext;
 function kkmWidth(text, size, bold) {
     if (kkmMeasureContext === undefined) {
@@ -996,7 +1086,7 @@ function kkmWidth(text, size, bold) {
         kkmMeasureContext.font = `${bold?'bold ':''}${size}pt Arial`;
         return kkmMeasureContext.measureText(text).width/96;
     }
-    return Array.from(text).reduce((s,c)=>s+(/[ilI1.,:;!| ]/.test(c)? .30 : /[MW@%]/.test(c)? .90 : .60),0)*size/72*(bold?1.04:1);
+    return Array.from(text).reduce((sum,char)=>sum+(/[ilI1.,:;!| ]/.test(char)? .30 : /[MW@%]/.test(char)? .90 : .60),0)*size/72*(bold?1.04:1);
 }
 function kkmWrap(value, width, size, bold=false) {
     const text = String(value ?? '').replace(/\r\n?/g,'\n');
@@ -1018,30 +1108,60 @@ function kkmWrap(value, width, size, bold=false) {
     }
     return lines.length ? lines : [''];
 }
-function kkmLineH(size) { return size/72 * 1.23; }
-function kkmRow(item, font) {
-    const pad=.14, w=KKM.widths, noteFont=Math.max(10,font-1);
-    const index=kkmWrap(psaReference(item) || '\u2014',w[0]-pad,font);
-    const title=kkmWrap(item.project_name || '\u2014',w[1]-pad,font,true);
-    const notes=item.notes ? kkmWrap(item.notes,w[1]-pad,noteFont) : [];
-    const pic=kkmWrap(item.pic || '\u2014',w[2]-pad,font);
-    const start=kkmWrap(kkmDate(item.timeline_start),w[3]-pad,font);
-    const end=kkmWrap(kkmDate(item.timeline_end),w[3]-pad,font);
-    const actual=kkmWrap(kkmDate(item.realization_date),w[4]-pad,font);
-    const status=getStatus(item);
-    const statusLines=kkmWrap(psaStage(item)?(status.key==='overdue'?'Terlambat / '+psaStage(item):psaStage(item)):status.label,w[6]-pad,font,true);
-    const basicH=Math.max(index.length,pic.length,start.length+end.length,actual.length,statusLines.length)*kkmLineH(font);
-    const projectH=title.length*kkmLineH(font)+(notes.length?.02+notes.length*kkmLineH(noteFont):0);
-    const progressH=kkmLineH(font)+.035+.065;
-    const h=Math.max(.35,Math.max(basicH,projectH,progressH)+.12);
-    return {item,index,title,notes,pic,start,end,actual,status,statusLines,h,noteFont};
+function kkmWrapLimited(value,width,size,bold=false,maxLines=2) {
+    const lines=kkmWrap(value,width,size,bold);
+    if(lines.length<=maxLines) return lines;
+    const kept=lines.slice(0,maxLines);
+    let last=kept[maxLines-1].replace(/\s+$/,'');
+    while(last && kkmWidth(last+'...',size,bold)>width*.91) last=last.slice(0,-1);
+    kept[maxLines-1]=(last||kept[maxLines-1].slice(0,1))+'...';
+    return kept;
 }
-function kkmPlanSingle(name,items) {
+function kkmLineH(size) { return size/72 * 1.16; }
+function kkmColumnWidths(columns) {
+    const total=columns.reduce((sum,key)=>sum+KKM_EXPORT_FIELDS[key].weight,0);
+    return columns.map(key=>KKM.w*KKM_EXPORT_FIELDS[key].weight/total);
+}
+function kkmExportValue(key,item) {
+    if(key==='department') {
+        const dept=departmentValue(item) || 'Belum ditentukan';
+        const plant=plantValue(item);
+        return dept + (plant ? ' · ' + PLANTS[plant] : '');
+    }
+    if(key==='reference') return psaReference(item) || '\u2014';
+    if(key==='project') return item.project_name || '\u2014';
+    if(key==='pic') return item.pic || '\u2014';
+    if(key==='target') return kkmDate(item.timeline_end);
+    if(key==='realization') return kkmDate(item.realization_date);
+    if(key==='saving') {
+        const impact=IMPACTS[item.impact_category] || '';
+        const saving=formatSaving(item.impact_cost);
+        return [impact,saving].filter(Boolean).join('\n') || '\u2014';
+    }
+    if(key==='progress') return `${Math.min(100,Math.max(0,Number(item.progress)||0))}%`;
+    if(key==='status') return kkmPresentationStatus(item).label;
+    return '\u2014';
+}
+function kkmRow(item,font,columns,widths,lineLimit=2) {
+    const cells=columns.map((key,index)=>{
+        const field=KKM_EXPORT_FIELDS[key];
+        const value=kkmExportValue(key,item);
+        const lines=kkmWrapLimited(value,widths[index]-.14,font,field.bold,Math.min(field.maxLines,lineLimit));
+        return {key,value,lines};
+    });
+    const maxLines=Math.max(1,...cells.map(cell=>cell.lines.length));
+    const h=Math.max(.105,maxLines*kkmLineH(font)+.025);
+    return {item,cells,h,status:getStatus(item)};
+}
+function kkmPlanSingle(name,items,columns) {
+    const widths=kkmColumnWidths(columns);
     const cap=KKM.rowEnd-KKM.rowStart;
-    // Reflow text and rows into the available area; no omitted rows or continuation slides.
-    for(const font of [13,12,11,10]) {
-        const rows=items.map(item=>kkmRow(item,font));
-        if(rows.reduce((sum,row)=>sum+row.h,0)<=cap+.00001) return {name,items,font,rows};
+    // Banyak data memakai satu baris per PSA; data lebih sedikit boleh memakai dua baris.
+    const lineLimit=items.length>18 ? 1 : 2;
+    for(const font of [9,8.5,8,7.5,7,6.5,6,5.5,5]) {
+        const rows=items.map(item=>kkmRow(item,font,columns,widths,lineLimit));
+        const total=rows.reduce((sum,row)=>sum+row.h,0);
+        if(total<=cap+.00001) return {name,items,font,rows,columns,widths,lineLimit};
     }
     return null;
 }
@@ -1059,7 +1179,6 @@ function kkmLines(slide,lines,x,y,w,size,opts={}) {
     return lines.length*h;
 }
 function kkmHeaderImage() {
-    // Only the decorative gradient is rasterized. All text, KPI and rows remain native/editable.
     const canvas=document.createElement('canvas'); canvas.width=1600; canvas.height=112;
     const ctx=canvas.getContext('2d');
     const gradient=ctx.createLinearGradient(0,0,canvas.width,0); gradient.addColorStop(0,'#2563EB'); gradient.addColorStop(.5,'#1D4ED8'); gradient.addColorStop(1,'#6D28D9');
@@ -1068,99 +1187,224 @@ function kkmHeaderImage() {
     ctx.beginPath(); ctx.moveTo(r,0);ctx.lineTo(w-r,0);ctx.quadraticCurveTo(w,0,w,r);ctx.lineTo(w,h-r);ctx.quadraticCurveTo(w,h,w-r,h);ctx.lineTo(r,h);ctx.quadraticCurveTo(0,h,0,h-r);ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);ctx.closePath();ctx.fill();
     return canvas.toDataURL('image/png');
 }
-function kkmMakeSlide(pptx,plan,rows,period,gradient) {
-    const slide=pptx.addSlide(), c=KKM.colors, font=plan.font, w=KKM.widths;
+function kkmMakeSlide(pptx,plan,period,gradient) {
+    const slide=pptx.addSlide(), c=KKM.colors, font=plan.font;
     slide.background={color:c.bg};
     if(gradient) slide.addImage({data:gradient,x:KKM.x,y:.24,w:KKM.w,h:.76});
     else kkmShape(slide,pptx,KKM.x,.24,KKM.w,.76,c.deep,null,true);
-    let titleFont=25;
+    let titleFont=24;
     const heading=`KKM | ${plan.name}`;
     while(titleFont>14 && kkmWidth(heading,titleFont,true)>8.9) titleFont--;
     kkmText(slide,heading,.71,.32,9.15,.32,{fontSize:titleFont,bold:true,color:c.white});
-    kkmText(slide,period.label,.72,.72,9.2,.18,{fontSize:11,color:'E0E7FF'});
-    kkmText(slide,plan.plantName||'KOBE',10.03,.34,2.57,.22,{fontSize:12,bold:true,color:c.white,align:'right'});
-    kkmText(slide,period.asOf,10.03,.71,2.57,.18,{fontSize:11,color:'E0E7FF',align:'right'});
+    kkmText(slide,period.label,.72,.72,9.2,.18,{fontSize:10,color:'E0E7FF'});
+    kkmText(slide,plan.plantName||'KOBE',10.03,.34,2.57,.22,{fontSize:11,bold:true,color:c.white,align:'right'});
+    kkmText(slide,period.asOf,10.03,.71,2.57,.18,{fontSize:10,color:'E0E7FF',align:'right'});
+
     const statuses=plan.items.map(getStatus);
-    const count=key=>statuses.filter(s=>s.key===key).length;
-    const kpis=[['TOTAL PROJECT',plan.items.length,c.ink,`${count('not-started')} belum mulai`],['ON PROGRESS',count('in-progress'),c.blue,'Sedang dikerjakan'],['SELESAI',count('completed'),c.green,'Progres 100%'],['TERLAMBAT',count('overdue'),count('overdue')?c.red:c.muted,'Lewat target selesai']];
+    const count=key=>statuses.filter(status=>status.key===key).length;
+    const inProgress=count('in-progress')+count('overdue');
+    const kpis=[
+        ['TOTAL PROJECT',plan.items.length,c.ink,'Seluruh project'],
+        ['IN PROGRESS',inProgress,c.blue,'Sedang dikerjakan'],
+        ['SELESAI',count('completed'),c.green,'Progres 100% / Closed'],
+        ['BELUM MULAI',count('not-started'),c.grey,'Belum ada progres']
+    ];
     const gap=.14, cw=(KKM.w-3*gap)/4;
-    kpis.forEach(([label,value,color,note],i)=>{
-        const x=KKM.x+i*(cw+gap);
-        kkmShape(slide,pptx,x,1.15,cw,.76,c.white,c.line,true);
-        kkmText(slide,label,x+.18,1.22,cw-.36,.16,{fontSize:10,bold:true,color:c.muted});
-        kkmText(slide,value,x+.18,1.40,cw-.36,.29,{fontSize:24,bold:true,color});
-        kkmText(slide,note,x+.18,1.74,cw-.36,.12,{fontSize:9,color:c.muted});
+    kpis.forEach(([label,value,color,note],index)=>{
+        const x=KKM.x+index*(cw+gap);
+        kkmShape(slide,pptx,x,1.15,cw,.70,c.white,c.line,true);
+        kkmText(slide,label,x+.16,1.21,cw-.32,.14,{fontSize:9,bold:true,color:c.muted});
+        kkmText(slide,value,x+.16,1.37,cw-.32,.27,{fontSize:22,bold:true,color});
+        kkmText(slide,note,x+.16,1.68,cw-.32,.10,{fontSize:8,color:c.muted});
     });
-    kkmText(slide,period.filtered ? 'Update Progres Project / Improvement | Data terfilter' : 'Update Progres Project / Improvement',KKM.x+.02,2.02,10.8,.23,{fontSize:16,bold:true});
-    // Native table-like shapes and text; no screenshot or flattened slide.
-    const tableHeaderY=KKM.rowStart-.34;
-    kkmShape(slide,pptx,KKM.x,tableHeaderY,KKM.w,.34,'E8EEF9',null,false);
-    const heads=['PSA / INDEX','PROJECT / IMPROVEMENT','PIC','MULAI / TARGET','REALISASI','PROGRES','STATUS'];
+
+    const title=`Update Progres Project / Improvement | ${plan.items.length} PSA`;
+    kkmText(slide,title,KKM.x+.02,1.92,10.8,.22,{fontSize:14,bold:true});
+    const tableHeaderY=KKM.rowStart-.28;
+    kkmShape(slide,pptx,KKM.x,tableHeaderY,KKM.w,.28,'E8EEF9',null,false);
     let x=KKM.x;
-    heads.forEach((h,i)=>{kkmText(slide,h,x+.08,tableHeaderY+.045,w[i]-.16,.24,{fontSize:10,bold:true,color:c.deep});x+=w[i];});
+    plan.columns.forEach((key,index)=>{
+        const width=plan.widths[index];
+        kkmText(slide,KKM_EXPORT_FIELDS[key].label,x+.07,tableHeaderY+.035,width-.14,.21,{fontSize:Math.min(8.5,plan.font+1),bold:true,color:c.deep});
+        x+=width;
+    });
+
     let y=KKM.rowStart;
-    rows.forEach((r,idx)=>{
-        const fill=idx%2===0?c.white:'F3F6FB';
-        kkmShape(slide,pptx,KKM.x,y,KKM.w,r.h,fill,null,false);
-        slide.addShape(pptx.ShapeType.line,{x:KKM.x,y:y+r.h,w:KKM.w,h:0,line:{color:c.line,width:.5}});
-        const xs=[KKM.x]; for(let i=0;i<w.length;i++) xs.push(xs[i]+w[i]);
-        const tx=i=>xs[i]+.07, tw=i=>w[i]-.14, top=y+.06;
-        kkmLines(slide,r.index,tx(0),top,tw(0),font,{color:c.muted});
-        let offset=kkmLines(slide,r.title,tx(1),top,tw(1),font,{bold:true});
-        if(r.notes.length) kkmLines(slide,r.notes,tx(1),top+offset+.02,tw(1),r.noteFont,{color:c.muted});
-        kkmLines(slide,r.pic,tx(2),top,tw(2),font);
-        offset=kkmLines(slide,r.start,tx(3),top,tw(3),font);
-        kkmLines(slide,r.end,tx(3),top+offset,tw(3),font,{color:c.muted});
-        kkmLines(slide,r.actual,tx(4),top,tw(4),font);
-        const progress=Math.min(100,Math.max(0,Number(r.item.progress)||0));
-        const color=kkmStatusColor(r.status);
-        kkmText(slide,`${progress}%`,tx(5),top,tw(5),kkmLineH(font),{fontSize:font,bold:true,color:c.ink});
-        const bw=tw(5)-.03, by=top+kkmLineH(font)+.035;
-        kkmShape(slide,pptx,tx(5),by,bw,.065,'E2E8F0',null,true);
-        if(progress>0) kkmShape(slide,pptx,tx(5),by,bw*progress/100,.065,color,null,true);
-        const statusInk=r.status.key==='completed'?'047857':r.status.key==='overdue'?'B91C1C':r.status.key==='in-progress'?'1D4ED8':c.muted;
-        kkmLines(slide,r.statusLines,tx(6),top,tw(6),font,{bold:true,color:statusInk});
-        y+=r.h;
+    plan.rows.forEach((row,index)=>{
+        const fill=index%2===0?c.white:'F3F6FB';
+        kkmShape(slide,pptx,KKM.x,y,KKM.w,row.h,fill,null,false);
+        slide.addShape(pptx.ShapeType.line,{x:KKM.x,y:y+row.h,w:KKM.w,h:0,line:{color:c.line,width:.45}});
+        let cellX=KKM.x;
+        row.cells.forEach((cell,cellIndex)=>{
+            const width=plan.widths[cellIndex], field=KKM_EXPORT_FIELDS[cell.key];
+            const tx=cellX+.07, tw=width-.14, top=y+.035;
+            if(cell.key==='progress') {
+                const progress=Math.min(100,Math.max(0,Number(row.item.progress)||0));
+                kkmText(slide,`${progress}%`,tx,top,tw,kkmLineH(font),{fontSize:font,bold:true,color:c.ink});
+                const barY=top+kkmLineH(font)+.018, barW=Math.max(.2,tw-.02);
+                if(row.h>kkmLineH(font)+.075) {
+                    kkmShape(slide,pptx,tx,barY,barW,.045,'E2E8F0',null,true);
+                    if(progress>0) kkmShape(slide,pptx,tx,barY,barW*progress/100,.045,c.blue,null,true);
+                }
+            } else if(cell.key==='status') {
+                const presentation=kkmPresentationStatus(row.item);
+                kkmText(slide,presentation.label,tx,top,tw,kkmLineH(font),{fontSize:font,bold:true,color:presentation.color});
+            } else {
+                kkmLines(slide,cell.lines,tx,top,tw,font,{bold:field.bold,color:cell.key==='reference'?c.muted:c.ink});
+            }
+            cellX+=width;
+        });
+        y+=row.h;
     });
     return slide;
 }
-async function exportKKMPpt() {
-    const button=document.getElementById('btn-export-ppt');
-    if(!improvementLoaded){showToast('Data belum berhasil dimuat. Refresh halaman terlebih dahulu.','error');return;}
-    if(button.disabled)return;
-    const rows=filteredImprovementData();
-    if(!rows.length){showToast('Tidak ada project sesuai filter untuk diekspor.','info','Tidak ada data');return;}
-    button.disabled=true; button.textContent='Menyiapkan PPT...';
-    try{
-        const groups=kkmGroupData(rows);
-        if(groups.length!==1) {
-            const choose=await showKKMDialog({title:'Pilih satu departemen',description:'Setiap export KKM menghasilkan tepat 1 slide PowerPoint. Pilih departemen yang akan dipresentasikan pada weekly meeting.',detail:`${groups.length} departemen tersedia • ${rows.length} project`,confirmText:'Pilih Departemen',cancelText:'Batal',icon:'export'});
-            if(choose) document.getElementById('department-filter').focus();
-            return;
-        }
-        const [name,items]=groups[0];
-        const plants=[...new Set(items.map(plantValue))];
-        if(plants.length>1){const choose=await showKKMDialog({title:'Pilih satu plant',description:'Pilih plant agar laporan satu slide tidak mencampur data antar plant atau data lama yang belum memiliki plant.',detail:`${name} · ${items.length} PSA`,confirmText:'Pilih Plant',cancelText:'Batal',icon:'export'});if(choose)el('plant-filter').focus();return;}
-        const plan=kkmPlanSingle(name,items);
-        if(!plan) {
-            const choose=await showKKMDialog({title:'Data terlalu padat untuk 1 slide',description:'Seluruh detail project dipertahankan agar tidak terpotong atau terlalu kecil. Persempit filter Status, PIC, atau pencarian untuk menghasilkan satu slide yang tetap terbaca.',detail:`${name} • ${items.length} project`,confirmText:'Atur Filter',cancelText:'Batal',icon:'export'});
-            if(choose) document.getElementById('status-filter').focus();
-            return;
-        }
-        plan.plantName=plants[0]?'KOBE '+PLANTS[plants[0]].toUpperCase():'KOBE';
-        const period=kkmPeriod();
-        period.filtered=!!document.getElementById('search-input').value.trim() || document.getElementById('status-filter').value!=='all' || document.getElementById('pic-filter').value!=='all';
-        const PptxGenJS=await loadPptLibrary();
-        const pptx=new PptxGenJS(); pptx.layout='LAYOUT_WIDE'; pptx.author='KOBE Bojonegoro'; pptx.subject='Weekly Meeting KKM'; pptx.title='KKM Progress Update';
-        pptx.theme={headFontFace:KKM.font,bodyFontFace:KKM.font,lang:'id-ID'};
-        kkmMakeSlide(pptx,plan,plan.rows,period,kkmHeaderImage());
-        const slug=name.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'') || 'Departemen';
-        await pptx.writeFile({fileName:`KKM_Weekly_${slug}_${period.date}.pptx`});
-        showToast(`${name} • ${items.length} project • 1 slide PowerPoint`,'success','Export PPT berhasil');
-    }catch(error){console.error(error);showToast(error.message||String(error),'error','Export PPT gagal');}
-    finally{button.disabled=!improvementLoaded;button.innerHTML='<span aria-hidden="true">&#8681;</span> Export PPT';}
+function kkmExportRows(departmentScope) {
+    const search=el('search-input').value.trim().toLowerCase();
+    const statusFilter=el('status-filter').value;
+    const picFilter=el('pic-filter').value;
+    const plantFilter=el('plant-filter').value;
+    return improvementData.filter(item=>{
+        const dept=departmentValue(item);
+        const deptLabel=dept || 'Belum ditentukan';
+        const matchesDepartment=departmentScope==='all' ||
+            (departmentScope==='__unassigned__' ? !dept : dept===departmentScope);
+        const plant=plantValue(item);
+        const matchesPlant=plantFilter==='all' ||
+            (plantFilter==='unassigned' ? !plant : plant===plantFilter);
+        const status=getStatus(item);
+        const matchesStatus=statusFilter==='all' || status.key===statusFilter || statusFilter==='psa:'+psaStage(item);
+        const matchesPic=picFilter==='all' || item.pic===picFilter;
+        const matchesSearch=!search ||
+            [item.no_index,item.psa_number,item.area,item.problem_statement,item.saving_description,
+             plantLabel(item),IMPACTS[item.impact_category],item.project_name,deptLabel,item.pic,item.notes]
+            .some(value=>String(value??'').toLowerCase().includes(search));
+        return matchesDepartment && matchesPlant && matchesStatus && matchesPic && matchesSearch;
+    });
 }
+function kkmSortExportRows(rows) {
+    const order=departmentOptions();
+    const rank=name=>order.includes(name)?order.indexOf(name):order.length;
+    const plantRank=code=>code==='1100'?0:code==='1500'?1:2;
+    return [...rows].sort((a,b)=>{
+        const da=departmentValue(a)||'Belum ditentukan';
+        const db=departmentValue(b)||'Belum ditentukan';
+        return rank(da)-rank(db) || da.localeCompare(db,'id') ||
+            plantRank(plantValue(a))-plantRank(plantValue(b)) ||
+            String(a.timeline_end||'').localeCompare(String(b.timeline_end||''));
+    });
+}
+function updateKKMExportDialog() {
+    const scope=el('export-department').value;
+    const deptOption=el('kkm-export-dialog').querySelector('[data-export-option="department"]');
+    const deptCheckbox=deptOption.querySelector('[data-export-field="department"]');
+    const all=scope==='all';
+    deptOption.hidden=!all;
+    deptCheckbox.checked=all;
+    deptCheckbox.disabled=all;
+    deptOption.classList.toggle('is-required',all);
+    const rows=kkmExportRows(scope);
+    const departments=new Set(rows.map(item=>departmentValue(item)||'Belum ditentukan'));
+    const scopeLabel=all?'Semua Departemen':scope==='__unassigned__'?'Departemen belum ditentukan':scope;
+    el('kkm-export-summary').textContent=`${scopeLabel} · 1 slide total · ${rows.length} PSA · ${departments.size} departemen`;
+}
+function showKKMExportOptions() {
+    const dialog=el('kkm-export-dialog');
+    const select=el('export-department');
+    const names=[...new Set(improvementData.map(item=>departmentValue(item)).filter(Boolean))];
+    const order=departmentOptions();
+    names.sort((a,b)=>{
+        const ra=order.includes(a)?order.indexOf(a):order.length;
+        const rb=order.includes(b)?order.indexOf(b):order.length;
+        return ra-rb || a.localeCompare(b,'id');
+    });
+    select.innerHTML='<option value="all">Semua Departemen</option>'+
+        names.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')+
+        (improvementData.some(item=>!departmentValue(item))?'<option value="__unassigned__">Belum ditentukan</option>':'');
+    const current=el('department-filter').value;
+    select.value=current==='all'?'all':current==='unassigned'?'__unassigned__':names.includes(current)?current:'all';
+    const fields=[...dialog.querySelectorAll('[data-export-field]')];
+    fields.forEach(input=>input.checked=KKM_DEFAULT_FIELDS.includes(input.dataset.exportField));
+    updateKKMExportDialog();
+    return new Promise(resolve=>{
+        kkmExportOptionsResolve=resolve;
+        dialog.addEventListener('close',()=>{
+            if(kkmExportOptionsResolve) {
+                const pending=kkmExportOptionsResolve;
+                kkmExportOptionsResolve=null;
+                pending(null);
+            }
+        },{once:true});
+        dialog.showModal();
+    });
+}
+function closeKKMExportOptions(confirmed) {
+    const dialog=el('kkm-export-dialog');
+    let result=null;
+    if(confirmed) {
+        const columns=[...dialog.querySelectorAll('[data-export-field]:checked')].map(input=>input.dataset.exportField);
+        if(!columns.length) {
+            showToast('Pilih minimal satu informasi untuk ditampilkan di PPT.','error','Kolom belum dipilih');
+            return;
+        }
+        result={columns,department:el('export-department').value};
+    }
+    const resolve=kkmExportOptionsResolve;
+    kkmExportOptionsResolve=null;
+    if(dialog.open) dialog.close();
+    if(resolve) resolve(result);
+}
+async function exportKKMPpt() {
+    const button=el('btn-export-ppt');
+    if(!improvementLoaded) {showToast('Data belum berhasil dimuat. Refresh halaman terlebih dahulu.','error');return;}
+    if(button.disabled) return;
 
+    button.disabled=true;
+    button.textContent='Menyiapkan PPT...';
+    try {
+        const options=await showKKMExportOptions();
+        if(!options) return;
+        const rows=kkmSortExportRows(kkmExportRows(options.department));
+        if(!rows.length) {
+            showToast('Tidak ada PSA yang sesuai dengan cakupan dan filter export.','info','Tidak ada data');
+            return;
+        }
+        const columns=[...options.columns];
+        if(options.department==='all' && !columns.includes('department')) columns.unshift('department');
+        const departmentNames=[...new Set(rows.map(item=>departmentValue(item)||'Belum ditentukan'))];
+        const scopeName=options.department==='all'?'Semua Departemen':
+            options.department==='__unassigned__'?'Belum ditentukan':options.department;
+        const plan=kkmPlanSingle(scopeName,rows,columns);
+        if(!plan) {
+            throw new Error(`Ada ${rows.length} PSA dalam cakupan ini. Untuk mempertahankan satu slide yang tetap terbaca, kurangi kolom yang dipilih atau persempit filter Plant, Status, PIC, atau pencarian.`);
+        }
+        const plants=[...new Set(rows.map(plantValue).filter(Boolean))];
+        plan.plantName=plants.length===1?`KOBE ${PLANTS[plants[0]].toUpperCase()}`:plants.length>1?'KOBE · ALL PLANT':'KOBE';
+
+        const period=kkmPeriod();
+        period.filtered=options.department!=='all' || !!el('search-input').value.trim() ||
+            el('department-filter').value!=='all' || el('plant-filter').value!=='all' ||
+            el('status-filter').value!=='all' || el('pic-filter').value!=='all';
+        const PptxGenJS=await loadPptLibrary();
+        const pptx=new PptxGenJS();
+        pptx.layout='LAYOUT_WIDE';
+        pptx.author='KOBE Bojonegoro';
+        pptx.subject='Weekly Meeting KKM';
+        pptx.title='KKM Progress Update';
+        pptx.theme={headFontFace:KKM.font,bodyFontFace:KKM.font,lang:'id-ID'};
+        kkmMakeSlide(pptx,plan,period,kkmHeaderImage());
+
+        const slug=options.department==='all'?'All_Departments':
+            scopeName.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'')||'Department';
+        await pptx.writeFile({fileName:`KKM_Weekly_${slug}_${period.date}.pptx`});
+        showToast(`${rows.length} PSA dari ${departmentNames.length} departemen · 1 slide`,'success','Export PPT berhasil');
+    } catch(error) {
+        console.error(error);
+        showToast(error.message||String(error),'error','Export PPT gagal');
+    } finally {
+        button.disabled=!improvementLoaded;
+        button.innerHTML='<span aria-hidden="true">&#8681;</span> Export PPT';
+    }
+}
 refreshDepartmentOptions();
 resetForm();
 loadImprovements();
