@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102749">
-  <title>SOR | KOBE Bojonegoro</title>
+  <title>SHIFT OPERASIONAL REVIEW | KOBE Bojonegoro</title>
   <style>
     :root{--navy:#102749;--blue:#1667df;--blue-soft:#edf5ff;--ink:#213650;--muted:#7588a1;--line:#e3eaf2;--bg:#f5f8fc;--green:#087f5b;--red:#bf3346;--amber:#a76a0a;--shadow:0 12px 32px rgba(18,47,89,.045)}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}a{text-decoration:none;color:inherit}input,select,textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #dce5f0;border-radius:10px;outline:none;background:#fff;color:#293d55}input:focus,select:focus,textarea:focus{border-color:#80aefa;box-shadow:0 0 0 3px #1667df16}textarea{resize:vertical;min-height:78px}input[disabled],select[disabled]{background:#f1f5fa}
@@ -43,16 +43,214 @@
 /* SOR standalone layout */
 .container{max-width:1080px}.main-grid{grid-template-columns:minmax(0,1fr)}.intro-actions{flex-wrap:wrap}.intro-actions .btn{white-space:nowrap}.surface-head h2{font-size:17px}.simple-head{grid-template-columns:25px minmax(0,1fr) minmax(145px,43%)}
 @media(max-width:720px){.intro-actions .btn{width:auto;flex:1}.simple-head{grid-template-columns:21px minmax(0,1fr) minmax(125px,46%)}}
+
+/* Index-inspired header only. Existing operational functions and form layout remain unchanged. */
+.sor-index-topbar{position:fixed;inset:0 0 auto;height:72px;min-height:0;z-index:1000;display:flex;align-items:center;gap:14px;padding:0 28px;background:rgba(255,255,255,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(229,235,243,.9);box-shadow:0 7px 26px rgba(26,63,114,.05)}
+.sor-index-topbar>button{flex:0 0 40px;width:40px;height:40px;border:1px solid #dbe6f4;border-radius:12px;background:#fff;color:#32506e}
+.sor-topbar-title{min-width:0;flex:1}.sor-topbar-title h2{margin:0;color:#152238;font-size:19px;font-weight:750;line-height:1.2;letter-spacing:-.02em}.sor-topbar-title small{display:block;margin-top:3px;color:#8b9ab0;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.25}.sor-index-topbar .topbar-actions{flex-shrink:0}.sor-index-topbar .topbar-link{color:#0748ad}.container{padding-top:94px}
+.sor-hero.intro{position:relative;isolation:isolate;overflow:hidden;min-height:196px;display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:center;gap:26px;margin:0 0 20px;padding:29px 32px;border:1px solid rgba(255,255,255,.42);border-radius:28px;color:#fff;background:linear-gradient(120deg,rgba(0,32,91,.18),rgba(61,16,135,.14)),linear-gradient(135deg,#0b63dc 0%,#174fb6 50%,#7338d2 100%);box-shadow:0 24px 60px rgba(25,73,157,.25)}
+.sor-hero::before,.sor-hero::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14);pointer-events:none;z-index:-1}.sor-hero::before{width:380px;height:380px;top:-220px;right:-50px;box-shadow:0 0 0 44px rgba(255,255,255,.035),0 0 0 92px rgba(255,255,255,.022)}.sor-hero::after{width:220px;height:220px;left:43%;bottom:-176px;box-shadow:0 0 0 40px rgba(255,255,255,.025)}
+.sor-hero-copy,.sor-hero-panel{min-width:0;position:relative}.sor-hero-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:13px;padding:7px 12px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.12);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}.sor-hero-kicker::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#6df1ad;box-shadow:0 0 0 5px rgba(109,241,173,.16)}
+.sor-hero.intro h1{margin:0;color:#fff;font-size:clamp(27px,3.1vw,42px);font-weight:850;line-height:1.08;letter-spacing:-.04em;overflow-wrap:break-word}.sor-hero.intro p{margin:10px 0 0;color:rgba(255,255,255,.83);font-size:13px;line-height:1.55}
+.sor-hero-panel{padding:17px 19px;border:1px solid rgba(255,255,255,.22);border-radius:20px;background:rgba(255,255,255,.12);backdrop-filter:blur(15px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}.sor-hero-panel-label{display:block;color:rgba(255,255,255,.76);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.sor-hero-panel strong{display:block;margin:4px 0 0;font-size:21px;font-weight:850;letter-spacing:-.03em}.sor-hero.intro .sor-hero-panel p{margin:4px 0 11px;font-size:11px}.sor-hero-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border:1px solid rgba(255,255,255,.36);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:11px;font-weight:800;transition:background .18s ease}.sor-hero-link:hover{background:rgba(255,255,255,.26)}.sor-hero-link:focus-visible{outline:2px solid white;outline-offset:3px}
+.sor-hero~.filters{scroll-margin-top:90px}
+.review-overlay{z-index:1100}.toast{z-index:1200}
+@media(max-width:900px){.sor-hero.intro{grid-template-columns:minmax(0,1fr) 205px;gap:18px;padding:26px}.sor-hero-panel{padding:15px}.sor-hero.intro h1{font-size:clamp(26px,4vw,36px)}}
+@media(max-width:720px){.sor-hero.intro{grid-template-columns:1fr;min-height:0;padding:24px 20px;gap:16px}.sor-hero-panel{width:100%;max-width:360px}.sor-hero.intro h1{font-size:clamp(25px,5.3vw,36px)}}
+@media(max-width:640px){.sor-index-topbar{height:62px;padding:0 12px;gap:9px}.sor-topbar-title h2{font-size:15px}.sor-topbar-title small{font-size:8px;letter-spacing:.025em}.sor-index-topbar .topbar-link{display:none}.sor-index-topbar .topbar-actions{gap:4px}.container{padding-top:82px}.sor-hero.intro{border-radius:22px;margin-bottom:14px}.sor-hero-kicker{font-size:9px;padding:6px 9px;letter-spacing:.045em}.sor-hero.intro p{font-size:12px}.sor-hero-panel strong{font-size:19px}}
+@media(max-width:380px){.sor-topbar-title small{display:none}.sor-index-topbar #sho-connection{max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media print{.container{padding-top:0}.sor-hero.intro{display:block;min-height:0;background:#fff;color:#152238;box-shadow:none;padding:0 0 12px;border:0}.sor-hero.intro h1,.sor-hero.intro p{color:#152238}.sor-hero-kicker,.sor-hero-panel,.sor-hero::before,.sor-hero::after{display:none}}
+
+
+/* SOR readability - align content scale and spacing with Index dashboard.
+   Screen only; A4 export and all operational scripts are unchanged. */
+@media screen {
+  body{font-size:15px;line-height:1.55}
+  .container{max-width:1520px;padding:94px 26px 44px}
+  .sor-hero.intro{grid-template-columns:minmax(0,1fr) 270px;padding:32px 36px;gap:28px;margin-bottom:20px}
+  .sor-hero.intro p{font-size:14px}
+  .sor-hero.intro .sor-hero-panel p{font-size:13px}
+  .sor-hero-kicker{font-size:11px}
+  .sor-hero-link{font-size:13px;min-height:42px}
+  .sor-hero-panel-label{font-size:11px}
+  .container .surface{border-radius:22px;box-shadow:0 12px 32px rgba(38,70,113,.07)}
+  .container .filters{padding:20px 24px;margin-bottom:18px}
+  .filters-bar{margin-bottom:16px}
+  .filters-bar strong{font-size:16px;font-weight:800;color:#233b59}
+  .filters-grid{grid-template-columns:1fr 1fr 1fr 1.25fr;gap:14px}
+  .container .field{gap:7px}
+  .container .field label,.review-dialog .field label{font-size:13px;font-weight:750;color:#475e79}
+  .container input:not([type=checkbox]),.container select,.container textarea,.container .line-check-trigger{font-size:15px;min-height:48px;padding:11px 13px;border-radius:12px}
+  .container textarea{min-height:104px}
+  .container .line-check-trigger{height:auto;gap:8px}
+  .container .line-check-trigger span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .container .line-check-option{font-size:14px;padding:10px 9px}
+  .container .line-check-option input{width:18px;height:18px;flex:0 0 18px;margin:0}
+  .container .line-check-menu{border-radius:14px;padding:12px}
+  .container .btn{font-size:14px;min-height:44px;padding:10px 16px;border-radius:11px}
+  .container .btn-small{font-size:13px;min-height:38px;padding:8px 12px}
+  .container .btn-plain{font-size:13px;min-height:30px;padding:4px 7px}
+  .container .filter-hint,.container .sync-note{font-size:12px;line-height:1.5;color:#647792}
+  .container .filter-hint{margin-top:12px}
+  .container .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}
+  .metrics .metric{padding:19px 22px;min-height:124px}
+  .metric>div:first-child{min-width:0}
+  .metrics .metric .m-label{font-size:13px;line-height:1.4;color:#536981;font-weight:750;overflow-wrap:anywhere}
+  .metrics .metric strong{font-size:36px;line-height:1.15;margin:7px 0 4px}
+  .metrics .metric small{font-size:12px;line-height:1.4}
+  .metrics .metric .m-icon{display:grid;flex:0 0 46px;width:46px;height:46px;font-size:23px;border-radius:14px}
+  .container .main-grid{gap:18px}
+  .container .surface-head{padding:22px 26px 16px;gap:12px}
+  .container .surface-head h2{font-size:20px;line-height:1.3;font-weight:800}
+  .container .surface-body{padding:0 26px 26px}
+  .container .status,.container .pill{font-size:12px;padding:5px 10px}
+  .container .review-line-tabs{gap:8px;margin-bottom:12px}
+  .container .review-line-tab{font-size:14px;padding:9px 15px;min-height:40px;border-radius:10px}
+  .container .shift-tab-label{font-size:13px}
+  .container .handover-scope{font-size:14px;padding:13px 15px;margin-bottom:12px;border-radius:12px}
+  .container .kms-help,.container .line-scope-note{font-size:13px;padding:12px 15px;line-height:1.5;border-radius:12px}
+  .container .kms-context{margin-bottom:14px}
+  .container .compact-pending{border-radius:12px;margin-bottom:12px}
+  .container .compact-pending>summary{font-size:15px;padding:12px 15px}
+  .container .compact-pending #handover-pending{max-height:360px;padding:0 15px}
+  .container .compact-issue,.container .kms-pending-item,.container .previous-mini,.container .pending-none{font-size:13px;line-height:1.55}
+  .container .compact-issue{padding:12px 0}
+  .container .previous-mini{padding:12px;gap:10px}
+  .container .previous-mini b,.container .pending-flag,.container .muted-inline{font-size:13px}
+  .container .kms-progress{padding:13px 15px;margin:18px 0 12px;border-radius:12px}
+  .container .kms-progress-row,.container .kms-progress-row b{font-size:14px}
+  .container .kms-track{height:9px}
+  .container .simple-section{scroll-margin-top:88px}
+  .container .simple-head{grid-template-columns:35px minmax(0,1fr) minmax(190px, min(42%,480px));gap:12px;min-height:78px;padding:14px 0}
+  .container .simple-index{font-size:13px;align-self:start;padding-top:12px}
+  .container .simple-title{gap:5px}
+  .container .simple-title b{font-size:17px;line-height:1.35;font-weight:800}
+  .container .simple-title .kms-status{font-size:12px;line-height:1.4}
+  .container .simple-choice select{font-size:15px;min-height:46px;padding:10px 12px}
+  .container .simple-details{margin:0 0 0 47px}
+  .container .simple-details .kms-grid{gap:12px 16px;margin-bottom:14px}
+  .container .simple-details .field label,.container .kms-people .field label{font-size:13px}
+  .container .simple-details input,.container .simple-details select{min-height:46px;font-size:15px}
+  .container .simple-calc{font-size:13px;padding:12px 14px;gap:8px 22px;border-radius:10px}
+  .container .simple-calc strong{font-size:16px}
+  .container .simple-extra>summary,.container .optional-note summary{font-size:14px;padding:10px 0}
+  .container .optional-note summary{padding:12px 14px}
+  .container .live-only{padding-bottom:16px}
+  .container .live-panel{padding:13px 16px;font-size:14px;border-radius:12px;margin:3px 0 12px;line-height:1.55}
+  .container .live-source{font-size:12px}
+  .container .live-value{font-size:14px;margin-top:5px}
+  .container .existing-issues:not(:empty){padding:10px 14px;margin:8px 0}
+  .container .existing-issues .live-value{font-size:13px}
+  .container .simple-dt{padding:12px 0}
+  .container .simple-dt .rankline,.container .dt-check,.container .kms-check{font-size:14px!important;line-height:1.5}
+  .container .kms-check input{height:19px;width:19px;min-width:19px;flex:0 0 19px}
+  .container .kms-people{padding-top:20px;margin-top:20px}
+  .container .section-title{font-size:13px;color:#536982;margin-bottom:13px}
+  .container .kms-people .people-row{gap:15px;margin-bottom:14px}
+  .container .kms-people .kms-check{padding:10px 0}
+  .container .kms-actions{gap:10px;margin-top:16px}
+  .container .kms-actions .btn{min-height:49px;font-size:14px}
+  .container .kms-actions .btn-green{font-size:15px}
+  .container .feedback,.container .kms-errors,.container .incident-meta,.container .incident-action{font-size:13px;line-height:1.5}
+  .container .secondary{margin-top:20px}
+  .container .secondary>summary{padding:20px 26px}
+  .container .secondary>summary b{font-size:16px}
+  .container .secondary-body{padding:20px 26px 24px}
+  .container .history-filters{gap:12px;margin-bottom:14px}
+  .container .history-row{padding:14px 0}
+  .container .history-row b{font-size:14px}
+  .container .history-row p{font-size:12px}
+  .container .empty{font-size:14px;padding:20px 14px}
+  .container .footer{font-size:11px;margin-top:22px}
+  .review-dialog{width:min(1000px,100%)}
+  .review-dialog-head{padding:20px 24px}
+  .review-dialog-head h2{font-size:20px}
+  .review-dialog-body{padding:20px 24px 26px}
+  .review-dialog .kms-history-block{padding:14px 16px}
+  .review-dialog .kms-history-block h3,.review-dialog .history-live-title{font-size:16px}
+  .review-dialog .kms-history-block dl,.review-dialog .incident-problem,.review-dialog .review-note{font-size:14px}
+  .review-dialog .live-panel,.review-dialog .live-value,.review-dialog .incident-action{font-size:13px}
+  .review-dialog .live-source,.review-dialog .incident-meta,.review-dialog .incident-footer,.review-dialog .section-title,.review-dialog .review-facts small{font-size:12px}
+  .review-dialog .btn,.review-dialog .status,.review-dialog .tag{font-size:12px}
+  .toast{font-size:14px}
+}
+@media screen and (max-width:1050px){
+  .container{padding-left:20px;padding-right:20px}
+  .metrics .metric{padding:16px;min-height:112px}
+  .metrics .metric strong{font-size:32px}
+  .metrics .metric .m-icon{width:38px;height:38px;flex-basis:38px;font-size:20px}
+  .sor-hero.intro{grid-template-columns:minmax(0,1fr) 220px;padding:26px;gap:20px}
+  .container .filters-grid{gap:10px}
+}
+@media screen and (max-width:720px){
+  .container{padding-left:12px;padding-right:12px;padding-bottom:32px}
+  .sor-hero.intro{grid-template-columns:1fr;padding:24px 20px;gap:16px;margin-bottom:16px}
+  .container .surface{border-radius:18px}
+  .container .filters{padding:16px;margin-bottom:14px}
+  .container .filters-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .container .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .metrics .metric{padding:14px;min-height:106px}
+  .metrics .metric .m-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}
+  .metrics .metric strong{font-size:30px}
+  .metrics .metric .m-label{font-size:12px}
+  .container .surface-head{padding:18px 16px 12px}
+  .container .surface-head h2{font-size:17px}
+  .container .surface-body{padding:0 16px 18px}
+  .container .simple-head{grid-template-columns:27px minmax(0,1fr) minmax(125px,44%);gap:8px;min-height:68px;padding:11px 0}
+  .container .simple-title b{font-size:15px}
+  .container .simple-details{margin-left:35px}
+  .container .secondary>summary{padding:16px}
+  .container .secondary-body{padding:16px}
+  .container .history-filters{grid-template-columns:1fr 1fr}
+  .container .history-filters .field:last-child{grid-column:auto}
+  .review-dialog-head,.review-dialog-body{padding:14px 16px}
+}
+@media screen and (max-width:640px){.container{padding-top:82px}}
+@media screen and (max-width:480px){
+  .container .filters-bar{align-items:flex-start}
+  .container .filters-bar strong{font-size:14px}
+  .container .filters-bar .sync-note{display:none}
+  .container .filters{padding:13px}
+  .container .metrics .metric{padding:12px;min-height:104px}
+  .metrics .metric .m-icon{display:none}
+  .container .simple-head{grid-template-columns:25px minmax(0,1fr);gap:4px 9px;padding:13px 0}
+  .container .simple-index{padding-top:3px}
+  .container .simple-choice{grid-column:2}
+  .container .simple-choice:empty{display:none}
+  .container .simple-details{margin-left:0}
+  .container .simple-details .kms-grid,.container .kms-people .people-row{grid-template-columns:1fr}
+  .container .kms-actions{flex-wrap:wrap;flex-direction:row}
+  .container .kms-actions .btn-green{flex:1 0 100%}
+  .container .kms-actions .btn-quiet{flex:1 1 0}
+  .container .surface-head{gap:7px;flex-wrap:wrap}
+  .container .review-line-tab{font-size:13px;padding:8px 11px}
+  .container .live-panel{padding:11px 12px}
+}
+@media screen and (max-width:360px){.container .filters-grid,.container .history-filters{grid-template-columns:1fr}}
+
 </style>
   <script src="sidebar.js" defer></script>
 </head>
 <body>
-  <header class="topbar"><div class="topbar-in">
-    <div class="brand"><button type="button" data-kobe-sidebar-toggle aria-label="Buka navigasi"></button><span class="brand-mark">K</span><span><b>PT KOBE BOGA UTAMA</b><small>BOJONEGORO · KOBE MANUFACTURING SYSTEM</small></span></div>
+  <header class="topbar sor-index-topbar">
+    <button type="button" data-kobe-sidebar-toggle aria-label="Buka navigasi"></button>
+    <div class="sor-topbar-title"><h2>Shift Operasional Review</h2><small>Factory Bojonegoro · Kobe Manufacturing System</small></div>
     <div class="topbar-actions"><span class="pill warn" id="sho-connection">Menghubungkan...</span><a class="topbar-link" href="index.html">Dashboard Utama</a></div>
-  </div></header>
+  </header>
   <main class="container">
-    <section class="intro"><div><div class="eyebrow">KOBE MANUFACTURING SYSTEM · PRODUCTION</div><h1>SOR</h1><p>Review KMS dan serah terima shift per gedung &amp; line.</p></div><div class="intro-actions"><a class="btn btn-soft" href="sho.html">← SHO Monitoring</a></div></section>
+    <section class="intro sor-hero" aria-label="Shift Operasional Review">
+      <div class="sor-hero-copy">
+        <div class="sor-hero-kicker">Kobe Manufacturing System · Production</div>
+        <h1>SHIFT OPERASIONAL REVIEW</h1>
+        <p>Review KMS dan serah terima shift per gedung &amp; line.</p>
+      </div>
+      <div class="sor-hero-panel">
+        <span class="sor-hero-panel-label">Shift Hand Over</span>
+        <strong>SHO Monitoring</strong>
+        <p>Monitoring kejadian dan outstanding.</p>
+        <a class="sor-hero-link" href="sho.html">← Buka SHO Monitoring</a>
+      </div>
+    </section>
     <div class="toast" id="notice" role="status" aria-live="polite"></div>
 
     <section class="surface filters" aria-label="Filter monitoring"><div class="filters-bar"><strong>Periode & Area Kerja</strong><div style="display:flex;align-items:center;gap:9px"><span id="last-sync" class="sync-note">Sinkron otomatis</span><button id="refresh" type="button" class="btn btn-quiet btn-small">↻ Perbarui</button></div></div>
@@ -61,11 +259,11 @@
       
     <p class="filter-hint" id="shift-filter-hint"></p></section>
 
-    <section class="metrics" aria-label="Ringkasan shift"><div class="surface metric"><div><span class="m-label">Kejadian Tercatat</span><strong id="kpi-issue">0</strong></div><span class="m-icon" aria-hidden="true">▤</span></div><div class="surface metric"><div><span class="m-label">Downtime Issue SHO</span><strong id="kpi-downtime">0</strong><small>Menit · <span id="kpi-ongoing">0 masih berlangsung</span></small></div><span class="m-icon" aria-hidden="true">◷</span></div><div class="surface metric metric-danger"><div><span class="m-label">Outstanding</span><strong id="kpi-open">0</strong></div><span class="m-icon" aria-hidden="true">!</span></div><div class="surface metric"><div><span class="m-label">SOR Tersimpan</span><strong id="kpi-kms">—</strong></div><span class="m-icon" aria-hidden="true">✓</span></div></section>
+    <section class="metrics" aria-label="Ringkasan shift"><div class="surface metric"><div><span class="m-label">Kejadian Tercatat</span><strong id="kpi-issue">0</strong></div><span class="m-icon" aria-hidden="true">▤</span></div><div class="surface metric"><div><span class="m-label">Downtime Issue SHO</span><strong id="kpi-downtime">0</strong><small>Menit · <span id="kpi-ongoing">0 masih berlangsung</span></small></div><span class="m-icon" aria-hidden="true">◷</span></div><div class="surface metric metric-danger"><div><span class="m-label">Outstanding</span><strong id="kpi-open">0</strong></div><span class="m-icon" aria-hidden="true">!</span></div><div class="surface metric"><div><span class="m-label">SHIFT OPERASIONAL REVIEW Tersimpan</span><strong id="kpi-kms">—</strong></div><span class="m-icon" aria-hidden="true">✓</span></div></section>
 
     <div class="main-grid">
       <section class="surface" id="handover-review" aria-labelledby="handover-heading">
-  <div class="surface-head"><div><h2 id="handover-heading">SOR · Review KMS</h2></div><span class="status neutral" id="review-status">Belum dipilih</span></div>
+  <div class="surface-head"><div><h2 id="handover-heading">SHIFT OPERASIONAL REVIEW · Review KMS</h2></div><span class="status neutral" id="review-status">Belum dipilih</span></div>
   <div class="surface-body">
     <div id="review-shift-tabs" class="review-line-tabs review-shift-tabs" aria-label="Shift untuk serah terima" hidden></div><div id="review-line-tabs" class="review-line-tabs" hidden></div><div class="handover-scope"><span id="handover-context-label">Pilih tanggal, shift, gedung, dan line</span></div>
     <div id="review-prereq" class="kms-help">Pilih tanggal, shift, gedung dan line.</div>
@@ -86,7 +284,7 @@
         <label class="kms-check"><input type="checkbox" data-k="operator_confirm" id="operator-confirm"><span>Operator dan TL telah menyetujui serah terima.</span></label><input type="checkbox" data-k="tl_confirm" id="tl-confirm" hidden>
         <details class="optional-note" id="handover-note-details"><summary>+ Catatan (opsional)</summary><div><textarea id="handover-notes" data-k="notes" maxlength="1500" placeholder="Arahan shift berikutnya"></textarea></div></details>
         <div id="kms-errors" class="kms-errors" role="alert" hidden></div>
-        <div class="kms-actions"><button type="button" id="finalize" class="btn btn-green">Simpan SOR</button><button type="button" id="kms-reset" class="btn btn-quiet">Reset</button><button type="button" class="btn btn-quiet" id="export-a4" disabled>Export A4</button></div>
+        <div class="kms-actions"><button type="button" id="finalize" class="btn btn-green">Simpan SHIFT OPERASIONAL REVIEW</button><button type="button" id="kms-reset" class="btn btn-quiet">Reset</button><button type="button" class="btn btn-quiet" id="export-a4" disabled>Export A4</button></div>
         <p class="feedback" id="review-feedback"></p>
       </div>
     </fieldset>
@@ -97,8 +295,8 @@
     </div>
 
 
-    <details class="surface secondary" id="handover-history-section"><summary><span><b>Riwayat SOR / Serah Terima</b></span></summary><div class="secondary-body"><div class="history-filters"><div class="field"><label for="history-building">Gedung</label><select id="history-building"><option value="">Semua gedung</option><option value="4">Gedung 4</option><option value="6">Gedung 6</option><option value="7">Gedung 7</option></select></div><div class="field"><label for="history-shift-check-trigger">Shift</label><select hidden aria-hidden="true" tabindex="-1" id="history-shift"><option value="">Semua shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select><div class="line-check-picker shift-check-picker" id="history-shift-check-picker"><button type="button" class="line-check-trigger" id="history-shift-check-trigger" aria-expanded="false" aria-controls="history-shift-check-menu"><span id="history-shift-check-label">Semua shift</span><span aria-hidden="true">▾</span></button><div id="history-shift-check-menu" class="line-check-menu" hidden><div class="line-check-actions"><button type="button" class="btn btn-plain" id="history-shift-check-all">Pilih semua</button><button type="button" class="btn btn-plain" id="history-shift-check-clear">Kosongkan</button></div><div id="history-shift-check-options"><label class="line-check-option"><input type="checkbox" value="1" checked><span>Shift 1</span></label><label class="line-check-option"><input type="checkbox" value="2" checked><span>Shift 2</span></label><label class="line-check-option"><input type="checkbox" value="3" checked><span>Shift 3</span></label></div><button type="button" class="btn btn-primary btn-small" id="history-shift-check-done">Selesai</button></div></div></div><div class="field"><label for="history-line">Line / Area</label><select id="history-line"><option value="">Semua line</option></select></div><div class="field"><label for="history-date">Tanggal (opsional)</label><input id="history-date" type="date"></div></div><div id="handover-history"></div><div class="more-wrap"><button type="button" id="history-more" class="btn btn-quiet btn-small" hidden>Tampilkan riwayat lainnya</button></div></div></details>
-    <footer class="footer">KOBE MANUFACTURING SYSTEM · SOR · BOJONEGORO</footer>
+    <details class="surface secondary" id="handover-history-section"><summary><span><b>Riwayat SHIFT OPERASIONAL REVIEW / Serah Terima</b></span></summary><div class="secondary-body"><div class="history-filters"><div class="field"><label for="history-building">Gedung</label><select id="history-building"><option value="">Semua gedung</option><option value="4">Gedung 4</option><option value="6">Gedung 6</option><option value="7">Gedung 7</option></select></div><div class="field"><label for="history-shift-check-trigger">Shift</label><select hidden aria-hidden="true" tabindex="-1" id="history-shift"><option value="">Semua shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select><div class="line-check-picker shift-check-picker" id="history-shift-check-picker"><button type="button" class="line-check-trigger" id="history-shift-check-trigger" aria-expanded="false" aria-controls="history-shift-check-menu"><span id="history-shift-check-label">Semua shift</span><span aria-hidden="true">▾</span></button><div id="history-shift-check-menu" class="line-check-menu" hidden><div class="line-check-actions"><button type="button" class="btn btn-plain" id="history-shift-check-all">Pilih semua</button><button type="button" class="btn btn-plain" id="history-shift-check-clear">Kosongkan</button></div><div id="history-shift-check-options"><label class="line-check-option"><input type="checkbox" value="1" checked><span>Shift 1</span></label><label class="line-check-option"><input type="checkbox" value="2" checked><span>Shift 2</span></label><label class="line-check-option"><input type="checkbox" value="3" checked><span>Shift 3</span></label></div><button type="button" class="btn btn-primary btn-small" id="history-shift-check-done">Selesai</button></div></div></div><div class="field"><label for="history-line">Line / Area</label><select id="history-line"><option value="">Semua line</option></select></div><div class="field"><label for="history-date">Tanggal (opsional)</label><input id="history-date" type="date"></div></div><div id="handover-history"></div><div class="more-wrap"><button type="button" id="history-more" class="btn btn-quiet btn-small" hidden>Tampilkan riwayat lainnya</button></div></div></details>
+    <footer class="footer">KOBE MANUFACTURING SYSTEM · SHIFT OPERASIONAL REVIEW · BOJONEGORO</footer>
   </main>
 
   <div class="review-overlay" id="review-overlay" hidden><section class="review-dialog" role="dialog" aria-modal="true" aria-labelledby="review-modal-heading" tabindex="-1"><div class="review-dialog-head"><h2 id="review-modal-heading">Detail Serah Terima</h2><div class="review-tools"><button type="button" class="btn btn-soft btn-small" id="export-history-a4" hidden>Export A4</button><button id="review-close" type="button" class="btn btn-quiet btn-small">Tutup ✕</button></div></div><div class="review-dialog-body" id="review-modal-content"></div></section></div>
@@ -287,9 +485,9 @@
     const map=new Map();for(const r of rows){const p=decodeKms(r);const key=p?['kms',r.id].join('|'):['legacy',r.tanggal,r.shift,r.gedung,norm(r.tl_serah),norm(r.tl_terima)].join('|');if(!map.has(key))map.set(key,{key,tanggal:r.tanggal,shift:r.shift,gedung:String(r.gedung),tl_serah:r.tl_serah,tl_terima:r.tl_terima,rows:[],payload:p});map.get(key).rows.push(r)}
     for(const g of map.values()){const aggregate=g.payload?null:g.rows.find(r=>norm(r.mesin)===BUILDING_HANDOVER);g.displayRows=aggregate?[aggregate]:g.rows;g.issues=g.displayRows.reduce((a,r)=>a+Number(r.issues_count||0),0);g.open=g.displayRows.reduce((a,r)=>a+Number(r.open_count||0),0);g.minutes=g.displayRows.reduce((a,r)=>a+Number(r.downtime_total||0),0);g.reviewed_at=g.rows.reduce((a,r)=>clean(r.reviewed_at)>a?clean(r.reviewed_at):a,'');g.note=g.payload?g.payload.data.notes||'':g.displayRows.map(r=>clean(r.review_notes)).find(Boolean)||'';g.allBuilding=!!aggregate;g.lineId=g.payload?reviewLineId(g.rows[0]):'';g.machine=g.payload?reviewLabel(g.rows[0]):g.allBuilding?'Seluruh gedung':g.displayRows.map(r=>r.mesin).join(', ')}return [...map.values()].sort((a,b)=>clean(b.tanggal).localeCompare(clean(a.tanggal))||Number(b.shift)-Number(a.shift)||clean(b.reviewed_at).localeCompare(clean(a.reviewed_at)))
   }
-  function renderPrevious(c){const box=$('previous-handover-body'),slot=previousShift(c);if(!slot||!state.online||!c.lineId){box.hidden=true;return}const groups=groupReviews(scopedReviews(c).filter(r=>r.tanggal===slot.tanggal&&Number(r.shift)===slot.shift));if(!groups.length){box.hidden=true;return}box.hidden=false;for(const g of groups)groupLookup.set(g.key,g);const current=groups.find(g=>g.lineId===c.lineId);const chosen=current?[current]:groups;const wasOpen=box.querySelector('details')?.open===true;box.innerHTML=`<details class="compact-pending previous-compact" ${wasOpen?'open':''}><summary><b>SOR sebelumnya · Shift ${slot.shift}</b><span class="muted-inline">${current?'Lihat':chosen.length+' arsip'}</span></summary>${chosen.map(g=>`<div class="previous-mini"><span><b>${esc(g.machine)}</b>${esc(g.tl_serah||'—')} → ${esc(g.tl_terima||'—')} · ${num(g.open)} outstanding</span><button type="button" class="btn btn-quiet btn-small" data-review="${esc(g.key)}">Detail</button></div>`).join('')}</details>`}
+  function renderPrevious(c){const box=$('previous-handover-body'),slot=previousShift(c);if(!slot||!state.online||!c.lineId){box.hidden=true;return}const groups=groupReviews(scopedReviews(c).filter(r=>r.tanggal===slot.tanggal&&Number(r.shift)===slot.shift));if(!groups.length){box.hidden=true;return}box.hidden=false;for(const g of groups)groupLookup.set(g.key,g);const current=groups.find(g=>g.lineId===c.lineId);const chosen=current?[current]:groups;const wasOpen=box.querySelector('details')?.open===true;box.innerHTML=`<details class="compact-pending previous-compact" ${wasOpen?'open':''}><summary><b>SHIFT OPERASIONAL REVIEW sebelumnya · Shift ${slot.shift}</b><span class="muted-inline">${current?'Lihat':chosen.length+' arsip'}</span></summary>${chosen.map(g=>`<div class="previous-mini"><span><b>${esc(g.machine)}</b>${esc(g.tl_serah||'—')} → ${esc(g.tl_terima||'—')} · ${num(g.open)} outstanding</span><button type="button" class="btn btn-quiet btn-small" data-review="${esc(g.key)}">Detail</button></div>`).join('')}</details>`}
   
-  function renderHistory(){const g=$('history-building').value,date=$('history-date').value,line=$('history-line').value;const groups=groupReviews(state.reviews.filter(r=>(!g||String(r.gedung)===g)&&historyShiftIds.includes(String(r.shift))&&(!date||r.tanggal===date)&&(!line||reviewMatchesLine(r,line))));for(const gr of groups)groupLookup.set(gr.key,gr);$('handover-history').innerHTML=!state.online?'<div class="empty">Belum tersinkron.</div>':groups.length?groups.slice(0,historyLimit).map(gr=>`<div class="history-row"><div class="history-info"><b>${esc(gr.tanggal)} · Shift ${esc(gr.shift)} · Gedung ${esc(gr.gedung)} · ${esc(gr.machine)}</b><p>${gr.lineId?'KMS per line · 7 parameter':gr.payload?'Arsip KMS per mesin':'Review lama'} · ${esc(gr.tl_serah||'—')} → ${esc(gr.tl_terima||'—')} · ${num(gr.minutes)} menit saat handover · ${num(gr.open)} outstanding saat handover</p></div><button type="button" class="btn btn-soft btn-small" data-review="${esc(gr.key)}">Detail</button></div>`).join(''):'<div class="empty">Belum ada SOR.</div>';$('history-more').hidden=groups.length<=historyLimit}
+  function renderHistory(){const g=$('history-building').value,date=$('history-date').value,line=$('history-line').value;const groups=groupReviews(state.reviews.filter(r=>(!g||String(r.gedung)===g)&&historyShiftIds.includes(String(r.shift))&&(!date||r.tanggal===date)&&(!line||reviewMatchesLine(r,line))));for(const gr of groups)groupLookup.set(gr.key,gr);$('handover-history').innerHTML=!state.online?'<div class="empty">Belum tersinkron.</div>':groups.length?groups.slice(0,historyLimit).map(gr=>`<div class="history-row"><div class="history-info"><b>${esc(gr.tanggal)} · Shift ${esc(gr.shift)} · Gedung ${esc(gr.gedung)} · ${esc(gr.machine)}</b><p>${gr.lineId?'KMS per line · 7 parameter':gr.payload?'Arsip KMS per mesin':'Review lama'} · ${esc(gr.tl_serah||'—')} → ${esc(gr.tl_terima||'—')} · ${num(gr.minutes)} menit saat handover · ${num(gr.open)} outstanding saat handover</p></div><button type="button" class="btn btn-soft btn-small" data-review="${esc(gr.key)}">Detail</button></div>`).join(''):'<div class="empty">Belum ada SHIFT OPERASIONAL REVIEW.</div>';$('history-more').hidden=groups.length<=historyLimit}
   function facts(title,items){const lines=items.filter(x=>x[1]!==null&&x[1]!==undefined&&String(x[1]).length);return `<div class="kms-history-block"><h3>${esc(title)}</h3><dl>${lines.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl></div>`}
   const yesLabel=v=>v==='yes'?'Ada':v==='no'?'Tidak ada':'—';
   function historyDetails(p){const d=p.data,di=p.snapshot.downtime||{},rr=p.snapshot.reject||[];const out=d.output_status==='run';return [facts('01 · Safety',[[d.safety_mode==='manual_kms_v1'?'Unsafe Action / Unsafe Condition':'Temuan tambahan (arsip)',yesLabel(d.safety_status)],...(d.safety_status==='yes'?[['Jenis',d.safety_type],['Temuan',d.safety_finding],['Status',d.safety_handling],['Tindakan',d.safety_action],['Risiko shift berikutnya',d.safety_risk==='yes'?'Ya':d.safety_risk==='no'?'Tidak':'Belum dikonfirmasi'],['PIC',d.safety_pic]]:[])]),facts('02 · Quality - HOLD',[['Produk HOLD',yesLabel(d.quality_status)],...(d.quality_status==='yes'?[['SKU',d.hold_sku],['Jumlah',num(d.hold_qty)+' '+d.hold_unit],['Penyebab',d.hold_cause],['Status',d.hold_handling],['Tindakan',d.hold_action],['PIC',d.hold_pic]]:[])]),facts('03 · Performance — Output',[['Aktivitas',out?'Produksi':'Tidak produksi'],...(out?[['Target',num(d.output_target)+' '+d.output_unit],['Aktual',num(d.output_actual)+' '+d.output_unit],['Achievement',num(Number(d.output_actual)/Number(d.output_target)*100)+'%'],['Gap',num(Number(d.output_actual)-Number(d.output_target))+' '+d.output_unit],['Penyebab gap',Number(d.output_actual)<Number(d.output_target)?d.output_cause:'']]:[['Alasan',d.output_idle_reason]])]),facts('04 · Performance — Reject',[['Total reject',num(d.reject_total)+' '+d.reject_unit],['Batas reject',knumber(d,'reject_target')?num(d.reject_target)+' '+d.reject_unit:'Belum ditetapkan'],...rr.map((r,i)=>[`Top ${i+1} · ${r.type}`,(r.qty==null?'':num(r.qty)+' '+d.reject_unit+' · ')+r.cause])]),facts('05 · Abnormality',[['Temuan tambahan',yesLabel(d.abnormality_status)],...(d.abnormality_status==='yes'?[['Deskripsi',d.abnormal_finding],['Status',d.abnormal_handling],['Action',d.abnormal_action],['PIC',d.abnormal_pic]]:[])]),facts('06 · Centerline',[['Kesesuaian',d.centerline_status==='ok'?'Sesuai standar':d.centerline_status==='deviation'?'Ada penyimpangan':'Tidak berlaku'],...(d.centerline_status==='deviation'?[['Parameter',d.cl_parameter],['Standar',d.cl_standard],['Aktual',d.cl_actual],['Penyebab',d.cl_cause],['Koreksi',d.cl_action],['Status',d.cl_handling],['PIC',d.cl_pic]]:d.centerline_status==='na'?[['Alasan',d.cl_na_reason]]:[])]),facts('07 · Downtime',[['Total selesai',num(di.total)+' menit'],['Masih berlangsung',String(di.ongoing||0)],...(di.ranked||[]).map((r,i)=>[`Top ${i+1} · ${r.label}`,num(r.minutes)+' menit'+(r.preventive?' · '+r.preventive:'')]),['Tindak lanjut berlangsung',di.ongoing?d.dt_ongoing_action:'']])].join('')}
@@ -297,7 +495,7 @@
   function showErrors(errors,people=[]){const list=KMS_KEYS.filter(k=>errors[k]?.length);$('kms-errors').hidden=!list.length&&!people.length;$('kms-errors').innerHTML=`<b>Lengkapi sebelum menyimpan:</b><ul>${list.map(k=>`<li>${esc(KMS_TITLES[k])}: ${esc(errors[k].join('; '))}</li>`).join('')}${people.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;for(const sec of document.querySelectorAll('.kms-section')){const bad=list.includes(sec.dataset.section);sec.classList.toggle('kms-missing',bad);if(bad)for(const extra of sec.querySelectorAll('details.simple-extra')){if(sec.dataset.section==='reject'&&errors.reject.some(e=>/jenis|jumlah|rincian/i.test(e)))extra.open=true}}if(list.length)document.querySelector(`[data-section="${list[0]}"]`).scrollIntoView({behavior:'smooth',block:'start'});else if(people.length)$('kms-errors').scrollIntoView({behavior:'smooth',block:'center'})}
   function cleanData(d){const result={};for(const [k,v] of Object.entries(d))result[k]=typeof v==='boolean'?v:clean(v);const clearIf=(ok,keys)=>{if(!ok)for(const k of keys)delete result[k]};clearIf(d.safety_status==='yes',['safety_type','safety_finding','safety_handling','safety_risk','safety_action','safety_pic']);clearIf(d.quality_status==='yes',['hold_sku','hold_qty','hold_unit','hold_cause','hold_handling','hold_action','hold_pic']);clearIf(d.output_status==='run',['output_target','output_actual','output_unit','output_cause']);clearIf(d.output_status==='idle',['output_idle_reason']);clearIf(d.output_status==='run'&&kn(d,'output_actual')<kn(d,'output_target'),['output_cause']);if(!kpositive(d,'reject_total'))for(let i=1;i<=3;i++)clearIf(false,['reject_type_'+i,'reject_qty_'+i,'reject_cause_'+i]);clearIf(d.abnormality_status==='yes',['abnormal_finding','abnormal_handling','abnormal_pic','abnormal_action']);clearIf(d.centerline_status==='deviation',['cl_parameter','cl_standard','cl_actual','cl_cause','cl_action','cl_handling','cl_pic']);clearIf(d.centerline_status==='na',['cl_na_reason']);return result}
   async function finalize(){
-    if(kmsSaving||!kmsActive)return;if(!window.SHO_API||!state.online){notify('Koneksi SHO belum siap. Perbarui data terlebih dahulu.',true);return}readFields();const a=kmsActive,c=a.c,d=a.data,errors=checks(d,kmsDt,a.actions),people=[];if(!ktext(d,'operator_sender'))people.push('Nama Operator 1');if(!ktext(d,'operator_receiver'))people.push('Nama Operator 2');if(norm(d.operator_sender)&&norm(d.operator_sender)===norm(d.operator_receiver))people.push('Operator penyerah dan penerima harus berbeda');if(!d.operator_confirm)people.push('Konfirmasi serah terima');if(!ktext(d,'tl_sender'))people.push('Nama TL Penyerah');if(!ktext(d,'tl_receiver'))people.push('Nama TL Penerima');if(KMS_KEYS.some(k=>errors[k].length)||people.length){showErrors(errors,people);return}if(a.conflict){notify('Data berubah. Muat ulang form sebelum menyimpan.',true);return}if(!window.confirm(`Simpan SOR ${c.tanggal} · Shift ${c.shift} · Gedung ${c.gedung} · ${lineDef(c.gedung,a.m).label}?\n\n${d.operator_sender} → ${d.operator_receiver}\nKonfirmasi operator lengkap. Data otomatis menyusul sesuai sumber.${a.row?'\nReview line sebelumnya akan diperbarui.':''}`))return;
+    if(kmsSaving||!kmsActive)return;if(!window.SHO_API||!state.online){notify('Koneksi SHO belum siap. Perbarui data terlebih dahulu.',true);return}readFields();const a=kmsActive,c=a.c,d=a.data,errors=checks(d,kmsDt,a.actions),people=[];if(!ktext(d,'operator_sender'))people.push('Nama Operator 1');if(!ktext(d,'operator_receiver'))people.push('Nama Operator 2');if(norm(d.operator_sender)&&norm(d.operator_sender)===norm(d.operator_receiver))people.push('Operator penyerah dan penerima harus berbeda');if(!d.operator_confirm)people.push('Konfirmasi serah terima');if(!ktext(d,'tl_sender'))people.push('Nama TL Penyerah');if(!ktext(d,'tl_receiver'))people.push('Nama TL Penerima');if(KMS_KEYS.some(k=>errors[k].length)||people.length){showErrors(errors,people);return}if(a.conflict){notify('Data berubah. Muat ulang form sebelum menyimpan.',true);return}if(!window.confirm(`Simpan SHIFT OPERASIONAL REVIEW ${c.tanggal} · Shift ${c.shift} · Gedung ${c.gedung} · ${lineDef(c.gedung,a.m).label}?\n\n${d.operator_sender} → ${d.operator_receiver}\nKonfirmasi operator lengkap. Data otomatis menyusul sesuai sumber.${a.row?'\nReview line sebelumnya akan diperbarui.':''}`))return;
     const pre=a.fp,version=a.version;let written=false;kmsSaving=true;saving=true;$('kms-form').disabled=true;for(const id of ['tanggal','shift','gedung','line-filter','refresh'])$(id).disabled=true;try{
       await window.SHO_API.sync(true);if(!state.online)throw Error('Sinkronisasi belum berhasil');const fresh=issueSnapshot(c);if(fingerprint(fresh)!==pre){a.data.dt_confirm=false;a.data.operator_confirm=false;a.data.tl_confirm=false;a.dirty=true;throw Error('Kejadian berubah saat sinkronisasi. Periksa kembali downtime dan konfirmasi handover.')}
       const old=rowFor(c,a.m);if(reviewVersion(old)!==version){a.conflict=true;throw Error('Review diubah perangkat lain. Muat ulang form untuk mengambil versi terbaru.')}
