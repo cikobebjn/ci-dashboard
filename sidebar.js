@@ -1,5 +1,5 @@
 /*
- * KOBE Bojonegoro | Shared Sidebar v2.9.11 - Accordion + DMC DOR Navigation
+ * KOBE Bojonegoro | Shared Sidebar v2.9.12 - Accordion + DMC DOR Navigation
  * The only source of truth for navigation items, sidebar CSS and interactions.
  * Install ONCE in every HTML page: <script src="sidebar.js" defer></script>
  * For a page inside a subfolder: <script src="../sidebar.js" defer></script>
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.11';
+  const VERSION = '2.9.12';
   if (window.KobeSidebar && window.KobeSidebar.version === VERSION) return;
 
   // Accordion: grup aktif terbuka otomatis, grup lain tertutup.
@@ -27,6 +27,7 @@
       { name: '03 - HSE Monitoring (Safety Patrol)', url: 'hse.html', icon: 'shield' },
       { name: 'FTQ Monitoring', url: 'ftq/index.html', icon: 'gauge', subgroup: '04 - Quality / QC' },
       { name: 'Customer Complaint', url: 'customer-complaint/index.html', icon: 'chart', subgroup: '04 - Quality / QC' },
+      { name: 'Gramasi QC', url: 'gramasi-qc-monitoring.html', icon: 'form', subgroup: '04 - Quality / QC' },
       { name: '05A - PRD Gedung 4', url: 'prd-gedung.html?gedung=4', icon: 'chart' },
       { name: '05B - PRD Gedung 6', url: 'prd-gedung.html?gedung=6', icon: 'chart' },
       { name: '05C - PRD Gedung 7', url: 'prd-gedung.html?gedung=7', icon: 'chart' },
