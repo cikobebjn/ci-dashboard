@@ -1,5 +1,5 @@
 /*
- * KOBE Bojonegoro | Shared Sidebar v2.9.8 - Accordion + DMC DOR Navigation
+ * KOBE Bojonegoro | Shared Sidebar v2.9.11 - Accordion + DMC DOR Navigation
  * The only source of truth for navigation items, sidebar CSS and interactions.
  * Install ONCE in every HTML page: <script src="sidebar.js" defer></script>
  * For a page inside a subfolder: <script src="../sidebar.js" defer></script>
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.8';
+  const VERSION = '2.9.11';
   if (window.KobeSidebar && window.KobeSidebar.version === VERSION) return;
 
   // Accordion: grup aktif terbuka otomatis, grup lain tertutup.
@@ -31,7 +31,8 @@
       { name: '05B - PRD Gedung 6', url: 'prd-gedung.html?gedung=6', icon: 'chart' },
       { name: '05C - PRD Gedung 7', url: 'prd-gedung.html?gedung=7', icon: 'chart' },
       { name: '06 - Maintenance / MTC', url: 'dmc-dor.html#maintenance', icon: 'activity', planned: true },
-      { name: '07 - Utility (Listrik & Gas)', url: 'utility-dmc.html', icon: 'bolt' },
+      { name: 'Monitoring Listrik & Gas', url: 'utility-dmc.html', icon: 'bolt', subgroup: '07 - Utility (Listrik & Gas)', subgroupIcon: 'bolt' },
+      { name: 'Utility Monitoring System', url: 'https://pandudinata22.github.io/utility-dashboard/', icon: 'monitor', subgroup: '07 - Utility (Listrik & Gas)', subgroupIcon: 'bolt', external: true },
       { name: '08 - Logistic (Kapasitas Gudang)', url: 'dmc-dor.html#logistic', icon: 'chart', planned: true },
       { name: '09 - Warehouse (Delivery)', url: 'dmc-dor.html#warehouse', icon: 'chart', planned: true },
       { name: '10 - GA (Fasilitas Umum)', url: 'dmc-dor.html#ga', icon: 'home', planned: true },
@@ -53,6 +54,7 @@
       { name: 'SHO Monitoring (SQCDP)', url: 'sho.html', icon: 'activity' },
       { name: 'SOR', url: 'sor.html', icon: 'form' },
       { name: 'Shift Hand Over (MTC)', url: 'mtc-handover-monitoring.html', icon: 'form' },
+      { name: 'DOR', url: 'dor.html', icon: 'chart' },
       { name: 'Dashboard Downtime', url: 'downtime/downtime-dashboard.html', icon: 'chart' },
       { name: 'Form Input Downtime', url: 'downtime/downtime-form.html', icon: 'form' },
       { name: 'Improvement Monitoring', url: 'improvement-monitoring.html', icon: 'spark' },
@@ -87,7 +89,8 @@
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     close: '<path d="M5 5 19 19M19 5 5 19"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',
-    chevron: '<path d="m6 9 6 6 6-6"/>'
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    external: '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
   };
   const svg = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.activity}</svg>`;
   const CSS = `
@@ -149,6 +152,7 @@
     #sidebar.kobe-sidebar-v2 .kb-subgroup-links { margin:1px 0 0 17px;padding-left:7px;border-left:1px solid rgba(143,172,211,.25); }
     #sidebar.kobe-sidebar-v2 .kb-link svg { width:16px;height:16px;flex:0 0 16px;opacity:.85; }
     #sidebar.kobe-sidebar-v2 .kb-link span { flex:1;min-width:0; }
+    #sidebar.kobe-sidebar-v2 .kb-link .kb-external-icon { width:12px;height:12px;flex:0 0 12px;opacity:.65; }
     #sidebar.kobe-sidebar-v2 .kb-link:hover { color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08); }
     #sidebar.kobe-sidebar-v2 .kb-link.kb-active { color:#fff;background:linear-gradient(100deg,rgba(54,118,227,.34),rgba(113,85,218,.21));border-color:rgba(115,172,255,.22);box-shadow:inset 3px 0 0 #67a4ff; }
     #sidebar.kobe-sidebar-v2 .kb-link.kb-active svg { color:#8fbaff;opacity:1; }
@@ -193,6 +197,7 @@
   function isActive(linkUrl) {
     const target = new URL(linkUrl, BASE);
     const here = current();
+    if (target.origin !== here.origin) return false;
     if (normalizedPath(target.pathname) !== normalizedPath(here.pathname)) return false;
     // PRD gedung memakai satu halaman dengan parameter ?gedung=4/6/7.
     if (target.search && target.search !== here.search) return false;
@@ -424,7 +429,7 @@
           subgroup.setAttribute('role','group');
           subgroup.setAttribute('aria-label',item.subgroup);
           const subgroupTitle = buildElement('div','kb-subgroup-title');
-          subgroupTitle.append(buildIcon('shield'),buildElement('span','',item.subgroup));
+          subgroupTitle.append(buildIcon(item.subgroupIcon || 'shield'),buildElement('span','',item.subgroup));
           subgroupLinks = buildElement('div','kb-subgroup-links');
           subgroup.append(subgroupTitle,subgroupLinks);
           links.append(subgroup);
@@ -433,11 +438,21 @@
         const link = buildElement('a','kb-link');
         link.href = fullUrl(item.url);
         link.dataset.route = item.url;
+        if (item.external) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.title = 'Buka website eksternal di tab baru';
+        }
         if (item.planned) {
           link.classList.add('kb-planned');
           link.title = 'Materi presentasi DOR belum ditambahkan';
         }
         link.append(buildIcon(item.icon),buildElement('span','',item.name));
+        if (item.external) {
+          const externalIcon = buildIcon('external');
+          externalIcon.classList.add('kb-external-icon');
+          link.append(externalIcon);
+        }
         link.addEventListener('click', (event) => {
           if (item.planned) {
             event.preventDefault();
@@ -446,6 +461,10 @@
               notice.textContent = `${item.name}: menu sudah tersedia. Materi presentasi DOR akan ditambahkan pada tahap selanjutnya.`;
               notice.hidden = false;
             }
+            return;
+          }
+          if (item.external) {
+            close(false);
             return;
           }
           const target = new URL(item.url, BASE);
