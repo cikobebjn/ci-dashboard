@@ -239,6 +239,23 @@
 
 /* SKU running - read-only operator input, scoped to the active review. */
 .sku-running-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.sku-running-heading label{font-weight:800}.sku-running-count{font-size:11px;font-weight:700;color:#526b8a;border-radius:8px;background:#edf3fa;padding:4px 9px;white-space:nowrap}.sku-running-count.ready{color:#12694d;background:#e7f7ef}.sku-running-panel{border:1px solid #e1e8f2;background:#f8faff;border-radius:12px;padding:10px 14px;min-height:48px;display:grid;gap:6px;align-content:center}.sku-running-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e4eaf3;min-width:0}.sku-running-row:last-child{border-bottom:0;padding-bottom:0}.sku-running-row:first-child{padding-top:0}.sku-running-row b{font-size:14px;color:#24425f;font-weight:750;overflow-wrap:anywhere}.sku-running-machines{font-size:12px;color:#637892;max-width:48%;text-align:right;overflow-wrap:anywhere}.sku-running-note{margin:0;color:#657993;font-size:12px;line-height:1.5}.sku-running-empty{font-size:13px;color:#74859a}.sku-running-source{color:#16734f;font-size:11px;font-weight:700}.sku-running-panel .sku-running-empty small{display:block;font-size:11px;margin-top:3px;color:#8292a6}@media(max-width:600px){.sku-running-row{align-items:flex-start;flex-direction:column;gap:3px}.sku-running-machines{max-width:none;text-align:left}.sku-running-row b{font-size:13px}}
+
+/* SOR: Output & Reject comparison across the operational date (Shift 1-3). */
+.shift-perf{margin:14px 0 2px;padding-top:12px;border-top:1px solid #dce6ee;min-width:0}
+.shift-perf-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.shift-perf-head b{color:#253e5c;font-size:13px;font-weight:800}.shift-perf-head small{color:#657b93;font-size:11px}
+.shift-perf-scroll{width:100%;overflow-x:auto;border:1px solid #e1e8f1;border-radius:12px;background:#fff}
+.shift-perf table{width:100%;border-collapse:collapse;table-layout:auto;text-align:left;font-size:12px;line-height:1.5}
+.shift-perf .shift-output-table{min-width:690px}.shift-perf .shift-reject-table{min-width:500px}
+.shift-perf th,.shift-perf td{padding:10px 12px;vertical-align:top;border-bottom:1px solid #e7edf4}
+.shift-perf th{background:#f4f7fb;color:#546e8c;font-size:11px;font-weight:800;white-space:nowrap;text-align:left}
+.shift-perf tr:last-child td{border-bottom:0}.shift-perf tr.is-active td{background:#edf5ff}.shift-perf tr.is-active td:first-child{box-shadow:inset 3px 0 #3276dc}
+.shift-perf td{color:#304861;font-variant-numeric:tabular-nums}.shift-perf .shift-name{font-weight:800;white-space:nowrap}.shift-perf .shift-review{display:block;font-size:10px;color:#2864ae;font-weight:650}
+.shift-perf .shift-num{white-space:nowrap;text-align:right}.shift-perf .shift-good{color:#087f5b;font-weight:750}.shift-perf .shift-bad{color:#b93148;font-weight:750}
+.shift-perf .shift-wait{color:#76899f;font-size:11px}.shift-perf .shift-error{color:#a46e1a;font-size:11px}.shift-perf .shift-ranking{padding-left:17px;margin:0;min-width:180px}.shift-perf .shift-ranking li{padding:1px 0;overflow-wrap:anywhere}.shift-perf .shift-note{margin:8px 0 0;color:#6b8099;font-size:11px}
+.history-live .shift-perf-wide{grid-column:1/-1;min-width:0}
+@media screen and (min-width:721px){.container .shift-perf table{font-size:14px}.container .shift-perf th,.container .shift-perf-head small,.container .shift-perf .shift-note{font-size:12px}.container .shift-perf-head b{font-size:15px}}
+@media(max-width:600px){.shift-perf th,.shift-perf td{padding:9px}.shift-perf-head b{font-size:12px}.shift-perf-head small{font-size:10px}}
 </style>
   <script src="sidebar.js" defer></script>
 </head>
@@ -685,14 +702,36 @@
   }
   async function readCenter(c){const machines=lineDef(c.gedung,c.lineId)?.machines||[],groups=[...new Set(machines.map(parameterTable).filter(Boolean))];if(!groups.length)return liveResult('unsupported',{machines});const out=await Promise.all(groups.map(t=>attempt(async()=>liveResult('ok',{rows:await sourceRead(t,{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift})}))));const rules=await attempt(async()=>liveResult('ok',{rows:await sourceRead('sho_centerline_standards',{building:'eq.'+c.gedung,approved:'eq.true',valid_from:'lte.'+c.tanggal})}));return assessCenter(out.flatMap(x=>x.rows||[]),rules.rows||[],c,out.every(x=>x.status==='ok')&&rules.status==='ok');}
   async function readCil(c){const defs=lineDef(c.gedung,c.lineId);if(!defs)return liveResult('unsupported');const result=await Promise.all(['cilt_hourly_public','cil_4hour_public'].map(t=>attempt(async()=>liveResult('ok',{rows:await sourceRead(t,{check_date:'eq.'+c.tanggal,shift:'eq.'+c.shift,building:'eq.'+c.gedung},'machine,building,shift,checks,hour_slot')}))));let count=0,abnormal=0,skipped=0;for(const z of result)for(const r of z.rows||[]){if(!defs.machines.some(x=>machineName(x)===machineName(r.machine)))continue;count++;for(const t of Array.isArray(r.checks)?r.checks:[]){if(norm(t.status)==='ABNORMAL')abnormal++;if(norm(t.status)==='SKIPPED')skipped++}}return liveResult(result.some(z=>z.status==='error')?'partial':count?'ok':'missing',{count,abnormal,skipped});}
+  // Read the whole operational day once for Output and Reject. The existing line and
+  // shift mapping functions remain the single source of metric calculations.
+  const performanceDayCache=new Map(),performanceDayRunning=new Map();
+  async function readPerformanceDay(date,force=false){
+    if(performanceDayRunning.has(date))return performanceDayRunning.get(date);
+    const cached=performanceDayCache.get(date);
+    if(!force&&cached&&Date.now()-cached.fetched<25000)return cached;
+    const run=Promise.all([
+      attempt(async()=>liveResult('ok',{rows:await sourceRead('oee_shiftly_line',{tanggal:'eq.'+date})})),
+      attempt(async()=>liveResult('ok',{rows:await sourceRead('packaging_reject_production',{tanggal:'eq.'+date},'id,tanggal,gedung,line,mesin,shift,kategori_reject,jumlah_kg,catatan')}))
+    ]).then(([oee,reject])=>{
+      const next={oee,reject,fetched:Date.now()};performanceDayCache.delete(date);performanceDayCache.set(date,next);
+      while(performanceDayCache.size>8)performanceDayCache.delete(performanceDayCache.keys().next().value);
+      return next;
+    }).finally(()=>performanceDayRunning.delete(date));
+    performanceDayRunning.set(date,run);return run;
+  }
+  function performanceByShift(day,c){
+    return ALL_SHIFTS.map(shift=>{const ctx={...c,shift};
+      const oee=day.oee.status==='ok'?calcOee(day.oee.rows,ctx):liveResult(day.oee.status);
+      const reject=day.reject.status==='ok'?calcReject(day.reject.rows,ctx):liveResult(day.reject.status);
+      return {shift,oee,reject};
+    });
+  }
   async function loadLive(c,force=false){if(!c||!c.lineId||!c.tanggal||!c.shift)return null;const key=liveKey(c);if(liveRunning.has(key))return liveRunning.get(key);const prev=liveCache.get(key);if(!force&&prev&&Date.now()-prev.fetched<25000)return prev;
     const run=Promise.all([
-      attempt(async()=>calcOee(await sourceRead('oee_shiftly_line',{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift},' * '.trim()),c)),
-
-      attempt(async()=>calcReject(await sourceRead('packaging_reject_production',{tanggal:'eq.'+c.tanggal},'id,tanggal,gedung,line,mesin,shift,kategori_reject,jumlah_kg,catatan'),c)),
+      readPerformanceDay(c.tanggal,force).then(day=>performanceByShift(day,c)),
       attempt(async()=>calcDt(await sourceRead('downtime_events',{tanggal:'eq.'+c.tanggal},'id,tanggal,workshop,line,machine,shift,duration_minutes,dt_description,action,root_cause'),c)),
       attempt(()=>readCenter(c)),attempt(()=>readCil(c))
-    ]).then(([oee,reject,dt,center,cil])=>{const next={oee,reject,dt,center,cil,fetched:Date.now()};liveCache.set(key,next);return next}).finally(()=>liveRunning.delete(key));liveRunning.set(key,run);return run;
+    ]).then(([byShift,dt,center,cil])=>{const active=byShift.find(x=>x.shift===String(c.shift));const next={oee:active?.oee||liveResult('missing'),reject:active?.reject||liveResult('missing'),byShift,dt,center,cil,fetched:Date.now()};liveCache.set(key,next);return next}).finally(()=>liveRunning.delete(key));liveRunning.set(key,run);return run;
   }
   const valueText=(v,unit='')=>finite(v)?num(v)+(unit==='%'?'%':unit?' '+unit:''):'-';
   function liveLines(v){const l=v||{},o=l.oee,f=l.ftq,r=l.reject,d=l.dt,ce=l.center,ci=l.cil;
@@ -706,8 +745,29 @@
     };
   }
   function liveHtml(lines,source){return `<div class="live-source">${esc(source)}</div>${lines.map(x=>`<div class="live-value">${esc(x)}</div>`).join('')}`}
+  function shiftPerformanceHtml(c,v,kind){
+    const output=kind==='oee',title=output?'Output per Shift':'Reject per Shift';
+    const rows=ALL_SHIFTS.map(shift=>{
+      const record=v?.byShift?.find(x=>x.shift===shift),r=record?.[kind]||(v?liveResult('missing'):liveResult('loading'));
+      const active=String(c.shift)===shift,ok=r.status==='ok',idle=output&&ok&&r.idle;
+      const first=`<td class="shift-name">Shift ${shift}${active?'<span class="shift-review">Sedang direview</span>':''}</td>`;
+      let values='';
+      if(output){
+        if(ok&&!idle){const signed=r.gap>0?'+':'';values=`<td class="shift-num">${esc(valueText(r.target,'pcs'))}</td><td class="shift-num">${esc(valueText(r.actual,'pcs'))}</td><td class="shift-num ${r.oee>=r.targetRate?'shift-good':'shift-bad'}">${esc(valueText(r.oee,'%'))} <span class="shift-wait">/ ${esc(valueText(r.targetRate,'%'))}</span></td><td class="shift-num ${r.achievement>=100?'shift-good':'shift-bad'}">${esc(valueText(r.achievement,'%'))}</td><td class="shift-num ${r.gap>=0?'shift-good':'shift-bad'}">${esc(signed+valueText(r.gap,'pcs'))}</td><td class="shift-wait">Tersinkron</td>`;}
+        else if(idle){values='<td class="shift-num">0 pcs</td><td class="shift-num">0 pcs</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">0 pcs</td><td class="shift-wait">Tidak ada target / output tercatat</td>';}
+        else values=`<td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="${r.status==='missing'||r.status==='loading'?'shift-wait':'shift-error'}">${esc(statusText(r))}</td>`;
+      }else{
+        const rank=(r.rank||[]).slice(0,3);
+        values=ok?`<td class="shift-num"><b>${esc(valueText(r.total,'kg'))}</b></td><td>${r.total>0&&rank.length?'<ol class="shift-ranking">'+rank.map(x=>`<li>${esc(x.label)} — <b>${esc(valueText(x.value,'kg'))}</b></li>`).join('')+'</ol>':'<span class="shift-wait">Tidak ada reject tercatat</span>'}</td><td class="shift-wait">Tersinkron</td>`:`<td class="shift-num">—</td><td class="shift-wait">—</td><td class="${r.status==='missing'||r.status==='loading'?'shift-wait':'shift-error'}">${esc(statusText(r))}</td>`;
+      }
+      return `<tr${active?' class="is-active"':''}>${first}${values}</tr>`;
+    }).join('');
+    const headers=output?['Shift','Target output','Aktual output','OEE / Target','Achievement','Gap','Status']:['Shift','Total reject','Top 3 kategori reject','Status'];
+    const note=output?'Target output mengikuti target OEE gedung. Achievement = aktual ÷ target output.':'Total dan peringkat reject kemasan dihitung terpisah untuk setiap shift.';
+    return `<div class="shift-perf"><div class="shift-perf-head"><b>${title}</b><small>Semua shift · ${esc(c.tanggal)} · ${esc(lineDef(c.gedung,c.lineId)?.label||'')}</small></div><div class="shift-perf-scroll" tabindex="0" role="region" aria-label="${title}"><table class="shift-${output?'output':'reject'}-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="shift-note">${note} Data kosong tidak dianggap nol.</p></div>`;
+  }
   function liveBox(name){return `<div id="live-${name}" class="live-panel"><span class="muted-inline">Menunggu data</span></div>`}
-  function renderLivePanels(c,v){if(!kmsActive||liveKey(kmsActive.c)!==liveKey(c))return;v=withLiveDt(c,v);const z=liveLines(v);for(const [k,label] of Object.entries({oee:'OEE Monitoring',reject:'Packaging Reject',dt:'Top 3 Downtime',center:'Monitoring Parameter',cil:'CIL Checklist'})){const el=$('live-'+k);if(el)el.innerHTML=liveHtml(z[k],label)}if(v?.cil?.abnormal>0){const e=$('badge-abnormality');e.textContent='Ada temuan CIL';e.className='kms-status bad'}if(v?.center?.deviations?.length){const e=$('badge-centerline');e.textContent='Penyimpangan tercatat';e.className='kms-status bad'}for(const [sec,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=$('badge-'+sec);if(el){el.textContent=statusText(v?.[key]);el.className='kms-status '+(v?.[key]?.status==='ok'?'info':'')}}}
+  function renderLivePanels(c,v){if(!kmsActive||liveKey(kmsActive.c)!==liveKey(c))return;v=withLiveDt(c,v);const z=liveLines(v);for(const [k,label] of Object.entries({oee:'OEE Monitoring',reject:'Packaging Reject',dt:'Top 3 Downtime',center:'Monitoring Parameter',cil:'CIL Checklist'})){const el=$('live-'+k);if(el)el.innerHTML=liveHtml(z[k],label+(['oee','reject'].includes(k)?' · Shift '+c.shift:''))+(['oee','reject'].includes(k)?shiftPerformanceHtml(c,v,k):'')}if(v?.cil?.abnormal>0){const e=$('badge-abnormality');e.textContent='Ada temuan CIL';e.className='kms-status bad'}if(v?.center?.deviations?.length){const e=$('badge-centerline');e.textContent='Penyimpangan tercatat';e.className='kms-status bad'}for(const [sec,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=$('badge-'+sec);if(el){el.textContent=statusText(v?.[key]);el.className='kms-status '+(v?.[key]?.status==='ok'?'info':'')}}}
   function refreshCurrentLive(force=false){const c=currentKms();if(!c)return;const cache=liveCache.get(liveKey(c));renderLivePanels(c,cache);loadLive(c,force).then(v=>renderLivePanels(c,v));}
   const oldCreateKmsForm=createKmsForm;
   createKmsForm=function(){oldCreateKmsForm();const list=$('kms-section-list');for(const [section,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=list.querySelector('[data-section="'+section+'"]');el.classList.add('live-only');el.insertAdjacentHTML('beforeend',liveBox(key));}for(const [section,key] of [['centerline','center'],['abnormality','cil']]){const el=list.querySelector('[data-section="'+section+'"]');el.querySelector('.simple-head').insertAdjacentHTML('afterend',liveBox(key))}list.querySelectorAll('[data-section="centerline"] .simple-extra').forEach(x=>x.hidden=true);};
@@ -719,7 +779,7 @@
   const oldHistoryDetails=historyDetails;
   historyDetails=function(p,g){if(!g?.lineId)return oldHistoryDetails(p);const raw=oldHistoryDetails(p),tmp=document.createElement('div');tmp.innerHTML=raw;const blocks=tmp.querySelectorAll('.kms-history-block');const prior=legacySq(p);let legacy='';if(prior){const old=document.createElement('div');old.innerHTML=oldHistoryDetails({...p,data:{...p.data,...prior}});const items=old.querySelectorAll('.kms-history-block');legacy=`<details class="simple-extra"><summary>Data Safety / Quality manual sebelumnya (arsip)</summary>${[items[0],items[1]].map(x=>x?.outerHTML||'').join('')}</details>`;}for(const i of [0,1,2,3,6])if(blocks[i])blocks[i].remove();return sqHistoryBlock(p,'safety')+sqHistoryBlock(p,'quality')+legacy+`<div id="history-live" class="history-live"></div>`+tmp.innerHTML+(p.data.integration_mode==='live_v1'?'':`<details class="simple-extra"><summary>Data manual lainnya saat handover (arsip)</summary>${[blocks[2],blocks[3],blocks[6]].map(x=>x?.outerHTML||'').join('')}</details>`);};
   function contextOf(g){return {tanggal:g.tanggal,shift:String(g.shift),gedung:String(g.gedung),lineId:g.lineId};}
-  function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const x=liveLines(withLiveDt(contextOf(g),v));el.innerHTML=Object.entries({oee:'Output / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>`<div class="live-panel"><b>${label}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}</div>`).join('');}
+  function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const c=contextOf(g),x=liveLines(withLiveDt(c,v));el.innerHTML=Object.entries({oee:'Output / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>{const performance=['oee','reject'].includes(k);return `<div class="live-panel${performance?' shift-perf-wide':''}"><b>${label}${performance?' · Shift '+esc(c.shift):''}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}${performance?shiftPerformanceHtml(c,v,k):''}</div>`;}).join('');}
   const oldShowReview=showReview;showReview=function(key,trigger){oldShowReview(key,trigger);const g=groupLookup.get(key);liveHistory=g?.lineId&&g.payload?g:null;$('export-history-a4').hidden=!liveHistory;if(liveHistory){const c=contextOf(g);renderHistoryLive(g,liveCache.get(liveKey(c)));loadLive(c,true).then(v=>renderHistoryLive(g,v));}};
   const oldCloseReview=closeReview;closeReview=function(){liveHistory=null;oldCloseReview();};
   // The source update never edits the saved handover record or changes its signature.
