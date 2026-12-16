@@ -246,7 +246,7 @@
 .shift-perf-head b{color:#253e5c;font-size:13px;font-weight:800}.shift-perf-head small{color:#657b93;font-size:11px}
 .shift-perf-scroll{width:100%;overflow-x:auto;border:1px solid #e1e8f1;border-radius:12px;background:#fff}
 .shift-perf table{width:100%;border-collapse:collapse;table-layout:auto;text-align:left;font-size:12px;line-height:1.5}
-.shift-perf .shift-output-table{min-width:690px}.shift-perf .shift-reject-table{min-width:500px}
+.shift-perf .shift-output-table{min-width:690px}.shift-perf .shift-reject-table{min-width:500px}.shift-perf .shift-dt-table{min-width:590px}.shift-dt-table .shift-ranking{min-width:220px}.shift-dt-table .shift-dt-action{display:block;margin:2px 0 4px;color:#637990;font-size:11px;line-height:1.45}.shift-dt-table .shift-dt-note{display:block;margin-top:4px;white-space:normal;max-width:200px}.shift-dt-table .shift-dt-source{display:block;margin-top:3px;font-size:11px;color:#637990}
 .shift-perf th,.shift-perf td{padding:10px 12px;vertical-align:top;border-bottom:1px solid #e7edf4}
 .shift-perf th{background:#f4f7fb;color:#546e8c;font-size:11px;font-weight:800;white-space:nowrap;text-align:left}
 .shift-perf tr:last-child td{border-bottom:0}.shift-perf tr.is-active td{background:#edf5ff}.shift-perf tr.is-active td:first-child{box-shadow:inset 3px 0 #3276dc}
@@ -658,7 +658,7 @@
   // Resolve the fallback at render time, not in the remote cache, so late issue updates are reflected immediately.
   function calcDt(rows,c){
     const source='Downtime Monitoring';
-    const a=[...new Map(rows.filter(r=>matchesLiveRow(r,c,'workshop','machine','line')).map((r,i)=>[r.id||'row:'+i,r])).values()];
+    const a=[...new Map(rows.filter(r=>r.tanggal===c.tanggal&&matchesLiveRow(r,c,'workshop','machine','line')).map((r,i)=>[r.id||'row:'+i,r])).values()];
     if(!a.length)return liveResult('missing',{source});
     const done=a.filter(r=>finite(r.duration_minutes)&&Number(r.duration_minutes)>0);
     return liveResult(done.length===a.length?'ok':'partial',{source,total:done.reduce((s,r)=>s+Number(r.duration_minutes),0),rank:rankValues(done,'dt_description','duration_minutes','action'),incomplete:a.length-done.length});
@@ -702,7 +702,7 @@
   }
   async function readCenter(c){const machines=lineDef(c.gedung,c.lineId)?.machines||[],groups=[...new Set(machines.map(parameterTable).filter(Boolean))];if(!groups.length)return liveResult('unsupported',{machines});const out=await Promise.all(groups.map(t=>attempt(async()=>liveResult('ok',{rows:await sourceRead(t,{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift})}))));const rules=await attempt(async()=>liveResult('ok',{rows:await sourceRead('sho_centerline_standards',{building:'eq.'+c.gedung,approved:'eq.true',valid_from:'lte.'+c.tanggal})}));return assessCenter(out.flatMap(x=>x.rows||[]),rules.rows||[],c,out.every(x=>x.status==='ok')&&rules.status==='ok');}
   async function readCil(c){const defs=lineDef(c.gedung,c.lineId);if(!defs)return liveResult('unsupported');const result=await Promise.all(['cilt_hourly_public','cil_4hour_public'].map(t=>attempt(async()=>liveResult('ok',{rows:await sourceRead(t,{check_date:'eq.'+c.tanggal,shift:'eq.'+c.shift,building:'eq.'+c.gedung},'machine,building,shift,checks,hour_slot')}))));let count=0,abnormal=0,skipped=0;for(const z of result)for(const r of z.rows||[]){if(!defs.machines.some(x=>machineName(x)===machineName(r.machine)))continue;count++;for(const t of Array.isArray(r.checks)?r.checks:[]){if(norm(t.status)==='ABNORMAL')abnormal++;if(norm(t.status)==='SKIPPED')skipped++}}return liveResult(result.some(z=>z.status==='error')?'partial':count?'ok':'missing',{count,abnormal,skipped});}
-  // Read the whole operational day once for Output and Reject. The existing line and
+  // Read the whole operational day once for Output, Reject and Downtime. The existing line and
   // shift mapping functions remain the single source of metric calculations.
   const performanceDayCache=new Map(),performanceDayRunning=new Map();
   async function readPerformanceDay(date,force=false){
@@ -711,9 +711,10 @@
     if(!force&&cached&&Date.now()-cached.fetched<25000)return cached;
     const run=Promise.all([
       attempt(async()=>liveResult('ok',{rows:await sourceRead('oee_shiftly_line',{tanggal:'eq.'+date})})),
-      attempt(async()=>liveResult('ok',{rows:await sourceRead('packaging_reject_production',{tanggal:'eq.'+date},'id,tanggal,gedung,line,mesin,shift,kategori_reject,jumlah_kg,catatan')}))
-    ]).then(([oee,reject])=>{
-      const next={oee,reject,fetched:Date.now()};performanceDayCache.delete(date);performanceDayCache.set(date,next);
+      attempt(async()=>liveResult('ok',{rows:await sourceRead('packaging_reject_production',{tanggal:'eq.'+date},'id,tanggal,gedung,line,mesin,shift,kategori_reject,jumlah_kg,catatan')})),
+      attempt(async()=>liveResult('ok',{rows:await sourceRead('downtime_events',{tanggal:'eq.'+date},'id,tanggal,workshop,line,machine,shift,duration_minutes,dt_description,action,root_cause')}))
+    ]).then(([oee,reject,dt])=>{
+      const next={oee,reject,dt,fetched:Date.now()};performanceDayCache.delete(date);performanceDayCache.set(date,next);
       while(performanceDayCache.size>8)performanceDayCache.delete(performanceDayCache.keys().next().value);
       return next;
     }).finally(()=>performanceDayRunning.delete(date));
@@ -723,15 +724,15 @@
     return ALL_SHIFTS.map(shift=>{const ctx={...c,shift};
       const oee=day.oee.status==='ok'?calcOee(day.oee.rows,ctx):liveResult(day.oee.status);
       const reject=day.reject.status==='ok'?calcReject(day.reject.rows,ctx):liveResult(day.reject.status);
-      return {shift,oee,reject};
+      const dt=day.dt.status==='ok'?calcDt(day.dt.rows,ctx):liveResult(day.dt.status,{source:'Downtime Monitoring'});
+      return {shift,oee,reject,dt};
     });
   }
   async function loadLive(c,force=false){if(!c||!c.lineId||!c.tanggal||!c.shift)return null;const key=liveKey(c);if(liveRunning.has(key))return liveRunning.get(key);const prev=liveCache.get(key);if(!force&&prev&&Date.now()-prev.fetched<25000)return prev;
     const run=Promise.all([
       readPerformanceDay(c.tanggal,force).then(day=>performanceByShift(day,c)),
-      attempt(async()=>calcDt(await sourceRead('downtime_events',{tanggal:'eq.'+c.tanggal},'id,tanggal,workshop,line,machine,shift,duration_minutes,dt_description,action,root_cause'),c)),
       attempt(()=>readCenter(c)),attempt(()=>readCil(c))
-    ]).then(([byShift,dt,center,cil])=>{const active=byShift.find(x=>x.shift===String(c.shift));const next={oee:active?.oee||liveResult('missing'),reject:active?.reject||liveResult('missing'),byShift,dt,center,cil,fetched:Date.now()};liveCache.set(key,next);return next}).finally(()=>liveRunning.delete(key));liveRunning.set(key,run);return run;
+    ]).then(([byShift,center,cil])=>{const active=byShift.find(x=>x.shift===String(c.shift));const next={oee:active?.oee||liveResult('missing'),reject:active?.reject||liveResult('missing'),byShift,dt:active?.dt||liveResult('missing'),center,cil,fetched:Date.now()};liveCache.set(key,next);return next}).finally(()=>liveRunning.delete(key));liveRunning.set(key,run);return run;
   }
   const valueText=(v,unit='')=>finite(v)?num(v)+(unit==='%'?'%':unit?' '+unit:''):'-';
   function liveLines(v){const l=v||{},o=l.oee,f=l.ftq,r=l.reject,d=l.dt,ce=l.center,ci=l.cil;
@@ -766,8 +767,22 @@
     const note=output?'Target output mengikuti target OEE gedung. Achievement = aktual ÷ target output.':'Total dan peringkat reject kemasan dihitung terpisah untuk setiap shift.';
     return `<div class="shift-perf"><div class="shift-perf-head"><b>${title}</b><small>Semua shift · ${esc(c.tanggal)} · ${esc(lineDef(c.gedung,c.lineId)?.label||'')}</small></div><div class="shift-perf-scroll" tabindex="0" role="region" aria-label="${title}"><table class="shift-${output?'output':'reject'}-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="shift-note">${note} Data kosong tidak dianggap nol.</p></div>`;
   }
+  function shiftDowntimeHtml(c,v){
+    const title='Top 3 Downtime per Shift';
+    const rows=ALL_SHIFTS.map(shift=>{
+      const record=v?.byShift?.find(x=>x.shift===shift);
+      const r=resolveDt({...c,shift,shiftIds:[shift]},record?.dt);
+      const active=String(c.shift)===shift;
+      const usable=['ok','partial'].includes(r.status),rank=usable?(r.rank||[]).slice(0,3):[];
+      const notes=[r.ongoing?r.ongoing+' masih berlangsung':'',r.incomplete?r.incomplete+' durasi belum lengkap':'',r.shared?r.shared+' lintas line (belum dialokasikan)':''].filter(Boolean);
+      const total=usable&&finite(r.total)?valueText(r.total,'menit'):'—';
+      const detail=rank.length?`<ol class="shift-ranking">${rank.map(x=>`<li>${esc(x.label)} — <b>${esc(valueText(x.value,'menit'))}</b>${x.actions?.length?`<span class="shift-dt-action">Tindak lanjut: ${esc(x.actions.join(' · '))}</span>`:''}</li>`).join('')}</ol>`:`<span class="shift-wait">${usable&&finite(r.total)&&r.total===0&&r.status==='ok'?'Tidak ada downtime selesai tercatat':usable?'Belum ada durasi selesai yang dapat diranking':'—'}</span>`;
+      return `<tr${active?' class="is-active"':''}><td class="shift-name">Shift ${shift}${active?'<span class="shift-review">Sedang direview</span>':''}</td><td class="shift-num"><b>${esc(total)}</b></td><td>${detail}</td><td><span class="${r.status==='ok'||r.status==='missing'||r.status==='loading'?'shift-wait':'shift-error'}">${esc(statusText(r))}</span><span class="shift-dt-source">${esc(r.source||'Downtime Monitoring / SHO')}</span>${notes.length?`<span class="shift-dt-note shift-error">${esc(notes.join(' · '))}</span>`:''}</td></tr>`;
+    }).join('');
+    return `<div class="shift-perf"><div class="shift-perf-head"><b>${title}</b><small>Semua shift · ${esc(c.tanggal)} · ${esc(lineDef(c.gedung,c.lineId)?.label||'')}</small></div><div class="shift-perf-scroll" tabindex="0" role="region" aria-label="${title}"><table class="shift-dt-table"><thead><tr>${['Shift','Total downtime','Top 3 penyebab & tindak lanjut','Status / sumber'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="shift-note">Durasi dalam menit mesin. Ranking dan total dihitung terpisah setiap shift; total mencakup semua downtime selesai tercatat. Satu sumber per shift: Downtime Monitoring jika tersedia, jika tidak menggunakan SHO Operator sesuai mekanisme existing. Data kosong tidak dianggap nol.</p></div>`;
+  }
   function liveBox(name){return `<div id="live-${name}" class="live-panel"><span class="muted-inline">Menunggu data</span></div>`}
-  function renderLivePanels(c,v){if(!kmsActive||liveKey(kmsActive.c)!==liveKey(c))return;v=withLiveDt(c,v);const z=liveLines(v);for(const [k,label] of Object.entries({oee:'OEE Monitoring',reject:'Packaging Reject',dt:'Top 3 Downtime',center:'Monitoring Parameter',cil:'CIL Checklist'})){const el=$('live-'+k);if(el)el.innerHTML=liveHtml(z[k],label+(['oee','reject'].includes(k)?' · Shift '+c.shift:''))+(['oee','reject'].includes(k)?shiftPerformanceHtml(c,v,k):'')}if(v?.cil?.abnormal>0){const e=$('badge-abnormality');e.textContent='Ada temuan CIL';e.className='kms-status bad'}if(v?.center?.deviations?.length){const e=$('badge-centerline');e.textContent='Penyimpangan tercatat';e.className='kms-status bad'}for(const [sec,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=$('badge-'+sec);if(el){el.textContent=statusText(v?.[key]);el.className='kms-status '+(v?.[key]?.status==='ok'?'info':'')}}}
+  function renderLivePanels(c,v){if(!kmsActive||liveKey(kmsActive.c)!==liveKey(c))return;v=withLiveDt(c,v);const z=liveLines(v);for(const [k,label] of Object.entries({oee:'OEE Monitoring',reject:'Packaging Reject',dt:'Top 3 Downtime',center:'Monitoring Parameter',cil:'CIL Checklist'})){const el=$('live-'+k);if(el)el.innerHTML=liveHtml(z[k],label+(['oee','reject','dt'].includes(k)?' · Shift '+c.shift:''))+(k==='dt'?shiftDowntimeHtml(c,v):['oee','reject'].includes(k)?shiftPerformanceHtml(c,v,k):'')}if(v?.cil?.abnormal>0){const e=$('badge-abnormality');e.textContent='Ada temuan CIL';e.className='kms-status bad'}if(v?.center?.deviations?.length){const e=$('badge-centerline');e.textContent='Penyimpangan tercatat';e.className='kms-status bad'}for(const [sec,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=$('badge-'+sec);if(el){el.textContent=statusText(v?.[key]);el.className='kms-status '+(v?.[key]?.status==='ok'?'info':'')}}}
   function refreshCurrentLive(force=false){const c=currentKms();if(!c)return;const cache=liveCache.get(liveKey(c));renderLivePanels(c,cache);loadLive(c,force).then(v=>renderLivePanels(c,v));}
   const oldCreateKmsForm=createKmsForm;
   createKmsForm=function(){oldCreateKmsForm();const list=$('kms-section-list');for(const [section,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=list.querySelector('[data-section="'+section+'"]');el.classList.add('live-only');el.insertAdjacentHTML('beforeend',liveBox(key));}for(const [section,key] of [['centerline','center'],['abnormality','cil']]){const el=list.querySelector('[data-section="'+section+'"]');el.querySelector('.simple-head').insertAdjacentHTML('afterend',liveBox(key))}list.querySelectorAll('[data-section="centerline"] .simple-extra').forEach(x=>x.hidden=true);};
@@ -779,7 +794,7 @@
   const oldHistoryDetails=historyDetails;
   historyDetails=function(p,g){if(!g?.lineId)return oldHistoryDetails(p);const raw=oldHistoryDetails(p),tmp=document.createElement('div');tmp.innerHTML=raw;const blocks=tmp.querySelectorAll('.kms-history-block');const prior=legacySq(p);let legacy='';if(prior){const old=document.createElement('div');old.innerHTML=oldHistoryDetails({...p,data:{...p.data,...prior}});const items=old.querySelectorAll('.kms-history-block');legacy=`<details class="simple-extra"><summary>Data Safety / Quality manual sebelumnya (arsip)</summary>${[items[0],items[1]].map(x=>x?.outerHTML||'').join('')}</details>`;}for(const i of [0,1,2,3,6])if(blocks[i])blocks[i].remove();return sqHistoryBlock(p,'safety')+sqHistoryBlock(p,'quality')+legacy+`<div id="history-live" class="history-live"></div>`+tmp.innerHTML+(p.data.integration_mode==='live_v1'?'':`<details class="simple-extra"><summary>Data manual lainnya saat handover (arsip)</summary>${[blocks[2],blocks[3],blocks[6]].map(x=>x?.outerHTML||'').join('')}</details>`);};
   function contextOf(g){return {tanggal:g.tanggal,shift:String(g.shift),gedung:String(g.gedung),lineId:g.lineId};}
-  function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const c=contextOf(g),x=liveLines(withLiveDt(c,v));el.innerHTML=Object.entries({oee:'Output / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>{const performance=['oee','reject'].includes(k);return `<div class="live-panel${performance?' shift-perf-wide':''}"><b>${label}${performance?' · Shift '+esc(c.shift):''}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}${performance?shiftPerformanceHtml(c,v,k):''}</div>`;}).join('');}
+  function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const c=contextOf(g),x=liveLines(withLiveDt(c,v));el.innerHTML=Object.entries({oee:'Output / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>{const performance=['oee','reject','dt'].includes(k);return `<div class="live-panel${performance?' shift-perf-wide':''}"><b>${label}${performance?' · Shift '+esc(c.shift):''}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}${k==='dt'?shiftDowntimeHtml(c,v):performance?shiftPerformanceHtml(c,v,k):''}</div>`;}).join('');}
   const oldShowReview=showReview;showReview=function(key,trigger){oldShowReview(key,trigger);const g=groupLookup.get(key);liveHistory=g?.lineId&&g.payload?g:null;$('export-history-a4').hidden=!liveHistory;if(liveHistory){const c=contextOf(g);renderHistoryLive(g,liveCache.get(liveKey(c)));loadLive(c,true).then(v=>renderHistoryLive(g,v));}};
   const oldCloseReview=closeReview;closeReview=function(){liveHistory=null;oldCloseReview();};
   // The source update never edits the saved handover record or changes its signature.
