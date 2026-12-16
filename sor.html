@@ -628,7 +628,7 @@
   const liveResult=(status,extra={})=>({status,...extra});
   const statusText=r=>({ok:'Tersinkron',missing:'Menunggu data',error:'Data tidak dapat dibaca',partial:'Data belum lengkap',ambiguous:'Mapping perlu validasi',unsupported:'Belum terintegrasi',loading:'Memuat data'})[r?.status]||'Menunggu data';
   async function sourceRead(table,filters,columns='*'){
-    const order=({oee_shiftly_line:'mesin.asc',ftq_daily_resume:'prod_date.asc',packaging_reject_production:'id.asc',downtime_events:'id.asc',smartway_shiftly:'id.asc',chingfong_shiftly:'id.asc',baopack_shiftly:'id.asc',cilt_hourly_public:'machine.asc,hour_slot.asc',cil_4hour_public:'machine.asc,hour_slot.asc',sho_centerline_standards:'id.asc'})[table];
+    const order=({oee_shiftly_line:'mesin.asc,shift.asc',oee_carton_shiftly_line:'mesin.asc,shift.asc',ftq_daily_resume:'prod_date.asc',packaging_reject_production:'id.asc',downtime_events:'id.asc',smartway_shiftly:'id.asc',chingfong_shiftly:'id.asc',baopack_shiftly:'id.asc',cilt_hourly_public:'machine.asc,hour_slot.asc',cil_4hour_public:'machine.asc,hour_slot.asc',sho_centerline_standards:'id.asc'})[table];
     const q=new URLSearchParams({select:columns,...filters});if(order)q.set('order',order);
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000),all=[];
     try{for(let offset=0;offset<20000;){q.set('limit','500');q.set('offset',String(offset));const response=await fetch(BASE+'/rest/v1/'+table+'?'+q.toString(),{headers:{apikey:KEY,Accept:'application/json',Prefer:'count=exact'},cache:'no-store',signal:ctrl.signal});
@@ -651,6 +651,27 @@
     const targetRate=({'4':55,'6':65,'7':55})[c.gedung],target=cap*targetRate/100;
     return liveResult('ok',{cap,actual,target,targetRate,oee:100*actual/cap,achievement:100*actual/target,gap:actual-target,codes,source:'oee_shiftly_line'});
   }
+  // Carton planning/actual is stored independently from OEE PCS weights. Never relabel PCS or multiply the carton target by the OEE rate.
+  function calcCarton(rows,c){
+    const source='oee_carton_shiftly_line';
+    const a=rows.filter(r=>r.tanggal===c.tanggal&&sh(r.shift)===String(c.shift)&&gd(r.gedung)===String(c.gedung)&&allowedCodes(c).includes(lineCode(r.mesin||r.line)));
+    if(!a.length)return liveResult('missing',{source});
+    const codes=a.map(r=>lineCode(r.mesin||r.line));
+    if(new Set(codes).size!==codes.length||(ownCode(c)==='4'&&codes.includes('4')&&codes.length>1))return liveResult('ambiguous',{source});
+    if(ownCode(c)==='4'&&!codes.includes('4')&&!(codes.includes('4A')&&codes.includes('4B')))return liveResult('partial',{source});
+    const complete=(value,missing)=>a.every(r=>finite(r[value])&&Number(r[value])>=0&&finite(r[missing])&&Number(r[missing])===0);
+    const target=complete('target_carton','missing_target_count')?a.reduce((sum,r)=>sum+Number(r.target_carton),0):null;
+    const actual=complete('output_carton','missing_output_count')?a.reduce((sum,r)=>sum+Number(r.output_carton),0):null;
+    const zeroFlag=a.some(r=>!finite(r.zero_target_count)||Number(r.zero_target_count)!==0);
+    const both=finite(target)&&finite(actual),idle=both&&target===0&&actual===0&&!zeroFlag;
+    const noTarget=both&&target===0&&actual>0;
+    return liveResult(both&&!zeroFlag&&!noTarget?'ok':'partial',{source,target,actual,idle,achievement:both&&target>0&&!zeroFlag?100*actual/target:null,gap:both?actual-target:null,zeroTarget:noTarget||zeroFlag});
+  }
+  function combineOutput(carton,oee,c){
+    return {...carton,oeeStatus:oee.status,oee:oee.status==='ok'&&!oee.idle?oee.oee:null,targetRate:({'4':55,'6':65,'7':55})[c.gedung]??null};
+  }
+  function outputStatus(r){return r?.zeroTarget?'Target nol / perlu validasi':statusText(r);}
+  function outputOeeText(r){return finite(r?.oee)?'OEE '+valueText(r.oee,'%')+' / '+valueText(r.targetRate,'%'):'OEE: '+(r?.oeeStatus==='ok'?'Tidak ada target / output tercatat':statusText({status:r?.oeeStatus}));}
   function calcFtq(rows){if(rows.length!==1)return liveResult(rows.length?'ambiguous':'missing');const r=rows[0];if(!finite(r.total_gr)||Number(r.total_gr)<=0||!finite(r.total_reject))return liveResult('partial');const value=100*(Number(r.total_gr)-Number(r.total_reject))/Number(r.total_gr);if(finite(r.ftq_pct)&&Math.abs(value-Number(r.ftq_pct))>0.01)return liveResult('partial');return liveResult('ok',{value,target:99,gr:Number(r.total_gr),reject:Number(r.total_reject),updated:r.last_imported_at,scope:'Factory harian'});}
   function rankValues(rows,label,amount,action){const m=new Map();for(const r of rows){let text=clean(r[label])||'Tidak dikategorikan',k=norm(text),x=m.get(k)||{label:text,value:0,actions:[]};x.value+=Number(r[amount]);if(action&&clean(r[action])&&!x.actions.includes(clean(r[action])))x.actions.push(clean(r[action]));m.set(k,x)}return [...m.values()].sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label)).slice(0,3)}
   function calcReject(rows,c){const a=rows.filter(r=>matchesLiveRow(r,c));if(!a.length)return liveResult('missing');if(a.some(r=>!finite(r.jumlah_kg)||Number(r.jumlah_kg)<0))return liveResult('partial');return liveResult('ok',{total:a.reduce((s,r)=>s+Number(r.jumlah_kg),0),rank:rankValues(a,'kategori_reject','jumlah_kg','catatan')});}
@@ -711,10 +732,11 @@
     if(!force&&cached&&Date.now()-cached.fetched<25000)return cached;
     const run=Promise.all([
       attempt(async()=>liveResult('ok',{rows:await sourceRead('oee_shiftly_line',{tanggal:'eq.'+date})})),
+      attempt(async()=>liveResult('ok',{rows:await sourceRead('oee_carton_shiftly_line',{tanggal:'eq.'+date},'tanggal,shift,gedung,mesin,target_carton,output_carton,missing_target_count,missing_output_count,zero_target_count')})),
       attempt(async()=>liveResult('ok',{rows:await sourceRead('packaging_reject_production',{tanggal:'eq.'+date},'id,tanggal,gedung,line,mesin,shift,kategori_reject,jumlah_kg,catatan')})),
       attempt(async()=>liveResult('ok',{rows:await sourceRead('downtime_events',{tanggal:'eq.'+date},'id,tanggal,workshop,line,machine,shift,duration_minutes,dt_description,action,root_cause')}))
-    ]).then(([oee,reject,dt])=>{
-      const next={oee,reject,dt,fetched:Date.now()};performanceDayCache.delete(date);performanceDayCache.set(date,next);
+    ]).then(([oee,carton,reject,dt])=>{
+      const next={oee,carton,reject,dt,fetched:Date.now()};performanceDayCache.delete(date);performanceDayCache.set(date,next);
       while(performanceDayCache.size>8)performanceDayCache.delete(performanceDayCache.keys().next().value);
       return next;
     }).finally(()=>performanceDayRunning.delete(date));
@@ -722,7 +744,9 @@
   }
   function performanceByShift(day,c){
     return ALL_SHIFTS.map(shift=>{const ctx={...c,shift};
-      const oee=day.oee.status==='ok'?calcOee(day.oee.rows,ctx):liveResult(day.oee.status);
+      const originalOee=day.oee.status==='ok'?calcOee(day.oee.rows,ctx):liveResult(day.oee.status);
+      const carton=day.carton.status==='ok'?calcCarton(day.carton.rows,ctx):liveResult(day.carton.status);
+      const oee=combineOutput(carton,originalOee,ctx);
       const reject=day.reject.status==='ok'?calcReject(day.reject.rows,ctx):liveResult(day.reject.status);
       const dt=day.dt.status==='ok'?calcDt(day.dt.rows,ctx):liveResult(day.dt.status,{source:'Downtime Monitoring'});
       return {shift,oee,reject,dt};
@@ -737,7 +761,7 @@
   const valueText=(v,unit='')=>finite(v)?num(v)+(unit==='%'?'%':unit?' '+unit:''):'-';
   function liveLines(v){const l=v||{},o=l.oee,f=l.ftq,r=l.reject,d=l.dt,ce=l.center,ci=l.cil;
     return {
-      oee:o?.status==='ok'?(o.idle?['Tidak ada target / output tercatat']:['OEE '+valueText(o.oee,'%')+' / '+valueText(o.targetRate,'%'), 'Output '+valueText(o.actual,'pcs')+' / '+valueText(o.target,'pcs')+' (target gedung)', 'Achievement '+valueText(o.achievement,'%')+' | Gap '+valueText(o.gap,'pcs')]):[statusText(o)],
+      oee:o?[outputOeeText(o),...(finite(o.actual)||finite(o.target)?['Output '+valueText(o.actual,'karton')+' / '+valueText(o.target,'karton')+' (target planning)', 'Achievement '+valueText(o.achievement,'%')+' | Gap '+valueText(o.gap,'karton')]:[]),...(o.status!=='ok'?['Karton: '+outputStatus(o)]:o.idle?['Tidak ada target / output tercatat']:[])]:[statusText(o)],
       ftq:f?.status==='ok'?['Block Stock factory harian '+valueText(f.reject,'pcs')+' | FTQ '+valueText(f.value,'%')]:[statusText(f)+' (referensi SAP factory harian)'],
       reject:r?.status==='ok'?['Reject kemasan '+valueText(r.total,'kg'),...r.rank.map((x,i)=>(i+1)+'. '+x.label+' - '+valueText(x.value,'kg')+(x.actions?.length?' | '+x.actions.join('; '):''))]:[statusText(r)],
       dt:downtimeLines(d),
@@ -747,24 +771,28 @@
   }
   function liveHtml(lines,source){return `<div class="live-source">${esc(source)}</div>${lines.map(x=>`<div class="live-value">${esc(x)}</div>`).join('')}`}
   function shiftPerformanceHtml(c,v,kind){
-    const output=kind==='oee',title=output?'Output per Shift':'Reject per Shift';
+    const output=kind==='oee',title=output?'Output Karton per Shift':'Reject per Shift';
     const rows=ALL_SHIFTS.map(shift=>{
       const record=v?.byShift?.find(x=>x.shift===shift),r=record?.[kind]||(v?liveResult('missing'):liveResult('loading'));
       const active=String(c.shift)===shift,ok=r.status==='ok',idle=output&&ok&&r.idle;
       const first=`<td class="shift-name">Shift ${shift}${active?'<span class="shift-review">Sedang direview</span>':''}</td>`;
       let values='';
       if(output){
-        if(ok&&!idle){const signed=r.gap>0?'+':'';values=`<td class="shift-num">${esc(valueText(r.target,'pcs'))}</td><td class="shift-num">${esc(valueText(r.actual,'pcs'))}</td><td class="shift-num ${r.oee>=r.targetRate?'shift-good':'shift-bad'}">${esc(valueText(r.oee,'%'))} <span class="shift-wait">/ ${esc(valueText(r.targetRate,'%'))}</span></td><td class="shift-num ${r.achievement>=100?'shift-good':'shift-bad'}">${esc(valueText(r.achievement,'%'))}</td><td class="shift-num ${r.gap>=0?'shift-good':'shift-bad'}">${esc(signed+valueText(r.gap,'pcs'))}</td><td class="shift-wait">Tersinkron</td>`;}
-        else if(idle){values='<td class="shift-num">0 pcs</td><td class="shift-num">0 pcs</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">0 pcs</td><td class="shift-wait">Tidak ada target / output tercatat</td>';}
-        else values=`<td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="shift-num">—</td><td class="${r.status==='missing'||r.status==='loading'?'shift-wait':'shift-error'}">${esc(statusText(r))}</td>`;
+        const signed=finite(r.gap)&&r.gap>0?'+':'';
+        const volume=(x,cls='')=>`<td class="shift-num ${cls}">${finite(x)?esc(valueText(x,'karton')):'—'}</td>`;
+        const oeeCell=finite(r.oee)?`<td class="shift-num ${r.oee>=r.targetRate?'shift-good':'shift-bad'}">${esc(valueText(r.oee,'%'))} <span class="shift-wait">/ ${esc(valueText(r.targetRate,'%'))}</span></td>`:`<td class="shift-num" title="${esc(statusText({status:r.oeeStatus}))}">—</td>`;
+        const achCell=finite(r.achievement)?`<td class="shift-num ${r.achievement>=100?'shift-good':'shift-bad'}">${esc(valueText(r.achievement,'%'))}</td>`:'<td class="shift-num">—</td>';
+        const gapCell=finite(r.gap)?`<td class="shift-num ${r.gap>=0?'shift-good':'shift-bad'}">${esc(signed+valueText(r.gap,'karton'))}</td>`:'<td class="shift-num">—</td>';
+        const status=idle?'Tidak ada target / output tercatat':outputStatus(r);
+        values=volume(r.target)+volume(r.actual)+oeeCell+achCell+gapCell+`<td class="${ok||r.status==='missing'||r.status==='loading'?'shift-wait':'shift-error'}">${esc(status)}${r.oeeStatus&&r.oeeStatus!=='ok'&&r.oeeStatus!==r.status?`<span class="shift-dt-source" style="display:block;margin-top:3px">OEE: ${esc(statusText({status:r.oeeStatus}))}</span>`:''}</td>`;
       }else{
         const rank=(r.rank||[]).slice(0,3);
         values=ok?`<td class="shift-num"><b>${esc(valueText(r.total,'kg'))}</b></td><td>${r.total>0&&rank.length?'<ol class="shift-ranking">'+rank.map(x=>`<li>${esc(x.label)} — <b>${esc(valueText(x.value,'kg'))}</b></li>`).join('')+'</ol>':'<span class="shift-wait">Tidak ada reject tercatat</span>'}</td><td class="shift-wait">Tersinkron</td>`:`<td class="shift-num">—</td><td class="shift-wait">—</td><td class="${r.status==='missing'||r.status==='loading'?'shift-wait':'shift-error'}">${esc(statusText(r))}</td>`;
       }
       return `<tr${active?' class="is-active"':''}>${first}${values}</tr>`;
     }).join('');
-    const headers=output?['Shift','Target output','Aktual output','OEE / Target','Achievement','Gap','Status']:['Shift','Total reject','Top 3 kategori reject','Status'];
-    const note=output?'Target output mengikuti target OEE gedung. Achievement = aktual ÷ target output.':'Total dan peringkat reject kemasan dihitung terpisah untuk setiap shift.';
+    const headers=output?['Shift','Target (karton)','Aktual (karton)','OEE / Target','Achievement','Gap (karton)','Status']:['Shift','Total reject','Top 3 kategori reject','Status'];
+    const note=output?'Target dan aktual karton mengikuti Planning vs Actual (sheet DATA). Achievement = aktual karton ÷ target karton. OEE tetap dari OEE Monitoring, terpisah dari achievement karton.':'Total dan peringkat reject kemasan dihitung terpisah untuk setiap shift.';
     return `<div class="shift-perf"><div class="shift-perf-head"><b>${title}</b><small>Semua shift · ${esc(c.tanggal)} · ${esc(lineDef(c.gedung,c.lineId)?.label||'')}</small></div><div class="shift-perf-scroll" tabindex="0" role="region" aria-label="${title}"><table class="shift-${output?'output':'reject'}-table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="shift-note">${note} Data kosong tidak dianggap nol.</p></div>`;
   }
   function shiftDowntimeHtml(c,v){
@@ -782,7 +810,7 @@
     return `<div class="shift-perf"><div class="shift-perf-head"><b>${title}</b><small>Semua shift · ${esc(c.tanggal)} · ${esc(lineDef(c.gedung,c.lineId)?.label||'')}</small></div><div class="shift-perf-scroll" tabindex="0" role="region" aria-label="${title}"><table class="shift-dt-table"><thead><tr>${['Shift','Total downtime','Top 3 penyebab & tindak lanjut','Status / sumber'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="shift-note">Durasi dalam menit mesin. Ranking dan total dihitung terpisah setiap shift; total mencakup semua downtime selesai tercatat. Satu sumber per shift: Downtime Monitoring jika tersedia, jika tidak menggunakan SHO Operator sesuai mekanisme existing. Data kosong tidak dianggap nol.</p></div>`;
   }
   function liveBox(name){return `<div id="live-${name}" class="live-panel"><span class="muted-inline">Menunggu data</span></div>`}
-  function renderLivePanels(c,v){if(!kmsActive||liveKey(kmsActive.c)!==liveKey(c))return;v=withLiveDt(c,v);const z=liveLines(v);for(const [k,label] of Object.entries({oee:'OEE Monitoring',reject:'Packaging Reject',dt:'Top 3 Downtime',center:'Monitoring Parameter',cil:'CIL Checklist'})){const el=$('live-'+k);if(el)el.innerHTML=liveHtml(z[k],label+(['oee','reject','dt'].includes(k)?' · Shift '+c.shift:''))+(k==='dt'?shiftDowntimeHtml(c,v):['oee','reject'].includes(k)?shiftPerformanceHtml(c,v,k):'')}if(v?.cil?.abnormal>0){const e=$('badge-abnormality');e.textContent='Ada temuan CIL';e.className='kms-status bad'}if(v?.center?.deviations?.length){const e=$('badge-centerline');e.textContent='Penyimpangan tercatat';e.className='kms-status bad'}for(const [sec,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=$('badge-'+sec);if(el){el.textContent=statusText(v?.[key]);el.className='kms-status '+(v?.[key]?.status==='ok'?'info':'')}}}
+  function renderLivePanels(c,v){if(!kmsActive||liveKey(kmsActive.c)!==liveKey(c))return;v=withLiveDt(c,v);const z=liveLines(v);for(const [k,label] of Object.entries({oee:'Planning vs Actual Karton · OEE Monitoring',reject:'Packaging Reject',dt:'Top 3 Downtime',center:'Monitoring Parameter',cil:'CIL Checklist'})){const el=$('live-'+k);if(el)el.innerHTML=liveHtml(z[k],label+(['oee','reject','dt'].includes(k)?' · Shift '+c.shift:''))+(k==='dt'?shiftDowntimeHtml(c,v):['oee','reject'].includes(k)?shiftPerformanceHtml(c,v,k):'')}if(v?.cil?.abnormal>0){const e=$('badge-abnormality');e.textContent='Ada temuan CIL';e.className='kms-status bad'}if(v?.center?.deviations?.length){const e=$('badge-centerline');e.textContent='Penyimpangan tercatat';e.className='kms-status bad'}for(const [sec,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=$('badge-'+sec);if(el){el.textContent=key==='oee'?outputStatus(v?.[key]):statusText(v?.[key]);el.className='kms-status '+(v?.[key]?.status==='ok'?'info':'')}}}
   function refreshCurrentLive(force=false){const c=currentKms();if(!c)return;const cache=liveCache.get(liveKey(c));renderLivePanels(c,cache);loadLive(c,force).then(v=>renderLivePanels(c,v));}
   const oldCreateKmsForm=createKmsForm;
   createKmsForm=function(){oldCreateKmsForm();const list=$('kms-section-list');for(const [section,key] of [['output','oee'],['reject','reject'],['downtime','dt']]){const el=list.querySelector('[data-section="'+section+'"]');el.classList.add('live-only');el.insertAdjacentHTML('beforeend',liveBox(key));}for(const [section,key] of [['centerline','center'],['abnormality','cil']]){const el=list.querySelector('[data-section="'+section+'"]');el.querySelector('.simple-head').insertAdjacentHTML('afterend',liveBox(key))}list.querySelectorAll('[data-section="centerline"] .simple-extra').forEach(x=>x.hidden=true);};
@@ -794,7 +822,7 @@
   const oldHistoryDetails=historyDetails;
   historyDetails=function(p,g){if(!g?.lineId)return oldHistoryDetails(p);const raw=oldHistoryDetails(p),tmp=document.createElement('div');tmp.innerHTML=raw;const blocks=tmp.querySelectorAll('.kms-history-block');const prior=legacySq(p);let legacy='';if(prior){const old=document.createElement('div');old.innerHTML=oldHistoryDetails({...p,data:{...p.data,...prior}});const items=old.querySelectorAll('.kms-history-block');legacy=`<details class="simple-extra"><summary>Data Safety / Quality manual sebelumnya (arsip)</summary>${[items[0],items[1]].map(x=>x?.outerHTML||'').join('')}</details>`;}for(const i of [0,1,2,3,6])if(blocks[i])blocks[i].remove();return sqHistoryBlock(p,'safety')+sqHistoryBlock(p,'quality')+legacy+`<div id="history-live" class="history-live"></div>`+tmp.innerHTML+(p.data.integration_mode==='live_v1'?'':`<details class="simple-extra"><summary>Data manual lainnya saat handover (arsip)</summary>${[blocks[2],blocks[3],blocks[6]].map(x=>x?.outerHTML||'').join('')}</details>`);};
   function contextOf(g){return {tanggal:g.tanggal,shift:String(g.shift),gedung:String(g.gedung),lineId:g.lineId};}
-  function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const c=contextOf(g),x=liveLines(withLiveDt(c,v));el.innerHTML=Object.entries({oee:'Output / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>{const performance=['oee','reject','dt'].includes(k);return `<div class="live-panel${performance?' shift-perf-wide':''}"><b>${label}${performance?' · Shift '+esc(c.shift):''}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}${k==='dt'?shiftDowntimeHtml(c,v):performance?shiftPerformanceHtml(c,v,k):''}</div>`;}).join('');}
+  function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const c=contextOf(g),x=liveLines(withLiveDt(c,v));el.innerHTML=Object.entries({oee:'Output Karton / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>{const performance=['oee','reject','dt'].includes(k);return `<div class="live-panel${performance?' shift-perf-wide':''}"><b>${label}${performance?' · Shift '+esc(c.shift):''}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}${k==='dt'?shiftDowntimeHtml(c,v):performance?shiftPerformanceHtml(c,v,k):''}</div>`;}).join('');}
   const oldShowReview=showReview;showReview=function(key,trigger){oldShowReview(key,trigger);const g=groupLookup.get(key);liveHistory=g?.lineId&&g.payload?g:null;$('export-history-a4').hidden=!liveHistory;if(liveHistory){const c=contextOf(g);renderHistoryLive(g,liveCache.get(liveKey(c)));loadLive(c,true).then(v=>renderHistoryLive(g,v));}};
   const oldCloseReview=closeReview;closeReview=function(){liveHistory=null;oldCloseReview();};
   // The source update never edits the saved handover record or changes its signature.
@@ -841,7 +869,7 @@
   function exportRows(g,v){const d=g.payload.data,z=liveLines(withLiveDt(contextOf(g),v));return [
     ['SAFETY',sqExportSummary(g.payload,'safety')],
     ['QUALITY',sqExportSummary(g.payload,'quality')],
-    ['PERFORMANCE\nOUTPUT',z.oee],['PERFORMANCE\nREJECT',z.reject],
+    ['PERFORMANCE\nOUTPUT KARTON',z.oee],['PERFORMANCE\nREJECT',z.reject],
     ['ABNORMALITY',[...z.cil,labelCondition(d.abnormality_status),...(d.abnormality_status==='yes'?[fmtDetail([d.abnormal_finding,d.abnormal_handling,d.abnormal_action,d.abnormal_pic])]:[])]],
     ['CENTERLINE',[...z.center,d.centerline_status==='ok'?'Konfirmasi operator: sesuai standar':d.centerline_status==='deviation'?fmtDetail(['Penyimpangan',d.cl_parameter,d.cl_cause,d.cl_action,d.cl_pic]):fmtDetail(['Tidak berlaku',d.cl_na_reason])]],
     ['DOWNTIME',z.dt]
