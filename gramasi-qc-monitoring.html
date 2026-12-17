@@ -1,50 +1,383 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Monitoring Gramasi QC | KOBE</title><style>
-:root{--blue:#1268e8;--purple:#5139bc;--text:#172943;--muted:#657994;--line:#dce6f3;--soft:#f4f8fe;--bg:#f5f8fc;--green:#08794c;--red:#b42330}*{box-sizing:border-box}body{margin:0;background:linear-gradient(130deg,#eef5ff,#f8fafc 48%,#f2edff);font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:var(--text);min-height:100vh}header.topbar{position:sticky;top:0;z-index:50;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 26px;border-bottom:1px solid #dfe8f5;background:rgba(255,255,255,.9);backdrop-filter:blur(18px)}header.topbar h2{margin:0;font-size:17px;letter-spacing:-.02em}header small{display:block;color:var(--muted);font-size:11px}.topbar-home{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));font-weight:700;padding:9px 14px;border-radius:10px;white-space:nowrap}.wrap{max-width:1160px;margin:0 auto;padding:24px 18px 48px}.wide{max-width:1520px}.hero{background:linear-gradient(110deg,var(--blue),var(--purple));border-radius:19px;color:#fff;padding:23px 28px;margin-bottom:18px;box-shadow:0 8px 25px #3156a51c}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;opacity:.85}.hero h1{font-size:26px;line-height:1.2;margin:5px 0 7px}.hero p{margin:0;font-size:13px;opacity:.9}.panel{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:17px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px #1c447409}.panel h2,.panel h3{margin:0 0 16px;font-size:17px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 15px}.grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}label{display:block;font-size:12px;font-weight:700;color:#405772;margin:0 0 5px}input,select,textarea{width:100%;font:inherit;color:var(--text);border:1px solid #d6e2f2;background:#f9fbfe;border-radius:9px;padding:10px 11px;min-width:0;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1268e81a}input[readonly],input:disabled,select:disabled{background:#edf3fa;color:#60748f}button{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#edf3fc;color:#285079}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:16px}.note{font-size:12px;color:var(--muted);margin:7px 0}.msg{font-size:13px;margin:10px 0 0;min-height:0;white-space:pre-wrap}.msg:empty{display:none}.err{color:var(--red)}.ok{color:var(--green)}.target-card{display:flex;align-items:center;gap:13px;border:1px solid #c9ddff;border-radius:12px;background:linear-gradient(110deg,#eaf4ff,#f2f0ff);padding:14px;margin-top:16px}.target-card strong{font-size:17px;display:block;color:#174c9a}.target-card small{color:#5c7495}.target-icon{width:38px;height:38px;border-radius:10px;background:#d9e9ff;display:grid;place-items:center;color:#1459cf;font-size:21px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}.section-head h2{margin:0}.section-head .count{width:150px}.sample{padding:11px;background:#f6f9fe;border:1px solid #e0e9f5;border-radius:11px}.sample label{font-size:12px}.sample input{background:white}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}.kpi{background:#fff;border:1px solid var(--line);padding:15px 17px;border-radius:13px;min-width:0}.kpi small{display:block;color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:25px;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:5px}.summary{background:#f4f7fe;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.summary small{display:block;color:var(--muted);font-size:11px}.summary strong{font-size:19px;font-variant-numeric:tabular-nums}.scroll{overflow:auto;border:1px solid #e2eaf5;border-radius:12px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #e9eef7;vertical-align:top;white-space:nowrap}th{background:#edf3fb;color:#536a86;font-size:11px;letter-spacing:.02em;position:sticky;top:0}td.samples,td.sku,td.comment{white-space:normal;min-width:145px;max-width:240px;overflow-wrap:anywhere}tr:hover td{background:#f8fbff}.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:750;background:#eef2f7;color:#61728b;white-space:nowrap}.pass{background:#e5f7ed;color:#08794c}.fail{background:#fdeceb;color:#b42330}.chip{display:inline-block;padding:3px 6px;border-radius:6px;background:#edf3fc;margin:2px 3px 2px 0;font-variant-numeric:tabular-nums}.chip.fail{background:#fdeceb}.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.hide,[hidden]{display:none!important}.required{color:#1268e8}.muted{color:var(--muted)}@media(max-width:800px){.grid,.grid.five,.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis,.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.hero{padding:20px}.hero h1{font-size:23px}header.topbar{padding:11px 15px}.wrap{padding:16px 12px 32px}}@media(max-width:420px){.grid:not(.five),.grid.four{grid-template-columns:1fr}.hero h1{font-size:21px}.section-head{align-items:center}.section-head .count{width:112px}.topbar-home{font-size:11px;padding:8px 10px}header.topbar h2{font-size:14px}.kpi strong{font-size:20px}}
-</style><script src="sidebar.js" defer></script></head><body><header class="topbar"><div><h2>Monitoring Gramasi QC</h2><small>KOBE · BOJONEGORO | Quality Control</small></div><a class="topbar-home" href="gramasi-qc-operator.html" target="_blank" rel="noopener">Buka Form QC</a></header>
-<main class="wrap wide"><div class="hero"><div class="eyebrow">Quality Control · Monitoring</div><h1>Monitoring Pengecekan Gramasi QC</h1><p>Hasil penimbangan individual · 2–10 pcs per pemeriksaan · terpisah dari data operator produksi</p></div>
-<section class="panel" id="authPanel" hidden><h2>Akses Monitoring QC</h2><div id="authForm"><p class="note">Gunakan akun Supabase Auth yang sudah diizinkan mengakses data QC.</p><form id="loginForm"><div class="grid"><div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div><div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><div class="actions"><button id="loginBtn">Masuk</button></div></div></form></div><div id="signedIn" hidden><span id="account"></span> <button class="secondary" id="logout" type="button">Keluar</button></div><p class="msg" id="authMsg" role="status"></p></section>
-<div id="dashboard"><section class="panel"><div class="grid four"><div><label for="from">Dari tanggal</label><input id="from" type="date"></div><div><label for="to">Sampai tanggal</label><input id="to" type="date"></div><div><label for="gedung">Gedung</label><select id="gedung"><option value="">Semua gedung</option><option value="4">Gedung 4</option><option value="6">Gedung 6</option><option value="7">Gedung 7</option></select></div><div><label for="machine">Mesin</label><select id="machine"></select></div><div><label for="sku">SKU / Produk</label><select id="sku"></select></div><div><label for="shift">Shift</label><select id="shift"><option value="">Semua shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div><div><label for="tolerance">Simulasi toleransi ± (%)</label><input id="tolerance" inputmode="decimal" placeholder="Opsional, belum ditetapkan"><p class="note">Bukan batas resmi QC. Status per pcs.</p></div><div><label for="statusFilter">Status simulasi</label><select id="statusFilter"><option value="">Semua status</option><option value="OK">Semua pcs dalam batas</option><option value="DI LUAR">Ada pcs di luar batas</option><option value="BELUM SET">Belum ditetapkan</option></select></div></div><div class="actions"><button id="load">Terapkan Filter</button><button id="csv" class="secondary">Export CSV</button></div><div id="msg" class="msg" role="status"></div></section>
-<div class="kpis"><div class="kpi"><small>Total pengecekan</small><strong id="k1">—</strong></div><div class="kpi"><small>Total pcs diperiksa</small><strong id="k2">—</strong></div><div class="kpi"><small>Semua pcs dalam batas</small><strong id="k3">—</strong></div><div class="kpi"><small>Ada pcs di luar batas</small><strong id="k4">—</strong></div></div>
-<section class="panel"><h2>Hasil Pemeriksaan Petugas QC</h2><p class="note">Target per pcs = nominal SKU yang tersimpan. Deviasi rata-rata = (rata-rata − target) / target × 100%. Status simulasi memeriksa setiap pcs, bukan hanya rata-rata; tidak menentukan rilis produk.</p><div class="scroll"><table><thead><tr><th>Tanggal / Shift</th><th>Jam / Cek ke</th><th>Gedung / Mesin</th><th>Petugas QC</th><th>SKU</th><th>Target (g/pcs)</th><th>Jumlah pcs</th><th>Berat setiap pcs (g)</th><th>Rata-rata (g)</th><th>Min / Maks (g)</th><th>Deviasi rata-rata</th><th>Di luar batas (pcs)</th><th>Status simulasi</th><th>Keterangan</th><th>Timestamp input (WIB)</th></tr></thead><tbody id="rows"><tr><td colspan="15">Belum ada data</td></tr></tbody></table></div><div class="pager"><span id="pageInfo" class="note"></span><div><button class="secondary" id="prev" disabled>Sebelumnya</button> <button class="secondary" id="next" disabled>Berikutnya</button></div></div></section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const CATALOG={"4":{"SW 39":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 40":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 41":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 42":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 43":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 44":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 45":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"],"SW 46":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"]},"6":{"BP 22":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g"],"BP 23":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g"],"BP 24":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g"],"CF 01":["BonCabe Makaroni LV15 135g","BonCabe Makaroni LV10 135g","BonCabe Makaroni Keju LV2 135g"],"CF 02":["BonCabe Makaroni LV15 135g","BonCabe Makaroni LV10 135g","BonCabe Makaroni Keju LV2 135g"],"CF 04":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 05":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 06":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 08":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 12":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 13":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 14":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 15":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 16":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 17":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"],"CF 19":["BonCabe Makaroni LV15 135g","BonCabe Makaroni LV10 135g","BonCabe Makaroni Keju LV2 135g"],"CF 20":["BonCabe Makaroni LV15 135g","BonCabe Makaroni LV10 135g","BonCabe Makaroni Keju LV2 135g"],"Boato":["BonCabe LV10 5,5g","BonCabe LV15 5,5g","BonCabe LV30 4,5g"]},"7":{"SW 32":["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"],"SW 33":["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"],"SW 34":["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"],"SW 35":["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"],"SW 36":["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"],"SW 37":["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"],"SW 38":["SBM LV15 10g","BCMK LV0 10g"],"BOOSTAR 25":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"BOOSTAR 26":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"BOOSTAR 27":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"BOOSTAR 28":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"BOOSTAR 29":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"FLOWPACK 48":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"FLOWPACK 49":["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"],"BOOSTAR 30":["Mi BonCabe Chili Oil LV15 60g","BonChili Instant Noodle LV15 105g","Bali Bulan Noodles 200g","Wonton Noodles 200g","BonChili Instant Noodle LV10 105g"],"BOOSTAR 31":["Mi BonCabe Chili Oil LV15 60g","BonChili Instant Noodle LV15 105g","Bali Bulan Noodles 200g","Wonton Noodles 200g","BonChili Instant Noodle LV10 105g"]}};
-const $=id=>document.getElementById(id);
-const DB_URL='https://bmnhtxalfsfaefacgtpm.supabase.co';
-const DB_KEY='sb_publishable_VItBKenz-q2sYz7MsibODA_nYtLXv9Q';
-const db=window.supabase?.createClient(DB_URL,DB_KEY);
-const TABLE='gramasi_qc_checks';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=new Intl.NumberFormat('id-ID',{maximumFractionDigits:3});
-const fmt=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?num.format(Number(v)):'—';
-const pct=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))?new Intl.NumberFormat('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'}).format(Number(v))+'%':'—';
-const skuGram=sku=>{const m=String(sku).match(/(\d+(?:[.,]\d+)?)\s*g\s*$/i);return m?Number(m[1].replace(',','.')):null};
-const parseMass=v=>{v=String(v).trim();return /^\d+(?:[.,]\d+)?$/.test(v)&&Number.isFinite(Number(v.replace(',','.')))?Number(v.replace(',','.')):null};
-const options=(el,arr,placeholder)=>{el.replaceChildren(new Option(placeholder,''),...arr.map(s=>new Option(s,s)))};
-const jakartaParts=()=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-const today=()=>{const d=jakartaParts();return `${d.year}-${d.month}-${d.day}`};
-const nowTime=()=>{const d=jakartaParts();return `${d.hour}:${d.minute}`};
-const message=(txt,type='')=>{$('msg').textContent=txt;$('msg').className='msg '+type};
-const ensureDB=()=>{if(!db)throw Error('Koneksi Supabase tidak tersedia. Periksa internet atau pemuatan script.');};
-const machines=(building)=>building?Object.keys(CATALOG[building]||{}):[...new Set(Object.values(CATALOG).flatMap(x=>Object.keys(x)))];
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Monitoring Gramasi QC | KOBE</title>
+<style>
+:root{--blue:#1268e8;--purple:#5139bc;--text:#172943;--muted:#657994;--line:#dce6f3;--soft:#f4f8fe;--bg:#f5f8fc;--green:#08794c;--red:#b42330}*{box-sizing:border-box}body{margin:0;background:linear-gradient(130deg,#eef5ff,#f8fafc 48%,#f2edff);font:14px/1.5 Inter,system-ui,Arial,sans-serif;color:var(--text);min-height:100vh}header.topbar{position:sticky;top:0;z-index:50;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 26px;border-bottom:1px solid #dfe8f5;background:rgba(255,255,255,.9);backdrop-filter:blur(18px)}header.topbar h2{margin:0;font-size:17px;letter-spacing:-.02em}header small{display:block;color:var(--muted);font-size:11px}.topbar-home{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));font-weight:700;padding:9px 14px;border-radius:10px;white-space:nowrap}.wrap{max-width:1160px;margin:0 auto;padding:24px 18px 48px}.wide{max-width:1520px}.hero{background:linear-gradient(110deg,var(--blue),var(--purple));border-radius:19px;color:#fff;padding:23px 28px;margin-bottom:18px;box-shadow:0 8px 25px #3156a51c}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;opacity:.85}.hero h1{font-size:26px;line-height:1.2;margin:5px 0 7px}.hero p{margin:0;font-size:13px;opacity:.9}.panel{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:17px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px #1c447409}.panel h2,.panel h3{margin:0 0 16px;font-size:17px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 15px}.grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}label{display:block;font-size:12px;font-weight:700;color:#405772;margin:0 0 5px}input,select,textarea{width:100%;font:inherit;color:var(--text);border:1px solid #d6e2f2;background:#f9fbfe;border-radius:9px;padding:10px 11px;min-width:0;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1268e81a}input[readonly],input:disabled,select:disabled{background:#edf3fa;color:#60748f}button{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#edf3fc;color:#285079}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:16px}.note{font-size:12px;color:var(--muted);margin:7px 0}.msg{font-size:13px;margin:10px 0 0;min-height:0;white-space:pre-wrap}.msg:empty{display:none}.err{color:var(--red)}.ok{color:var(--green)}.target-card{display:flex;align-items:center;gap:13px;border:1px solid #c9ddff;border-radius:12px;background:linear-gradient(110deg,#eaf4ff,#f2f0ff);padding:14px;margin-top:16px}.target-card strong{font-size:17px;display:block;color:#174c9a}.target-card small{color:#5c7495}.target-icon{width:38px;height:38px;border-radius:10px;background:#d9e9ff;display:grid;place-items:center;color:#1459cf;font-size:21px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}.section-head h2{margin:0}.section-head .count{width:150px}.sample{padding:11px;background:#f6f9fe;border:1px solid #e0e9f5;border-radius:11px}.sample label{font-size:12px}.sample input{background:white}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}.kpi{background:#fff;border:1px solid var(--line);padding:15px 17px;border-radius:13px;min-width:0}.kpi small{display:block;color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:25px;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:5px}.summary{background:#f4f7fe;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.summary small{display:block;color:var(--muted);font-size:11px}.summary strong{font-size:19px;font-variant-numeric:tabular-nums}.scroll{overflow:auto;border:1px solid #e2eaf5;border-radius:12px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #e9eef7;vertical-align:top;white-space:nowrap}th{background:#edf3fb;color:#536a86;font-size:11px;letter-spacing:.02em;position:sticky;top:0}td.samples,td.sku,td.comment{white-space:normal;min-width:145px;max-width:240px;overflow-wrap:anywhere}tr:hover td{background:#f8fbff}.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:750;background:#eef2f7;color:#61728b;white-space:nowrap}.pass{background:#e5f7ed;color:#08794c}.fail{background:#fdeceb;color:#b42330}.chip{display:inline-block;padding:3px 6px;border-radius:6px;background:#edf3fc;margin:2px 3px 2px 0;font-variant-numeric:tabular-nums}.chip.fail{background:#fdeceb}.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.hide,[hidden]{display:none!important}.required{color:#1268e8}.muted{color:var(--muted)}
+/* Kolom Action */
+th.action,td.action{text-align:center;min-width:85px}
+.btn-delete{background:#fdeceb;color:#b42330;border:1px solid #f5c2c7;padding:6px 12px;border-radius:7px;font-size:11px;white-space:nowrap}
+.btn-delete:hover:not(:disabled){background:#b42330;color:white}
+@media(max-width:800px){.grid,.grid.five,.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis,.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.hero{padding:20px}.hero h1{font-size:23px}header.topbar{padding:11px 15px}.wrap{padding:16px 12px 32px}}@media(max-width:420px){.grid:not(.five),.grid.four{grid-template-columns:1fr}.hero h1{font-size:21px}.section-head{align-items:center}.section-head .count{width:112px}.topbar-home{font-size:11px;padding:8px 10px}header.topbar h2{font-size:14px}.kpi strong{font-size:20px}}
+</style>
+<script src="sidebar.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div><h2>Monitoring Gramasi QC</h2><small>KOBE · BOJONEGORO | Quality Control</small></div>
+  <a class="topbar-home" href="gramasi-qc-operator.html" target="_blank" rel="noopener">Buka Form QC</a>
+</header>
+<main class="wrap wide">
+  <div class="hero">
+    <div class="eyebrow">Quality Control · Monitoring</div>
+    <h1>Monitoring Pengecekan Gramasi QC</h1>
+    <p>Hasil penimbangan individual · 2–10 pcs per pemeriksaan · terpisah dari data operator produksi</p>
+  </div>
+  <section class="panel" id="authPanel" hidden>
+    <h2>Akses Monitoring QC</h2>
+    <div id="authForm">
+      <p class="note">Gunakan akun Supabase Auth yang sudah diizinkan mengakses data QC.</p>
+      <form id="loginForm">
+        <div class="grid">
+          <div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+          <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+          <div class="actions"><button id="loginBtn">Masuk</button></div>
+        </div>
+      </form>
+    </div>
+    <div id="signedIn" hidden><span id="account"></span> <button class="secondary" id="logout" type="button">Keluar</button></div>
+    <p class="msg" id="authMsg" role="status"></p>
+  </section>
+  <div id="dashboard">
+    <section class="panel">
+      <div class="grid four">
+        <div><label for="from">Dari tanggal</label><input id="from" type="date"></div>
+        <div><label for="to">Sampai tanggal</label><input id="to" type="date"></div>
+        <div><label for="gedung">Gedung</label><select id="gedung"><option value="">Semua gedung</option><option value="4">Gedung 4</option><option value="6">Gedung 6</option><option value="7">Gedung 7</option></select></div>
+        <div><label for="machine">Mesin</label><select id="machine"></select></div>
+        <div><label for="sku">SKU / Produk</label><select id="sku"></select></div>
+        <div><label for="shift">Shift</label><select id="shift"><option value="">Semua shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
+        <div><label for="tolerance">Simulasi toleransi ± (%)</label><input id="tolerance" inputmode="decimal" placeholder="Opsional, belum ditetapkan"><p class="note">Bukan batas resmi QC. Status per pcs.</p></div>
+        <div><label for="statusFilter">Status simulasi</label><select id="statusFilter"><option value="">Semua status</option><option value="OK">Semua pcs dalam batas</option><option value="DI LUAR">Ada pcs di luar batas</option><option value="BELUM SET">Belum ditetapkan</option></select></div>
+      </div>
+      <div class="actions"><button id="load">Terapkan Filter</button><button id="csv" class="secondary" disabled>Export CSV</button></div>
+      <div id="msg" class="msg" role="status"></div>
+    </section>
+    <div class="kpis">
+      <div class="kpi"><small>Total pengecekan</small><strong id="k1">—</strong></div>
+      <div class="kpi"><small>Total pcs diperiksa</small><strong id="k2">—</strong></div>
+      <div class="kpi"><small>Semua pcs dalam batas</small><strong id="k3">—</strong></div>
+      <div class="kpi"><small>Ada pcs di luar batas</small><strong id="k4">—</strong></div>
+    </div>
+    <section class="panel">
+      <h2>Hasil Pemeriksaan Petugas QC</h2>
+      <p class="note">Target per pcs = nominal SKU yang tersimpan. Deviasi rata-rata = (rata-rata − target) / target × 100%. Status simulasi memeriksa setiap pcs, bukan hanya rata-rata; tidak menentukan rilis produk.</p>
+      <div id="deleteMsg" class="msg" role="status"></div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal / Shift</th><th>Jam / Cek ke</th><th>Gedung / Mesin</th><th>Petugas QC</th><th>SKU</th>
+              <th>Target (g/pcs)</th><th>Jumlah pcs</th><th>Berat setiap pcs (g)</th><th>Rata-rata (g)</th>
+              <th>Min / Maks (g)</th><th>Deviasi rata-rata</th><th>Di luar batas (pcs)</th>
+              <th>Status simulasi</th><th>Keterangan</th><th>Timestamp input (WIB)</th><th class="action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="16">Belum ada data</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager"><span id="pageInfo" class="note"></span><div><button class="secondary" id="prev" disabled>Sebelumnya</button> <button class="secondary" id="next" disabled>Berikutnya</button></div></div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Master SKU sama seperti kode awal; daftar yang sama dikelompokkan agar mudah dirawat.
+const GD4_SKUS = ["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Jagung Bakar 55g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BonCabe Makaroni LV10 135g","BonCabe Makaroni LV15 135g","SFG Fill BonCabe Makaroni Keju LV2 135g","SFG Fill BonCabe Makaroni LV10 135g","Makaroni Gurih Renyah 12g","Makaroni Pedas Renyah 12g","BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g","BonCabe Makaroni LV50 20g","BonCabe Makaroni Keju LV2 135g"];
+const BP_SKUS = ["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g"];
+const CF135_SKUS = ["BonCabe Makaroni LV15 135g","BonCabe Makaroni LV10 135g","BonCabe Makaroni Keju LV2 135g"];
+const CF27_SKUS = ["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BigPuff LV0 13g"];
+const SW7_SKUS = ["BonCabe Kulit Pangsit LV10 27g","BonCabe Kulit Pangsit LV10 70g","BonCrispy Ubi Balado 20g","BonCrispy Ubi Original 20g","BonCrispy Ubi Balado 50g","BonCrispy Ubi Original 50g","Kulit Pangsit Rumput Laut 27g","Kulit Pangsit Ayam Panggang 27g","Kulit Pangsit Rumput Laut 70g","Kulit Pangsit Ayam Panggang 70g","BonCrispy Ubi Original 15g","BonCrispy Ubi Balado 15g"];
+const MI16_SKUS = ["BonCabe Mi Krispi LV15 16g","BonCrispy Mi Krispi LV0 16g"];
+const NOODLE_SKUS = ["Mi BonCabe Chili Oil LV15 60g","BonChili Instant Noodle LV15 105g","Bali Bulan Noodles 200g","Wonton Noodles 200g","BonChili Instant Noodle LV10 105g"];
+const machineGroup = (names, skus) => Object.fromEntries(names.map(name => [name, [...skus]]));
+const CATALOG = {
+  "4": machineGroup(["SW 39","SW 40","SW 41","SW 42","SW 43","SW 44","SW 45","SW 46"], GD4_SKUS),
+  "6": {
+    ...machineGroup(["BP 22","BP 23","BP 24"], BP_SKUS),
+    ...machineGroup(["CF 01","CF 02","CF 19","CF 20"], CF135_SKUS),
+    ...machineGroup(["CF 04","CF 05","CF 06","CF 08","CF 12","CF 13","CF 14","CF 15","CF 16","CF 17"], CF27_SKUS),
+    "Boato": ["BonCabe LV10 5,5g","BonCabe LV15 5,5g","BonCabe LV30 4,5g"]
+  },
+  "7": {
+    ...machineGroup(["SW 32","SW 33","SW 34","SW 35","SW 36","SW 37"], SW7_SKUS),
+    "SW 38": ["SBM LV15 10g","BCMK LV0 10g"],
+    ...machineGroup(["BOOSTAR 25","BOOSTAR 26","BOOSTAR 27","BOOSTAR 28","BOOSTAR 29","FLOWPACK 48","FLOWPACK 49"], MI16_SKUS),
+    ...machineGroup(["BOOSTAR 30","BOOSTAR 31"], NOODLE_SKUS)
+  }
+};
 
-// Open mode: run Gramasi_QC_FULL.sql before use.
-const REQUIRE_LOGIN=false;
-let rows=[],filtered=[],page=1,loading=false,cut=false,dirty=false;
-const PAGE_SIZE=50,MAX_ROWS=20000;
-function tolerance(){const val=$('tolerance').value.trim();if(!val)return null;const n=parseMass(val);return n!==null&&n>=0?n:null;}
-function outcome(r){const t=tolerance(),target=Number(r.gramasi_target),vals=Array.isArray(r.sampel)?r.sampel.map(Number):[];if(!vals.length||!(target>0)||vals.some(v=>!Number.isFinite(v)||v<=0))return {status:'TIDAK VALID',count:null,bad:[]};if(t===null)return {status:'BELUM SET',count:null,bad:vals.map(()=>false)};const bad=vals.map(v=>Math.abs(v-target)>target*t/100+1e-9*Math.max(1,target));const count=bad.filter(Boolean).length;return {status:count?'DI LUAR':'OK',count,bad};}
-function refreshMachines(){const b=$('gedung').value;const current=$('machine').value;const list=machines(b).sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));options($('machine'),list,'Semua mesin');if(list.includes(current))$('machine').value=current;refreshSkus();}
-function refreshSkus(){const b=$('gedung').value,m=$('machine').value,current=$('sku').value;const list=[...new Set(Object.entries(CATALOG).filter(([g])=>!b||g===b).flatMap(([,items])=>Object.entries(items).filter(([key])=>!m||key===m).flatMap(([,skus])=>skus)))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));options($('sku'),list,'Semua SKU');if(list.includes(current))$('sku').value=current;}
-function markDirty(){dirty=true;$('csv').disabled=true;message('Filter berubah. Klik Terapkan Filter untuk memuat data terbaru.');}
-function formatStamp(s){const d=new Date(s);return Number.isNaN(d.getTime())?'—':d.toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});}
-function render(reset=true){if(reset)page=1;const statusFilter=$('statusFilter').value;filtered=rows.filter(r=>!statusFilter||outcome(r).status===statusFilter);const t=tolerance();$('k1').textContent=fmt(filtered.length);$('k2').textContent=fmt(filtered.reduce((a,r)=>a+(Number(r.jumlah_sampel)||0),0));$('k3').textContent=t===null?'—':fmt(filtered.filter(r=>outcome(r).status==='OK').length);$('k4').textContent=t===null?'—':fmt(filtered.filter(r=>outcome(r).status==='DI LUAR').length);const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));page=Math.min(page,pages);const start=(page-1)*PAGE_SIZE;const subset=filtered.slice(start,start+PAGE_SIZE);$('rows').innerHTML=subset.length?subset.map(r=>{const o=outcome(r);const s=Array.isArray(r.sampel)?r.sampel:[];return `<tr><td>${esc(r.tanggal)}<br><span class="muted">Shift ${esc(r.shift)}</span></td><td>${esc(String(r.jam_pengecekan||'').slice(0,5))}<br><span class="muted">Ke-${esc(r.pengecekan_ke)}</span></td><td>Gedung ${esc(r.gedung)}<br><strong>${esc(r.mesin)}</strong></td><td>${esc(r.qc_nama)}</td><td class="sku">${esc(r.sku)}</td><td><strong>${fmt(r.gramasi_target)}</strong></td><td>${fmt(r.jumlah_sampel)}</td><td class="samples">${s.map((v,i)=>`<span class="chip ${o.bad[i]?'fail':''}" title="Sampel ${i+1}">S${i+1}: ${fmt(v)}</span>`).join('')}</td><td>${fmt(r.rata_rata)}</td><td>${fmt(r.berat_min)} / ${fmt(r.berat_max)}</td><td>${pct(r.deviasi_persen)}</td><td>${fmt(o.count)}</td><td><span class="pill ${o.status==='OK'?'pass':o.status==='DI LUAR'||o.status==='TIDAK VALID'?'fail':''}">${esc(o.status)}</span></td><td class="comment">${esc(r.catatan||'—')}</td><td>${esc(formatStamp(r.created_at))}</td></tr>`}).join(''):'<tr><td colspan="15">Tidak ada data pada filter ini</td></tr>';$('pageInfo').textContent=filtered.length?`${start+1}–${start+subset.length} dari ${fmt(filtered.length)} pemeriksaan · Halaman ${page}/${pages}`:'0 pemeriksaan';$('prev').disabled=page<=1;$('next').disabled=page>=pages;$('csv').disabled=dirty||loading||!filtered.length;}
-async function loadChecks(){if(loading)return;loading=true;dirty=false;$('load').disabled=true;$('csv').disabled=true;message('Mengambil data QC...');try{ensureDB();const f={from:$('from').value,to:$('to').value,b:$('gedung').value,m:$('machine').value,sku:$('sku').value,shift:$('shift').value};if(!f.from||!f.to||f.from>f.to)throw Error('Rentang tanggal tidak valid.');const all=[];let offset=0;cut=false;while(offset<MAX_ROWS){let q=db.from(TABLE).select('*').gte('tanggal',f.from).lte('tanggal',f.to).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+999);if(f.b)q=q.eq('gedung',f.b);if(f.m)q=q.eq('mesin',f.m);if(f.sku)q=q.eq('sku',f.sku);if(f.shift)q=q.eq('shift',Number(f.shift));const {data,error}=await q;if(error)throw Error(error.message);all.push(...data);if(data.length<1000)break;offset+=1000;if(offset>=MAX_ROWS)cut=true;}rows=all;message(fmt(rows.length)+' pemeriksaan dimuat'+(cut?' · Batas 20.000 baris tercapai, persempit periode.':'')+(dirty?' · Filter berubah, terapkan ulang.':''));}catch(err){rows=[];message('Gagal memuat: '+err.message,'err');}finally{loading=false;$('load').disabled=false;render();}}
-const csvCell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-function exportCsv(){if(dirty||!filtered.length)return;const headers=['timestamp_wib','tanggal','shift','gedung','mesin','qc_nama','sku','jam_pengecekan','pengecekan_ke','target_g_per_pcs','jumlah_sampel',...Array.from({length:10},(_,i)=>'sampel_'+(i+1)),'rata_rata','berat_min','berat_max','deviasi_persen','simulasi_toleransi_persen','pcs_di_luar_batas','status_simulasi','catatan'];const data=filtered.map(r=>{const o=outcome(r);return [formatStamp(r.created_at),r.tanggal,r.shift,r.gedung,r.mesin,r.qc_nama,r.sku,r.jam_pengecekan,r.pengecekan_ke,r.gramasi_target,r.jumlah_sampel,...Array.from({length:10},(_,i)=>r.sampel?.[i]??''),r.rata_rata,r.berat_min,r.berat_max,r.deviasi_persen,tolerance(),o.count,o.status,r.catatan]});const blob=new Blob(['\ufeff'+[headers,...data].map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='monitoring_gramasi_qc_'+today()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('gedung').addEventListener('change',()=>{$('machine').value='';$('sku').value='';refreshMachines();markDirty()});$('machine').addEventListener('change',()=>{$('sku').value='';refreshSkus();markDirty()});['from','to','sku','shift'].forEach(id=>$(id).addEventListener('change',markDirty));$('tolerance').addEventListener('input',()=>{const val=$('tolerance').value.trim();$('tolerance').setCustomValidity(val&&tolerance()===null?'Masukkan angka positif atau nol.':'');if(val&&tolerance()===null)$('tolerance').reportValidity();render();});$('statusFilter').addEventListener('change',()=>render());$('load').addEventListener('click',loadChecks);$('csv').addEventListener('click',exportCsv);$('prev').addEventListener('click',()=>{page--;render(false)});$('next').addEventListener('click',()=>{page++;render(false)});
-async function authorized(session){if(!session)return false;const {data,error}=await db.rpc('can_read_gramasi_qc');if(error){$('authMsg').textContent='Gagal verifikasi akses: '+error.message;return false;}return data===true;}
-async function syncAuth(session){$('authForm').hidden=!!session;$('signedIn').hidden=!session;$('account').textContent=session?.user?.email||'';$('dashboard').hidden=true;rows=[];render();if(!session)return;const allowed=await authorized(session);$('authMsg').textContent=allowed?'':'Akun belum memiliki izin membaca data QC. Hubungi admin Supabase.';if(allowed){$('dashboard').hidden=false;await loadChecks();}}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('authMsg').textContent='Memeriksa akun...';try{ensureDB();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw Error(error.message);$('password').value='';await syncAuth(data.session);}catch(err){$('authMsg').textContent=err.message;}finally{$('loginBtn').disabled=false;}});
-$('logout').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){$('authMsg').textContent=error.message;return;}await syncAuth(null);});
-async function boot(){$('to').value=today();const d=new Date(today()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-6);$('from').value=d.toISOString().slice(0,10);refreshMachines();if(!REQUIRE_LOGIN){await loadChecks();return;}$('authPanel').hidden=false;$('dashboard').hidden=true;try{ensureDB();const {data,error}=await db.auth.getSession();if(error)throw Error(error.message);await syncAuth(data.session);}catch(err){$('authMsg').textContent=err.message;}}
+const $ = id => document.getElementById(id);
+const DB_URL = 'https://bmnhtxalfsfaefacgtpm.supabase.co';
+const DB_KEY = 'sb_publishable_VItBKenz-q2sYz7MsibODA_nYtLXv9Q';
+const db = window.supabase?.createClient(DB_URL, DB_KEY);
+const TABLE = 'gramasi_qc_checks';
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = new Intl.NumberFormat('id-ID', {maximumFractionDigits:3});
+const fmt = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) ? num.format(Number(v)) : '—';
+const pct = v => v !== null && v !== undefined && Number.isFinite(Number(v)) ? new Intl.NumberFormat('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'}).format(Number(v))+'%' : '—';
+const parseMass = v => {
+  v = String(v).trim();
+  return /^\d+(?:[.,]\d+)?$/.test(v) && Number.isFinite(Number(v.replace(',','.'))) ? Number(v.replace(',','.')) : null;
+};
+const options = (el, arr, placeholder) => el.replaceChildren(new Option(placeholder,''), ...arr.map(s => new Option(s,s)));
+const jakartaParts = () => Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).filter(x => x.type !== 'literal').map(x => [x.type,x.value]));
+const today = () => {const d = jakartaParts();return `${d.year}-${d.month}-${d.day}`;};
+const message = (txt,type='') => {$('msg').textContent=txt;$('msg').className='msg '+type;};
+const deleteMessage = (txt,type='') => {$('deleteMsg').textContent=txt;$('deleteMsg').className='msg '+type;};
+const ensureDB = () => {if(!db)throw Error('Koneksi Supabase tidak tersedia. Periksa internet atau pemuatan script.');};
+const machines = building => building ? Object.keys(CATALOG[building]||{}) : [...new Set(Object.values(CATALOG).flatMap(x => Object.keys(x)))];
+
+// Open mode. Izin DELETE sebenarnya ditentukan oleh grant dan policy RLS Supabase.
+const REQUIRE_LOGIN = false;
+let rows = [], filtered = [], page = 1, loading = false, deleting = false, cut = false, dirty = false;
+const PAGE_SIZE = 50, MAX_ROWS = 20000;
+
+function tolerance() {
+  const val = $('tolerance').value.trim();
+  if(!val) return null;
+  const n = parseMass(val);
+  return n !== null && n >= 0 ? n : null;
+}
+
+function outcome(r) {
+  const t = tolerance(), target = Number(r.gramasi_target), vals = Array.isArray(r.sampel) ? r.sampel.map(Number) : [];
+  if(!vals.length || !(target>0) || vals.some(v => !Number.isFinite(v)||v<=0)) return {status:'TIDAK VALID',count:null,bad:[]};
+  if(t===null) return {status:'BELUM SET',count:null,bad:vals.map(()=>false)};
+  const bad=vals.map(v => Math.abs(v-target)>target*t/100+1e-9*Math.max(1,target));
+  const count=bad.filter(Boolean).length;
+  return {status:count?'DI LUAR':'OK',count,bad};
+}
+
+function refreshMachines() {
+  const b=$('gedung').value,current=$('machine').value;
+  const list=machines(b).sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  options($('machine'),list,'Semua mesin');
+  if(list.includes(current)) $('machine').value=current;
+  refreshSkus();
+}
+
+function refreshSkus() {
+  const b=$('gedung').value,m=$('machine').value,current=$('sku').value;
+  const list=[...new Set(Object.entries(CATALOG).filter(([g])=>!b||g===b).flatMap(([,items])=>Object.entries(items).filter(([key])=>!m||key===m).flatMap(([,skus])=>skus)))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  options($('sku'),list,'Semua SKU');
+  if(list.includes(current)) $('sku').value=current;
+}
+
+function markDirty() {
+  dirty=true;
+  $('csv').disabled=true;
+  message('Filter berubah. Klik Terapkan Filter untuk memuat data terbaru.');
+}
+
+function formatStamp(s) {
+  if(!s) return '—';
+  const d=new Date(s);
+  return Number.isNaN(d.getTime())?'—':d.toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
+}
+
+function render(reset=true) {
+  if(reset) page=1;
+  const statusFilter=$('statusFilter').value;
+  filtered=rows.filter(r=>!statusFilter||outcome(r).status===statusFilter);
+  const t=tolerance();
+  $('k1').textContent=fmt(filtered.length);
+  $('k2').textContent=fmt(filtered.reduce((a,r)=>a+(Number(r.jumlah_sampel)||0),0));
+  $('k3').textContent=t===null?'—':fmt(filtered.filter(r=>outcome(r).status==='OK').length);
+  $('k4').textContent=t===null?'—':fmt(filtered.filter(r=>outcome(r).status==='DI LUAR').length);
+  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+  page=Math.min(Math.max(1,page),pages);
+  const start=(page-1)*PAGE_SIZE;
+  const subset=filtered.slice(start,start+PAGE_SIZE);
+  $('rows').innerHTML=subset.length?subset.map(r=>{
+    const o=outcome(r), s=Array.isArray(r.sampel)?r.sampel:[];
+    return `<tr>
+      <td>${esc(r.tanggal)}<br><span class="muted">Shift ${esc(r.shift)}</span></td>
+      <td>${esc(String(r.jam_pengecekan||'').slice(0,5))}<br><span class="muted">Ke-${esc(r.pengecekan_ke)}</span></td>
+      <td>Gedung ${esc(r.gedung)}<br><strong>${esc(r.mesin)}</strong></td>
+      <td>${esc(r.qc_nama)}</td>
+      <td class="sku">${esc(r.sku)}</td>
+      <td><strong>${fmt(r.gramasi_target)}</strong></td>
+      <td>${fmt(r.jumlah_sampel)}</td>
+      <td class="samples">${s.map((v,i)=>`<span class="chip ${o.bad[i]?'fail':''}" title="Sampel ${i+1}">S${i+1}: ${fmt(v)}</span>`).join('')}</td>
+      <td>${fmt(r.rata_rata)}</td>
+      <td>${fmt(r.berat_min)} / ${fmt(r.berat_max)}</td>
+      <td>${pct(r.deviasi_persen)}</td>
+      <td>${fmt(o.count)}</td>
+      <td><span class="pill ${o.status==='OK'?'pass':o.status==='DI LUAR'||o.status==='TIDAK VALID'?'fail':''}">${esc(o.status)}</span></td>
+      <td class="comment">${esc(r.catatan||'—')}</td>
+      <td>${esc(formatStamp(r.created_at))}</td>
+      <td class="action"><button type="button" class="btn-delete" data-delete-id="${esc(r.id)}" ${loading||deleting||r.id==null?'disabled':''}>Delete</button></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="16">Tidak ada data pada filter ini</td></tr>';
+  $('pageInfo').textContent=filtered.length?`${start+1}–${start+subset.length} dari ${fmt(filtered.length)} pemeriksaan · Halaman ${page}/${pages}`:'0 pemeriksaan';
+  $('prev').disabled=page<=1||deleting||loading;
+  $('next').disabled=page>=pages||deleting||loading;
+  $('csv').disabled=dirty||loading||deleting||!filtered.length;
+  $('load').disabled=loading||deleting;
+}
+
+async function loadChecks() {
+  if(loading||deleting)return;
+  loading=true;
+  dirty=false;
+  render(false);
+  deleteMessage('');
+  message('Mengambil data QC...');
+  try{
+    ensureDB();
+    const f={from:$('from').value,to:$('to').value,b:$('gedung').value,m:$('machine').value,sku:$('sku').value,shift:$('shift').value};
+    if(!f.from||!f.to||f.from>f.to)throw Error('Rentang tanggal tidak valid.');
+    const all=[];
+    let offset=0;
+    cut=false;
+    while(offset<MAX_ROWS){
+      let q=db.from(TABLE).select('*').gte('tanggal',f.from).lte('tanggal',f.to).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+999);
+      if(f.b)q=q.eq('gedung',f.b);
+      if(f.m)q=q.eq('mesin',f.m);
+      if(f.sku)q=q.eq('sku',f.sku);
+      if(f.shift)q=q.eq('shift',Number(f.shift));
+      const {data,error}=await q;
+      if(error)throw Error(error.message);
+      all.push(...data);
+      if(data.length<1000)break;
+      offset+=1000;
+      if(offset>=MAX_ROWS)cut=true;
+    }
+    rows=all;
+    message(fmt(rows.length)+' pemeriksaan dimuat'+(cut?' · Batas 20.000 baris tercapai, persempit periode.':'')+(dirty?' · Filter berubah, terapkan ulang.':''));
+  }catch(err){
+    rows=[];
+    message('Gagal memuat: '+err.message,'err');
+  }finally{
+    loading=false;
+    render();
+  }
+}
+
+// Hapus tepat satu pemeriksaan berdasarkan ID, tanpa menghapus data operator produksi.
+async function deleteCheck(id) {
+  if(loading||deleting||!id)return;
+  const row=rows.find(r=>String(r.id)===id);
+  if(!row)return;
+  if(!confirm('Yakin ingin menghapus pemeriksaan QC ini secara permanen?\n\n'+
+    'Tanggal: '+row.tanggal+'\nMesin: '+row.mesin+'\nSKU: '+row.sku+
+    '\nPetugas QC: '+row.qc_nama+'\n\nData yang dihapus tidak dapat dikembalikan dari halaman ini.'))return;
+  deleting=true;
+  render(false);
+  deleteMessage('Menghapus pemeriksaan QC...');
+  try{
+    ensureDB();
+    const {data,error}=await db.from(TABLE).delete().eq('id',id).select('id');
+    if(error)throw Error(error.message);
+    if(!data?.some(r=>String(r.id)===id)){
+      throw Error('Data tidak ditemukan atau akses DELETE ditolak. Periksa policy RLS Supabase.');
+    }
+    rows=rows.filter(r=>String(r.id)!==id);
+    message(fmt(rows.length)+' pemeriksaan dimuat'+(cut?' · Batas data awal 20.000 baris tercapai, muat ulang untuk memperbarui.':'')+(dirty?' · Filter berubah, terapkan ulang.':''));
+    deleteMessage('Data pemeriksaan QC berhasil dihapus.','ok');
+  }catch(err){
+    deleteMessage('Gagal menghapus: '+err.message,'err');
+  }finally{
+    deleting=false;
+    render(false);
+  }
+}
+
+const csvCell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+function exportCsv(){
+  if(dirty||loading||deleting||!filtered.length)return;
+  const headers=['timestamp_wib','tanggal','shift','gedung','mesin','qc_nama','sku','jam_pengecekan','pengecekan_ke','target_g_per_pcs','jumlah_sampel',...Array.from({length:10},(_,i)=>'sampel_'+(i+1)),'rata_rata','berat_min','berat_max','deviasi_persen','simulasi_toleransi_persen','pcs_di_luar_batas','status_simulasi','catatan'];
+  const data=filtered.map(r=>{
+    const o=outcome(r);
+    return [formatStamp(r.created_at),r.tanggal,r.shift,r.gedung,r.mesin,r.qc_nama,r.sku,r.jam_pengecekan,r.pengecekan_ke,r.gramasi_target,r.jumlah_sampel,...Array.from({length:10},(_,i)=>r.sampel?.[i]??''),r.rata_rata,r.berat_min,r.berat_max,r.deviasi_persen,tolerance(),o.count,o.status,r.catatan];
+  });
+  const blob=new Blob(['\ufeff'+[headers,...data].map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;
+  a.download='monitoring_gramasi_qc_'+today()+'.csv';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$('rows').addEventListener('click',e=>{
+  const btn=e.target.closest('.btn-delete');
+  if(btn)deleteCheck(btn.dataset.deleteId);
+});
+$('gedung').addEventListener('change',()=>{$('machine').value='';$('sku').value='';refreshMachines();markDirty();});
+$('machine').addEventListener('change',()=>{$('sku').value='';refreshSkus();markDirty();});
+['from','to','sku','shift'].forEach(id=>$(id).addEventListener('change',markDirty));
+$('tolerance').addEventListener('input',()=>{
+  const val=$('tolerance').value.trim();
+  $('tolerance').setCustomValidity(val&&tolerance()===null?'Masukkan angka positif atau nol.':'');
+  if(val&&tolerance()===null)$('tolerance').reportValidity();
+  render();
+});
+$('statusFilter').addEventListener('change',()=>render());
+$('load').addEventListener('click',loadChecks);
+$('csv').addEventListener('click',exportCsv);
+$('prev').addEventListener('click',()=>{page--;render(false);});
+$('next').addEventListener('click',()=>{page++;render(false);});
+
+async function authorized(session){
+  if(!session)return false;
+  const {data,error}=await db.rpc('can_read_gramasi_qc');
+  if(error){$('authMsg').textContent='Gagal verifikasi akses: '+error.message;return false;}
+  return data===true;
+}
+async function syncAuth(session){
+  $('authForm').hidden=!!session;
+  $('signedIn').hidden=!session;
+  $('account').textContent=session?.user?.email||'';
+  $('dashboard').hidden=true;
+  rows=[];
+  render();
+  if(!session)return;
+  const allowed=await authorized(session);
+  $('authMsg').textContent=allowed?'':'Akun belum memiliki izin membaca data QC. Hubungi admin Supabase.';
+  if(allowed){$('dashboard').hidden=false;await loadChecks();}
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  $('loginBtn').disabled=true;
+  $('authMsg').textContent='Memeriksa akun...';
+  try{
+    ensureDB();
+    const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error)throw Error(error.message);
+    $('password').value='';
+    await syncAuth(data.session);
+  }catch(err){$('authMsg').textContent=err.message;}
+  finally{$('loginBtn').disabled=false;}
+});
+$('logout').addEventListener('click',async()=>{
+  if(loading||deleting)return;
+  const {error}=await db.auth.signOut();
+  if(error){$('authMsg').textContent=error.message;return;}
+  await syncAuth(null);
+});
+async function boot(){
+  $('to').value=today();
+  const d=new Date(today()+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()-6);
+  $('from').value=d.toISOString().slice(0,10);
+  refreshMachines();
+  if(!REQUIRE_LOGIN){await loadChecks();return;}
+  $('authPanel').hidden=false;
+  $('dashboard').hidden=true;
+  try{
+    ensureDB();
+    const {data,error}=await db.auth.getSession();
+    if(error)throw Error(error.message);
+    await syncAuth(data.session);
+  }catch(err){$('authMsg').textContent=err.message;}
+}
 boot();
-</script></body></html>
+</script>
+</body>
+</html>
