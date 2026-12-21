@@ -56,7 +56,7 @@
       { name: 'SOR', url: 'sor.html', icon: 'form' },
       { name: 'Shift Hand Over (MTC)', url: 'mtc-handover-monitoring.html', icon: 'form' },
       // Menu DOR membuka ringkasan TV SHO + SOR; detail tetap tersedia di dor-detail.html.
-      { name: 'DOR', url: 'dor.html', icon: 'chart' },
+      { name: 'DMC DASHBOARD', url: 'dor.html', icon: 'chart' },
       { name: 'Dashboard Downtime', url: 'downtime/downtime-dashboard.html', icon: 'chart' },
       { name: 'Form Input Downtime', url: 'downtime/downtime-form.html', icon: 'form' },
       { name: 'Improvement Monitoring', url: 'improvement-monitoring.html', icon: 'spark' },
