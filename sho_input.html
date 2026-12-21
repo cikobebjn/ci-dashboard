@@ -146,6 +146,10 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
 #saveLine:disabled{opacity:.55;cursor:default}
 @media(max-width:1050px){body.lineMode #shift-identity-card .grid-ctx{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.duo,#category-btns{grid-template-columns:1fr}body.lineMode #shift-identity-card .grid-ctx{grid-template-columns:repeat(2,minmax(0,1fr))}#shift-identity-card .grid-ctx .lineField{grid-column:1/-1;grid-row:3}.unit{padding:13px}.choices label{padding:9px;font-size:12px}#scopeTabs button{padding:10px}#scopeTabs b{font-size:13px}#scopeTabs small{font-size:10px}.lineActions{padding:14px}#saveLine{width:100%}.pair,.calc{gap:8px}#linePanel .card-title{flex-wrap:wrap}}
+</style><style>
+.rejectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.rejectGrid>div{background:#eaf2ff;padding:11px;border-radius:10px;min-width:0}
+.rejectGrid strong{display:block;color:#174f9f;font-size:18px;overflow-wrap:anywhere;margin-top:5px}.rejectGrid span{font-size:11px;font-weight:500}.rejectGrid small{font-size:11px!important;margin-top:0!important}
+@media(max-width:450px){.rejectGrid{grid-template-columns:1fr}.rejectGrid>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.rejectGrid strong{margin:0}}
 </style></head><body class="lineMode"><header class="head"><div class="head-in"><div class="brand"><span class="mark">K</span><span><b>PT KOBE BOGA UTAMA</b><small>BOJONEGORO · SHIFT HAND OVER</small></span></div><div class="head-actions"><span id="sho-connection" class="pill warn" style="display:none!important" aria-hidden="true">Supabase: menghubungkan...</span></div></div></header><main class="wrap">
 <section class="hero"><div><div class="eyebrow">OPERATOR · INPUT REAL TIME</div><h1>Form Input Operator</h1><p>Isi satu rekap untuk setiap line per shift. Catat gangguan dan parameter mesin secara terpisah.</p></div><div class="hero-right"><button class="btn btn-white" id="back-to-review" type="button">← Kembali ke Monitoring</button></div></section>
 <nav id="scopeTabs" aria-label="Jenis input">
@@ -170,22 +174,20 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
 <div class="card-title"><div><b id="recapTitle">Rekap per Line</b><small id="recapNote" aria-live="polite"></small></div><button type="button" id="refreshLine" class="btn btn-quiet btn-sm">Muat ulang</button></div>
 <div class="card-body">
 <div class="duo" id="findings"></div>
-<div class="segment"><h3>Performance</h3><small>Masukkan total seluruh mesin di line selama satu shift.</small></div>
+<div class="segment"><h3>Performance</h3><small>Konfirmasi output dan lihat reject aktual dari database untuk line terpilih.</small></div>
 <div class="duo">
 <section class="unit"><h4><i>03</i> Output</h4>
-<div class="pair">
-<label>Target line (pcs) *<input type="number" id="lineTarget" min="0" max="999999999999" step="1" required placeholder="Target produksi"></label>
-<label>Aktual line (pcs) *<input type="number" id="lineActual" min="0" max="999999999999" step="1" required placeholder="Total output"></label>
+<small>Status pencapaian target line *</small>
+<div class="choices">
+<label><input type="radio" name="outputStatus" value="achieved" id="outputAchieved" required>Target Tercapai</label>
+<label><input type="radio" name="outputStatus" value="not_achieved" id="outputNotAchieved" required>Target Tidak Tercapai</label>
 </div>
-<div class="calc"><span>Pencapaian <b id="rate">—</b></span><span>Selisih (pcs) <b id="diff">—</b></span></div>
 </section>
-<section class="unit"><h4><i>04</i> Reject</h4>
-<div class="pair"><label>Jumlah reject *<input id="lineReject" type="number" min="0" step="1" max="999999999999" placeholder="Isi 0 jika nihil" required></label>
-<label>Satuan<select id="lineUnit"><option>pcs</option><option>kg</option><option>karton</option></select></label></div>
-<small id="rejectHint">Jika ada reject, lengkapi penyebab dan tindak lanjut.</small>
-<fieldset id="rejectDetails" hidden disabled></fieldset>
+<section class="unit"><div class="findTitle" style="border:0;padding:0"><h4><i>04</i> Reject</h4><button class="textBtn" id="refreshWaste" type="button">Perbarui</button></div>
+<small id="rejectHint">Otomatis dari Waste Monitoring · per line dan shift</small>
+<div id="rejectLive" aria-live="polite"><small>Pilih tanggal, shift, gedung dan line.</small></div>
 </section></div>
-<details id="references"><summary>Referensi monitoring</summary><div class="refTabs"><button type="button" data-ref="quality">FTQ per shift</button><button type="button" data-ref="output">OEE per line</button><button type="button" data-ref="reject">Waste per line</button></div><div id="refBox"></div></details>
+<details id="references"><summary>Referensi monitoring</summary><div class="refTabs"><button type="button" data-ref="quality">FTQ per shift</button><button type="button" data-ref="output">OEE per line</button></div><div id="refBox"></div></details>
 </div>
 <div class="lineActions"><div><strong id="scopeText"></strong><small id="lineStatus" role="status"></small></div><button class="btn btn-primary" id="saveLine" type="submit">Simpan Rekap Line</button></div>
 </section></form>
@@ -209,7 +211,7 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
     <div class="field"><label for="issue-status">Status tindak lanjut *</label><select id="issue-status" required><option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Closed">Closed</option></select></div>
   </div>
 </section><div class="sticky-actions"><div class="row"><button class="btn btn-quiet btn-sm hide" type="button" id="cancel-edit">Batal Edit</button><button class="btn btn-primary" type="submit" id="save-issue">Simpan Issue</button></div></div></fieldset></form></div></section></div></div>
-<section class="card" id="live-log" hidden><div class="card-title"><b>Riwayat Mesin pada Shift Ini</b><button type="button" id="reload-log" class="btn btn-quiet btn-sm">Muat ulang</button></div><div class="card-body" id="loglist"></div></section><div class="footer">KOBE · SHIFT HAND OVER · REKAP LINE V3.1</div>
+<section class="card" id="live-log" hidden><div class="card-title"><b>Riwayat Mesin pada Shift Ini</b><button type="button" id="reload-log" class="btn btn-quiet btn-sm">Muat ulang</button></div><div class="card-body" id="loglist"></div></section><div class="footer">KOBE · SHIFT HAND OVER · REKAP LINE V3.2</div>
 </main><script>
 'use strict';
 const BASE='https://bmnhtxalfsfaefacgtpm.supabase.co';
@@ -847,14 +849,40 @@ for(const [i,k] of kinds.entries()){
  $(k+'Wrap').lastElementChild.onclick=()=>{addFinding(k);lineDirty=true};
  wrap.querySelector('.choices').onchange=()=>showFinding(k);
 }
-function calcLine(){
- const t=$('lineTarget').valueAsNumber,a=$('lineActual').valueAsNumber;
- $('rate').textContent=t>0&&a>=0?(100*a/t).toLocaleString('id-ID',{maximumFractionDigits:2})+'%':'—';
- $('diff').textContent=t>=0&&a>=0?(a-t).toLocaleString('id-ID',{signDisplay:'exceptZero'}):'—';
- const show=$('lineReject').valueAsNumber>0;
- $('lineReject').step=$('lineUnit').value==='kg'?'0.001':'1';
- $('rejectDetails').hidden=$('rejectDetails').disabled=!show;
+const outputStatusLabel=v=>v==='achieved'?'Target Tercapai':v==='not_achieved'?'Target Tidak Tercapai':'Belum dikonfirmasi';
+let wasteSeq=0;
+async function refreshWaste(){
+ const seq=++wasteSeq,c=curCtx(),box=$('rejectLive'),btn=$('refreshWaste');
+ const machines=availableMachines(),scope=[...new Set(machines.map(wasteLineId).filter(Boolean))];
+ btn.disabled=false;
+ if(!c.tanggal||!c.shift||!c.gedung||!activeLine()){box.innerHTML=linkedState('Pilih tanggal, shift, gedung dan line.');return}
+ if(!scope.length){box.innerHTML=linkedState('Mapping Waste belum tersedia untuk line ini.');return}
+ box.innerHTML=linkedState('Memuat data Reject…');btn.disabled=true;
+ try{
+ const columns=['waste_kemasan','waste_sfg','waste_karton'];
+ const labels=['Reject Kemasan','Reject SFG','Reject Karton'];
+ const units=['kg','kg','pcs'];
+ const rows=await readRows('waste_shiftly',{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift},'tanggal,shift,mesin_id,mesin_nama,'+columns.join(','));
+ if(seq!==wasteSeq||!lineMode)return;
+ const selected=rows.filter(r=>r.tanggal===c.tanggal&&Number(r.shift)===c.shift);
+ const parts=scope.map(id=>{
+ const records=selected.filter(r=>normalizeWasteLine(r.mesin_id||r.mesin_nama)===id);
+ return {id,count:records.length,values:columns.map(k=>records.length&&records.every(r=>validNumber(r[k])&&Number(r[k])>=0)?records.reduce((sum,r)=>sum+Number(r[k]),0):null)};
+ });
+ const unmapped=machines.filter(m=>!wasteLineId(m));
+ const totals=columns.map((_,i)=>!unmapped.length&&parts.every(x=>validNumber(x.values[i]))?parts.reduce((sum,x)=>sum+x.values[i],0):null);
+ box.innerHTML='<div class="rejectGrid">'+totals.map((v,i)=>'<div><small>'+labels[i]+'</small><strong>'+esc(validNumber(v)?Number(v).toLocaleString('id-ID',{maximumFractionDigits:3}):'—')+' <span>'+units[i]+'</span></strong></div>').join('')+'</div>';
+ const format=v=>validNumber(v)?Number(v).toLocaleString('id-ID',{maximumFractionDigits:3}):'—';
+ if(parts.length>1||!parts.every(x=>x.count))box.innerHTML+=linkTable(['Line','Kemasan (kg)','SFG (kg)','Karton (pcs)'],parts.map(x=>[x.id.replace('_',' '),...x.values.map(format)]),[1,2,3]);
+ const missing=parts.filter(x=>!x.count).map(x=>x.id.replace('_',' '));
+ if(missing.length)box.innerHTML+='<small>Belum ada data: '+esc(missing.join(', '))+'</small>';
+ if(unmapped.length)box.innerHTML+='<small>Mapping Waste belum tersedia: '+esc(unmapped.join(', '))+'</small>';
+ if(parts.some(x=>x.count&&x.values.some(v=>!validNumber(v))))box.innerHTML+='<small>Sebagian nilai database belum lengkap.</small>';
+ box.innerHTML+='<small>'+(totals.every(validNumber)?'Data database berhasil dibaca.':'Tanda — berarti data belum tersedia atau belum lengkap.')+'</small>';
+ }catch(err){if(seq===wasteSeq&&lineMode)box.innerHTML=linkedState('Data Reject tidak dapat dibaca. Coba Perbarui.')}
+ finally{if(seq===wasteSeq)btn.disabled=false}
 }
+$('refreshWaste').onclick=refreshWaste;
 function lineMsg(msg,err=false){$('lineStatus').textContent=msg;$('lineStatus').dataset.err=err}
 function lineButtons(){
  $('saveLine').disabled=!lineReady||lineBusy||!activeLine();
@@ -871,22 +899,22 @@ function fillLine(r){
   if(r){$(k+(r[k].length?'Yes':'No')).checked=true;r[k].forEach(v=>addFinding(k,v))}
   showFinding(k);
  }
- if(r){$('tl').value=r.operator_name;$('lineTarget').value=r.target_pcs;$('lineActual').value=r.actual_pcs;$('lineReject').value=Number(r.reject_qty);$('lineUnit').value=r.reject_unit}
- $('rejectDetails').replaceChildren();drawFields($('rejectDetails'),'reject',r?.reject_detail||{});
+ if(r){$('tl').value=r.operator_name;if(r.output_status==='achieved')$('outputAchieved').checked=true;else if(r.output_status==='not_achieved')$('outputNotAchieved').checked=true}
  $('recapTitle').textContent=r?'Edit Rekap Line':'Rekap per Line';
  $('recapNote').textContent=r?'Rekap sudah ada. Perubahan akan disimpan pada catatan yang sama.':'Satu rekap mencakup seluruh mesin dan SKU pada line ini.';
  $('recapNote').dataset.err=false;
- lineDirty=false;calcLine();lineButtons();
+ lineDirty=false;lineButtons();
 }
 function showRecords(){
- $('lineList').innerHTML=lineRows.length?lineRows.map((r,i)=>'<div class="record"><div><b>'+esc(lineGroup(r.gedung,r.line_id)?.label||r.line_id)+'</b> · '+esc(r.operator_name)+'<small>Safety '+r.safety.length+' temuan · Quality '+r.quality.length+' temuan · Output '+Number(r.actual_pcs).toLocaleString('id-ID')+' / '+Number(r.target_pcs).toLocaleString('id-ID')+' pcs · Reject '+Number(r.reject_qty).toLocaleString('id-ID')+' '+esc(r.reject_unit)+'</small></div><button type="button" class="textBtn" data-line-index="'+i+'">Edit</button></div>').join(''):'<small>Belum ada rekap untuk gedung dan shift ini.</small>';
+ $('lineList').innerHTML=lineRows.length?lineRows.map((r,i)=>'<div class="record"><div><b>'+esc(lineGroup(r.gedung,r.line_id)?.label||r.line_id)+'</b> · '+esc(r.operator_name)+'<small>Safety '+r.safety.length+' temuan · Quality '+r.quality.length+' temuan · Output '+esc(outputStatusLabel(r.output_status))+'</small></div><button type="button" class="textBtn" data-line-index="'+i+'">Edit</button></div>').join(''):'<small>Belum ada rekap untuk gedung dan shift ini.</small>';
 }
 function lineError(e){
  const t=String(e.message);
+ if(/SQL revisi|SHO_OUTPUT_REQUIRED|target_pcs.*null|output_status/.test(t))return 'Jalankan SHO_Rekap_Line.sql versi terbaru di Supabase.';
  return /SHO_VERSION_CONFLICT/.test(t)?'Rekap sudah diubah operator lain. Salin perubahan Anda sebelum memuat ulang.':/SHO_LINE_EXISTS/.test(t)?'Rekap line sudah ada. Muat ulang untuk membukanya.':/404|PGRST202/.test(t)?'Fungsi rekap belum tersedia. Jalankan SHO_Rekap_Line.sql di Supabase.':'Koneksi rekap gagal. Periksa jaringan dan akses Supabase.';
 }
 async function loadLine(){
- const n=++lineSeq,c=curCtx();lastCtx=c;moving=false;lineReady=false;lineRows=[];fillLine(null);
+ const n=++lineSeq,c=curCtx();lastCtx=c;moving=false;lineReady=false;lineRows=[];fillLine(null);refreshWaste();
  $('references').open=false;$('refBox').replaceChildren();++refSeq;
  $('lineList').textContent='Pilih tanggal, shift dan gedung.';lineMsg('Lengkapi identitas shift dan pilih line.');
  if(!c.tanggal||!c.shift||!c.gedung)return;
@@ -906,7 +934,7 @@ function applyScope(useLine){
  lineMode=useLine;document.body.classList.toggle('lineMode',useLine);
  $('goLine').setAttribute('aria-pressed',String(useLine));$('goMachine').setAttribute('aria-pressed',String(!useLine));
  $('sku').required=!useLine;setMachineMenu(false);
- if(useLine)loadLine();else{lineSeq++;lineDirty=false;moving=false;render()}
+ if(useLine)loadLine();else{lineSeq++;wasteSeq++;lineDirty=false;moving=false;render()}
 }
 $('goLine').onclick=()=>{
  if(lineMode||formSaving||pendingBatch||dtPending?.saved.size)return;
@@ -926,9 +954,9 @@ $('moveLine').onclick=()=>{
 for(const k of keysLine)$(k).addEventListener('change',e=>{
  if(!lineMode)return;
  if(!moving&&!discardLine()){e.stopImmediatePropagation();$(k).value=k==='line-group'?lastCtx.lineGroup:lastCtx[k]||'';return}
- queueMicrotask(()=>{if(moving){lineButtons();$('references').open=false;refSeq++}else loadLine()})
+ queueMicrotask(()=>{if(moving){lineButtons();refreshWaste();$('references').open=false;refSeq++}else loadLine()})
 },true);
-$('lineForm').oninput=e=>{lineDirty=true;calcLine()};
+$('lineForm').oninput=e=>{lineDirty=true};
 $('tl').addEventListener('input',()=>{if(lineMode&&activeLine()&&lineReady)lineDirty=true});
 window.addEventListener('beforeunload',e=>{if(lineMode&&lineDirty){e.preventDefault();e.returnValue=''}});
 function fieldsOf(el){return Object.fromEntries([...el.querySelectorAll('[data-field]')].map(x=>[x.dataset.field,x.value.trim()]))}
@@ -936,8 +964,9 @@ $('lineForm').onsubmit=async e=>{
  e.preventDefault();if(lineBusy||!lineReady||!lineMode)return;
  for(const id of [...keysLine,'tl'])if(!$(id).value.trim()){notify('Lengkapi identitas shift dan nama operator.',true);$(id).focus();return}
  for(const x of $('lineForm').querySelectorAll('[data-field]:required:not(:disabled)'))if(!x.value.trim()){lineMsg('Kolom wajib belum lengkap.',true);x.focus();return}
- const c=curCtx(),data={tanggal:c.tanggal,shift:c.shift,gedung:c.gedung,line_id:c.lineGroup,operator_name:c.tl,target_pcs:$('lineTarget').valueAsNumber,actual_pcs:$('lineActual').valueAsNumber,reject_qty:$('lineReject').valueAsNumber,reject_unit:$('lineUnit').value,reject_detail:$('rejectDetails').disabled?{}:fieldsOf($('rejectDetails'))};
+ const c=curCtx(),data={tanggal:c.tanggal,shift:c.shift,gedung:c.gedung,line_id:c.lineGroup,operator_name:c.tl,output_status:$('outputAchieved').checked?'achieved':$('outputNotAchieved').checked?'not_achieved':null};
  for(const k of kinds)data[k]=$(k+'Yes').checked?[...$(k+'Rows').children].map(fieldsOf):[];
+ if(!data.output_status){lineMsg('Pilih status pencapaian output.',true);return}
  if(activeRecord){data.id=activeRecord.id;data.version=activeRecord.version}
  if(moving&&!confirm('Pindahkan rekap ke '+data.tanggal+' · Shift '+c.shift+' · '+activeLine().label+'?'))return;
  if(activeRecord&&kinds.some(k=>activeRecord[k].length>data[k].length)&&!confirm('Jumlah temuan berkurang. Simpan perubahan ini?'))return;
@@ -945,7 +974,7 @@ $('lineForm').onsubmit=async e=>{
  const locks=['lineForm','shift-identity-card','lineList','scopeTabs','moveLine'];locks.forEach(id=>$(id).inert=true);
  try{
  const saved=await req('rpc/sho_line_save',{method:'POST',body:{p:data}});
- if(!saved?.id||!saved.version)throw Error('format');
+ if(!saved?.id||!saved.version||saved.output_status!==data.output_status)throw Error('Status Output belum tersimpan. Jalankan SQL revisi.');
  lineDirty=false;moving=false;lastCtx=curCtx();writeCtx();
  if(lineRows.length&&lineRows[0].tanggal===saved.tanggal&&lineRows[0].shift===saved.shift&&lineRows[0].gedung===saved.gedung)lineRows=lineRows.filter(x=>x.id!==saved.id);else lineRows=[];
  lineRows.push(saved);fillLine(saved);showRecords();lineMsg('Tersimpan · '+saved.operator_name);notify('Rekap line berhasil disimpan.');
