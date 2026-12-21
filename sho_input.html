@@ -150,6 +150,17 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
 .rejectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.rejectGrid>div{background:#eaf2ff;padding:11px;border-radius:10px;min-width:0}
 .rejectGrid strong{display:block;color:#174f9f;font-size:18px;overflow-wrap:anywhere;margin-top:5px}.rejectGrid span{font-size:11px;font-weight:500}.rejectGrid small{font-size:11px!important;margin-top:0!important}
 @media(max-width:450px){.rejectGrid{grid-template-columns:1fr}.rejectGrid>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.rejectGrid strong{margin:0}}
+</style><style>
+.inline-ref{margin-top:16px;padding-top:14px;border-top:1px solid #dce5f2;min-width:0}
+.inline-ref-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#214b83;font-size:12px}
+.inline-ref-head small{margin-top:2px!important;font-weight:400}
+.inline-ref .linked-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.inline-ref .linked-metric{padding:11px;border-radius:10px;box-shadow:none}
+.inline-ref .linked-metric-value{font-size:clamp(17px,1.6vw,25px)}
+.inline-ref .linked-metric-note{font-size:10px}
+.inline-ref .linked-scroll{max-height:180px;max-width:100%}
+.inline-ref .linked-scroll table{min-width:380px}
+@media(max-width:400px){.inline-ref .linked-metric{padding:8px}}
 </style></head><body class="lineMode"><header class="head"><div class="head-in"><div class="brand"><span class="mark">K</span><span><b>PT KOBE BOGA UTAMA</b><small>BOJONEGORO · SHIFT HAND OVER</small></span></div><div class="head-actions"><span id="sho-connection" class="pill warn" style="display:none!important" aria-hidden="true">Supabase: menghubungkan...</span></div></div></header><main class="wrap">
 <section class="hero"><div><div class="eyebrow">OPERATOR · INPUT REAL TIME</div><h1>Form Input Operator</h1><p>Isi satu rekap untuk setiap line per shift. Catat gangguan dan parameter mesin secara terpisah.</p></div><div class="hero-right"><button class="btn btn-white" id="back-to-review" type="button">← Kembali ke Monitoring</button></div></section>
 <nav id="scopeTabs" aria-label="Jenis input">
@@ -182,12 +193,13 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
 <label><input type="radio" name="outputStatus" value="achieved" id="outputAchieved" required>Target Tercapai</label>
 <label><input type="radio" name="outputStatus" value="not_achieved" id="outputNotAchieved" required>Target Tidak Tercapai</label>
 </div>
+<div class="inline-ref"><div class="inline-ref-head"><b>OEE · Output Produksi (karton)</b><button class="textBtn" id="refreshOutputRef" type="button">Perbarui</button></div><div id="outputRef" aria-live="polite"></div></div>
 </section>
 <section class="unit"><div class="findTitle" style="border:0;padding:0"><h4><i>04</i> Reject</h4><button class="textBtn" id="refreshWaste" type="button">Perbarui</button></div>
 <small id="rejectHint">Otomatis dari Waste Monitoring · per line dan shift</small>
 <div id="rejectLive" aria-live="polite"><small>Pilih tanggal, shift, gedung dan line.</small></div>
 </section></div>
-<details id="references"><summary>Referensi monitoring</summary><div class="refTabs"><button type="button" data-ref="quality">FTQ per shift</button><button type="button" data-ref="output">OEE per line</button></div><div id="refBox"></div></details>
+
 </div>
 <div class="lineActions"><div><strong id="scopeText"></strong><small id="lineStatus" role="status"></small></div><button class="btn btn-primary" id="saveLine" type="submit">Simpan Rekap Line</button></div>
 </section></form>
@@ -211,7 +223,7 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
     <div class="field"><label for="issue-status">Status tindak lanjut *</label><select id="issue-status" required><option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Closed">Closed</option></select></div>
   </div>
 </section><div class="sticky-actions"><div class="row"><button class="btn btn-quiet btn-sm hide" type="button" id="cancel-edit">Batal Edit</button><button class="btn btn-primary" type="submit" id="save-issue">Simpan Issue</button></div></div></fieldset></form></div></section></div></div>
-<section class="card" id="live-log" hidden><div class="card-title"><b>Riwayat Mesin pada Shift Ini</b><button type="button" id="reload-log" class="btn btn-quiet btn-sm">Muat ulang</button></div><div class="card-body" id="loglist"></div></section><div class="footer">KOBE · SHIFT HAND OVER · REKAP LINE V3.2</div>
+<section class="card" id="live-log" hidden><div class="card-title"><b>Riwayat Mesin pada Shift Ini</b><button type="button" id="reload-log" class="btn btn-quiet btn-sm">Muat ulang</button></div><div class="card-body" id="loglist"></div></section><div class="footer">KOBE · SHIFT HAND OVER · REKAP LINE V3.3</div>
 </main><script>
 'use strict';
 const BASE='https://bmnhtxalfsfaefacgtpm.supabase.co';
@@ -698,11 +710,13 @@ function outputRows(rows,c,scope){
  const group=code=>code==='4'?['4','4A','4B']:[code];
  const building=v=>String(v??'').trim().match(/^(?:(?:GD|GEDUNG)\s*)?([467])$/i)?.[1]||'';
  const result=[];
- for(const line of scope){const lineCode=code(line),allowed=group(lineCode);const a=rows.filter(r=>String(r.tanggal)===c.tanggal&&Number(r.shift)===c.shift&&(!clean(r.gedung)||building(r.gedung)===String(c.gedung))&&allowed.includes(code(r.line||r.mesin)));
+ const complete=(a,key,missing)=>a.every(r=>validNumber(r[key])&&Number(r[key])>=0&&validNumber(r[missing])&&Number(r[missing])===0);
+ for(const line of scope){const lineCode=code(line),allowed=group(lineCode);const a=rows.filter(r=>String(r.tanggal)===c.tanggal&&Number(r.shift)===c.shift&&building(r.gedung)===String(c.gedung)&&allowed.includes(code(r.line||r.mesin)));
  const codes=a.map(r=>code(r.line||r.mesin)),ambiguous=new Set(codes).size!==codes.length||(lineCode==='4'&&codes.includes('4')&&codes.length>1),partial=lineCode==='4'&&!codes.includes('4')&&!(codes.includes('4A')&&codes.includes('4B'));
- const valid=a.length&&!ambiguous&&!partial&&a.every(r=>validNumber(r.target_pcs)&&validNumber(r.output_pcs)&&Number(r.target_pcs)>=0&&Number(r.output_pcs)>=0&&(Number(r.target_pcs)>0||Number(r.output_pcs)===0));
- const cap=valid?sumValid(a,'target_pcs'):null,actual=valid?sumValid(a,'output_pcs'):null,rate=({'4':55,'6':65,'7':55})[c.gedung],target=valid&&rate?cap*rate/100:null;
- result.push({line,target,actual,state:!a.length?'Belum ada data':ambiguous?'Mapping ganda':!valid?'Data belum lengkap':'Tersinkron',rate});}
+ const covered=a.length&&!ambiguous&&!partial;
+ const target=covered&&complete(a,'target_carton','missing_target_count')?sumValid(a,'target_carton'):null;
+ const actual=covered&&complete(a,'output_carton','missing_output_count')?sumValid(a,'output_carton'):null;
+ result.push({line,target,actual,state:!a.length?'Belum ada data':ambiguous?'Mapping ganda':!validNumber(target)||!validNumber(actual)?'Data belum lengkap':'Tersinkron'});}
  return result;
 }
 function refButtons(){return linkedRefs.length?'<div class="field" style="margin-top:12px"><label for="linked-pick">Gunakan referensi (opsional)</label><select id="linked-pick"><option value="">Pilih referensi terkait kejadian</option>'+linkedRefs.map((r,i)=>'<option value="'+i+'">'+esc(r.label)+'</option>').join('')+'</select><small>Hanya mengisi kolom pendukung. Tindakan dan status tetap dikonfirmasi operator.</small></div>':'';}
@@ -723,12 +737,18 @@ async function loadLinked(c,k,token,referenceSeq){let html='',refs=[],links=[];c
   refs=nr.map(r=>({label:[r.ncf_no,r.title,r.material_description||r.material].filter(Boolean).join(' · '),values:{batch:r.batch_numbers||''}}));
  }else if(k==='output'){
   links=[['Buka OEE Monitoring','oee.html']];const scope=[...new Set(scopeMachines.map(wasteLineId).filter(Boolean))];
-  const oee=await safeRead(()=>readRows('oee_shiftly_line',{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift}));
+  const oee=await safeRead(()=>readRows('oee_carton_shiftly_line',{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift,gedung:'eq.'+c.gedung},'tanggal,shift,gedung,mesin,target_carton,output_carton,missing_target_count,missing_output_count'));
   const rows=oee.ok?outputRows(oee.rows,c,scope):[];
-  html='<p class="linked-note">Target dan aktual resmi per line mengikuti perhitungan SOR/OEE. Target produksi = kapasitas target_pcs × target OEE gedung.</p>';
-  if(!oee.ok||!scope.length)html+=linkedState(!oee.ok?'Data OEE tidak dapat dibaca.':'Mapping line belum tersedia.');
-  else for(const r of rows){const ach=validNumber(r.target)&&r.target>0&&validNumber(r.actual)?100*r.actual/r.target:null;html+='<div class="linked-group-title">'+esc(r.line.replace('_',' ')+' · '+r.state)+'</div>'+linkedMetrics([{label:'Target produksi',value:r.target,unit:'pcs',note:'Target OEE gedung '+r.rate+'%'},{label:'Actual produksi',value:r.actual,unit:'pcs',note:'Output resmi OEE'},{label:'Achievement',value:ach,unit:'%',tone:validNumber(ach)?ach>=100?'good':'bad':'pending',note:validNumber(r.target)&&r.target===0?'Tidak ada target produksi':'Actual / target'},{label:'Gap',value:validNumber(r.target)&&validNumber(r.actual)?r.actual-r.target:null,unit:'pcs',note:'Actual − target'}]);}
-  const unsupported=scopeMachines.filter(m=>!wasteLineId(m));if(unsupported.length)html+='<p class="linked-note">Mapping belum tersedia: '+esc(unsupported.join(', '))+'</p>';
+  const unsupported=scopeMachines.filter(m=>!wasteLineId(m));
+  if(!oee.ok||!scope.length)html=linkedState(!oee.ok?'Data karton OEE tidak dapat dibaca.':'Mapping line belum tersedia.');
+  else {
+   const target=unsupported.length?null:sumValid(rows,'target'),actual=unsupported.length?null:sumValid(rows,'actual');
+   const ach=validNumber(target)&&target>0&&validNumber(actual)?100*actual/target:null;
+   html=linkedMetrics([{label:'Target produksi',value:target,unit:'karton',note:'Target Carton'},{label:'Actual produksi',value:actual,unit:'karton',note:'Output Carton'},{label:'Achievement',value:ach,unit:'%',tone:validNumber(ach)?ach>=100?'good':'bad':'pending',note:target===0?'Tidak ada target produksi':'Actual / target'},{label:'Gap',value:validNumber(target)&&validNumber(actual)?actual-target:null,unit:'karton',note:'Actual − target'}]);
+   if(rows.length>1||rows.some(r=>r.state!=='Tersinkron'))html+=linkTable(['Line','Target (karton)','Actual (karton)','Status'],rows.map(r=>[r.line.replace('_',' '),displayNum(r.target),displayNum(r.actual),r.state]),[1,2]);
+   if(!validNumber(target)||!validNumber(actual))html+='<small>— berarti data belum lengkap atau belum tersedia.</small>';
+  }
+  if(unsupported.length)html+='<p class="linked-note">Mapping belum tersedia: '+esc(unsupported.join(', '))+'</p>';
  }else if(k==='reject'){
   links=[['Buka Waste Monitoring','waste.html']];const r=await safeRead(()=>readRows('waste_shiftly',{tanggal:'eq.'+c.tanggal,shift:'eq.'+c.shift},'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton'));
   const scope=[...new Set(scopeMachines.map(wasteLineId).filter(Boolean))];
@@ -764,7 +784,7 @@ async function loadLinked(c,k,token,referenceSeq){let html='',refs=[],links=[];c
   if(results.some(x=>!x.ok))html+='<p class="linked-note">Sebagian tabel parameter tidak dapat dibaca.</p>';
  }
  }catch(e){html=linkedState('Referensi belum dapat dibaca. Coba Perbarui.');refs=[];}
- if(referenceSeq!==undefined){if(referenceSeq===refSeq)$('refBox').innerHTML=html;return}
+ if(referenceSeq!==undefined){if(lineMode&&referenceSeq===refTokens[k]){$(k+'Ref').innerHTML=html;$(k==='quality'?'refreshQualityRef':'refreshOutputRef').disabled=false}return}
  if(token!==linkSerial||kmsParameter!==k)return;renderLinked(c,k,html,refs,links);
 }
 function timeSelect(slot,kind,max){let options='<option value="">'+(max===24?'Jam':'Menit')+'</option>';for(let i=0;i<max;i++){const v=String(i).padStart(2,'0');options+='<option value="'+v+'">'+v+'</option>';}return '<select aria-label="'+esc(kind)+'" id="dt-'+slot+'-'+kind+'">'+options+'</select>';}
@@ -810,7 +830,8 @@ issueSubmit=async function(e){if(formSaving)return e.preventDefault();if(lineMod
 };
 
 $('linked-refresh').addEventListener('click',scheduleLinked);
-let lineMode=true,lineDirty=false,lineBusy=false,lineReady=false,lineSeq=0,activeRecord=null,lineRows=[],moving=false,lastCtx=null,refSeq=0;
+let lineMode=true,lineDirty=false,lineBusy=false,lineReady=false,lineSeq=0,activeRecord=null,lineRows=[],moving=false,lastCtx=null;
+const refTokens={quality:0,output:0};
 const keysLine=['tanggal','shift','gedung','line-group'];
 const kinds=['safety','quality'];
 const lineFields=(k)=>{
@@ -845,6 +866,7 @@ function showFinding(k){
 for(const [i,k] of kinds.entries()){
  const wrap=document.createElement('section');wrap.className='unit';
  wrap.innerHTML='<h4><i>0'+(i+1)+'</i> '+(i?'Quality':'Safety')+' Finding</h4><small>'+(i?'Ketidaksesuaian produk, proses atau produk HOLD':'Tindakan atau kondisi tidak aman')+'</small><div class="choices"><label><input type="radio" name="'+k+'" id="'+k+'No" required>Tidak ada temuan</label><label><input type="radio" name="'+k+'" id="'+k+'Yes" required>Ada temuan</label></div><fieldset hidden disabled id="'+k+'Wrap"><div id="'+k+'Rows"></div><button type="button" class="textBtn" style="margin-top:14px">+ Tambah temuan</button></fieldset>';
+ if(k==='quality')wrap.insertAdjacentHTML('beforeend','<div class="inline-ref"><div class="inline-ref-head"><div><b>FTQ Monitoring</b><small>Factory Bojonegoro · per shift</small></div><button class="textBtn" type="button" id="refreshQualityRef">Perbarui</button></div><div id="qualityRef" aria-live="polite"></div></div>');
  $('findings').append(wrap);
  $(k+'Wrap').lastElementChild.onclick=()=>{addFinding(k);lineDirty=true};
  wrap.querySelector('.choices').onchange=()=>showFinding(k);
@@ -915,7 +937,7 @@ function lineError(e){
 }
 async function loadLine(){
  const n=++lineSeq,c=curCtx();lastCtx=c;moving=false;lineReady=false;lineRows=[];fillLine(null);refreshWaste();
- $('references').open=false;$('refBox').replaceChildren();++refSeq;
+ refreshReferences();
  $('lineList').textContent='Pilih tanggal, shift dan gedung.';lineMsg('Lengkapi identitas shift dan pilih line.');
  if(!c.tanggal||!c.shift||!c.gedung)return;
  $('lineList').textContent='Memuat rekap…';lineMsg('Memeriksa catatan shift…');
@@ -934,7 +956,7 @@ function applyScope(useLine){
  lineMode=useLine;document.body.classList.toggle('lineMode',useLine);
  $('goLine').setAttribute('aria-pressed',String(useLine));$('goMachine').setAttribute('aria-pressed',String(!useLine));
  $('sku').required=!useLine;setMachineMenu(false);
- if(useLine)loadLine();else{lineSeq++;wasteSeq++;lineDirty=false;moving=false;render()}
+ if(useLine)loadLine();else{lineSeq++;wasteSeq++;refTokens.quality++;refTokens.output++;lineDirty=false;moving=false;render()}
 }
 $('goLine').onclick=()=>{
  if(lineMode||formSaving||pendingBatch||dtPending?.saved.size)return;
@@ -954,7 +976,7 @@ $('moveLine').onclick=()=>{
 for(const k of keysLine)$(k).addEventListener('change',e=>{
  if(!lineMode)return;
  if(!moving&&!discardLine()){e.stopImmediatePropagation();$(k).value=k==='line-group'?lastCtx.lineGroup:lastCtx[k]||'';return}
- queueMicrotask(()=>{if(moving){lineButtons();refreshWaste();$('references').open=false;refSeq++}else loadLine()})
+ queueMicrotask(()=>{if(moving){lineButtons();refreshWaste();refreshReferences()}else loadLine()})
 },true);
 $('lineForm').oninput=e=>{lineDirty=true};
 $('tl').addEventListener('input',()=>{if(lineMode&&activeLine()&&lineReady)lineDirty=true});
@@ -982,13 +1004,15 @@ $('lineForm').onsubmit=async e=>{
  finally{lineBusy=false;locks.forEach(id=>$(id).inert=false);lineButtons()}
 };
 async function reference(k){
- const seq=++refSeq,c=curCtx();c.mesins=[];c.linkMachines=availableMachines();
- document.querySelectorAll('[data-ref]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ref===k)));
- if(!activeLine()||!c.shift||!c.tanggal){$('refBox').textContent='Lengkapi identitas shift terlebih dahulu.';return}
- $('refBox').textContent='Memuat…';await loadLinked(c,k,0,seq)
+ const seq=++refTokens[k],c=curCtx();c.mesins=[];c.linkMachines=availableMachines();
+ const box=$(k+'Ref'),btn=$(k==='quality'?'refreshQualityRef':'refreshOutputRef');
+ btn.disabled=false;
+ if(!activeLine()||!c.shift||!c.tanggal){box.innerHTML=linkedState('Lengkapi identitas shift terlebih dahulu.');return}
+ btn.disabled=true;box.innerHTML=linkedState('Memuat data…');
+ await loadLinked(c,k,0,seq);
 }
-$('references').ontoggle=()=>{if($('references').open)reference('output')};
-document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>reference(b.dataset.ref));
-
+function refreshReferences(){reference('quality');reference('output')}
+$('refreshQualityRef').onclick=()=>reference('quality');
+$('refreshOutputRef').onclick=()=>reference('output');
 setup();if(!editing)applyScope(true);
 </script><script>{const originalPersist=persist;const syncScript=document.createElement('script');syncScript.onload=()=>{if(!window.SHO_API&&persist!==originalPersist){window.SHO_API={save:(...args)=>persist(...args),sync:async()=>{render()}};$('reload-log').onclick=()=>{if(!kmsParameter||confirm('Muat ulang halaman dan tinggalkan perubahan yang belum disimpan?')) location.reload()}}};syncScript.src='sho-online.js?v=20261027-sw37-fix2';syncScript.async=false;syncScript.onerror=()=>{if(!lineMode)notify('Riwayat mesin memerlukan sho-online.js.',true);document.getElementById('sho-connection').textContent='File sinkronisasi tidak ditemukan';document.getElementById('sho-connection').className='pill warn';};document.body.appendChild(syncScript);}</script></body></html>
