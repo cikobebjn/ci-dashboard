@@ -295,6 +295,24 @@ html[data-view] .footer{color:#8b9ab0}
 .dor-logo{display:block;flex:none;height:clamp(38px,2.9vw,58px);width:auto;max-width:72px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(38,70,113,.16))}
 @media(max-width:760px){.dor-logo{height:34px}}
 .kpi-value.delivery-good{color:var(--good)!important}.kpi-value.delivery-bad{color:var(--bad)!important}.detail-group li.target-achieved{border-color:#b0dfce;background:var(--good-tint);color:var(--good)}.detail-group li.target-missed{border-color:#f1c1c5;background:var(--bad-tint);color:var(--bad)}
+
+/* SHO finding status: separate from SOR checklist triggers. */
+html[data-view] .sho-findings{display:grid;gap:6px;min-width:0}
+html[data-view] .sho-finding{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+html[data-view] .sho-finding .finding-label{font-size:clamp(12px,.91vw,20px);font-weight:700;line-height:1.2}
+html[data-view] .sho-finding .finding-note{grid-column:1/-1;font-size:clamp(10.5px,.75vw,16px);color:var(--muted);line-height:1.15}
+html[data-view] .sho-finding .pill{font-size:clamp(10px,.72vw,16px);padding:3px 7px;max-width:100%;white-space:normal;text-align:right}
+html[data-view] .sho-finding[data-level=bad]{background:var(--bad-tint);border-color:#efc8ce}
+html[data-view] .sho-finding[data-level=good]{background:var(--good-tint);border-color:#b9e2d2}
+html[data-view] .sho-finding[data-level=warn]{background:var(--warn-tint)}
+html[data-view=modern] .sho-card{grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:clamp(7px,1.05vh,18px)}
+html[data-view=modern] .sho-kpis{padding-block:clamp(8px,1.2vh,20px)}
+html[data-view=modern] .sho-issue{overflow-y:auto}
+html[data-view=classic] .sho-card{grid-template-rows:auto auto auto auto minmax(0,1fr);gap:8px}
+@media(min-width:961px) and (max-height:749px){html[data-view=modern] .sho-card{gap:6px;padding:12px}html[data-view=modern] .sho-count strong{font-size:clamp(35px,6.5vh,50px)}html[data-view=modern] .sho-kpis{padding-block:7px}html[data-view=modern] .sho-finding{padding:5px 8px}html[data-view=modern] .sho-issue strong{-webkit-line-clamp:1}html[data-view=modern] #sho-lead-action{-webkit-line-clamp:1}}
+@media(max-width:960px){html[data-view=modern] .sho-card{grid-template-rows:auto auto auto auto}html[data-view=modern] .sho-findings{grid-column:1;grid-row:4}html[data-view=modern] .sho-issue{grid-row:1/5}}
+@media(max-width:600px){html[data-view=modern] .sho-card{grid-template-rows:auto auto auto auto auto auto}html[data-view=modern] .sho-issue{grid-row:5}html[data-view=modern] .sho-findings{grid-row:4}html[data-view=modern] .sho-more{grid-row:6}}
+@media(max-width:760px){html[data-view=classic] .sho-card{grid-template-rows:auto auto auto auto auto}}
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 </head>
@@ -318,6 +336,10 @@ html[data-view] .footer{color:#8b9ab0}
         <div class="sho-state"><span class="eyebrow">Ringkasan kejadian</span><span id="sho-open-pill" class="pill">Memuat</span></div>
         <div class="sho-count"><strong id="sho-count">—</strong><span><span class="classic-only">KEJADIAN<br>SHO</span><span class="modern-only">kejadian</span></span></div>
         <div class="sho-kpis"><div class="sho-mini"><span>Outstanding</span><strong id="sho-outstanding">—</strong></div><div class="sho-mini"><span>Downtime</span><strong id="sho-downtime">—</strong></div></div>
+        <div class="sho-findings" aria-live="polite">
+          <div class="sho-finding" id="sho-safety-finding" data-level="warn"><span class="finding-label">Safety Finding</span><span id="sho-safety-status" class="pill warn">Memuat</span><small id="sho-safety-note" class="finding-note">Menunggu data SHO</small></div>
+          <div class="sho-finding" id="sho-quality-finding" data-level="warn"><span class="finding-label">Quality Finding</span><span id="sho-quality-status" class="pill warn">Memuat</span><small id="sho-quality-note" class="finding-note">Menunggu data SHO</small></div>
+        </div>
         <div class="sho-issue"><label>Isu utama SHO</label><strong id="sho-issue">Memuat data…</strong><span id="sho-lead-action" class="modern-only" hidden></span><small id="sho-issue-meta">—</small></div><div class="modern-only sho-more">Lihat kejadian dan tindakan<svg class="ui-icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></div>
       </div>
     </div>
@@ -383,6 +405,34 @@ function isAnswered(v){return typeof v==='boolean'||finite(v)||str(v)!==''}
 function lineMatches(value,c){if(!c.line)return true;const text=norm(value);return text.includes(norm(c.line.label))||text.includes(norm(c.line.packagingLine))||c.line.machines.some(m=>text.includes(norm(m)))}
 function rowScope(row,c,includeShift=true){const b=buildNum(row.gedung||row.building);if(c.building&&b&&b!==c.building)return false;if(includeShift&&c.shift&&shiftNum(row.shift)!==c.shift)return false;return lineMatches([row.line,row.mesin,row.machine,row.mesin_area].filter(Boolean).join(' '),c)}
 function category(row){const tag=/^\[([^\]]+)\]\s*/.exec(str(row.problem))?.[1];return tag?tag.toUpperCase():str(row.category).toUpperCase()}
+// The operator form saves explicit finding tags [Safety] and [Quality – HOLD].
+function shoFindingType(r){
+ const tag=/^\[([^\]]+)\]\s*/.exec(str(r.problem))?.[1];
+ const n=norm(tag||r.category);
+ if(['S','SAFETY'].includes(n))return 'safety';
+ if(['QUALITY','QUALITY HOLD','HOLD'].includes(n))return 'quality';
+ // Legacy untagged Q can also include reject / centerline; require explicit HOLD.
+ if(!tag&&n==='Q'&&/\bHOLD\b/i.test(str(r.problem)))return 'quality';
+ return '';
+}
+function summarizeShoFinding(type,prodRows,openRows,prodOk,openOk){
+ const current=prodRows.filter(r=>shoFindingType(r)===type);
+ const outstanding=openRows.filter(r=>shoFindingType(r)===type);
+ const sameDateOpen=current.filter(r=>!closed(r.status)).length;
+ const label=(current.length||outstanding.length)?'Ada finding':(!prodOk||!openOk)?'Data belum lengkap':'Tidak tercatat';
+ const kind=(current.length||outstanding.length)?'bad':(!prodOk||!openOk)?'warn':'good';
+ const note=(prodOk?fmtInt(current.length)+' temuan tanggal ini':'Temuan hari ini: —')+' · '+(openOk?fmtInt(outstanding.length)+' outstanding':prodOk?fmtInt(sameDateOpen)+' open hari ini':'Outstanding: —');
+ return {current,outstanding,label,kind,note};
+}
+function paintShoFinding(type,result){
+ $('sho-'+type+'-finding').dataset.level=result.kind;
+ setStatus('sho-'+type+'-status',result.label,result.kind);
+ setText('sho-'+type+'-note',result.note);
+}
+function findingDetail(result){
+ const rows=[...result.current,...result.outstanding.filter(r=>!result.current.some(x=>x.id===r.id))];
+ return [result.label+' · '+result.note,...rows.map(issueDetail)];
+}
 function issueText(row){return str(row.problem).replace(/^\[[^\]]+\]\s*/,'').split('\n')[0]||str(row.issue)||'Issue tercatat'}
 function downtimeMinutes(row){if(!(row.machine_stopped===true||str(row.machine_stopped).toLowerCase()==='true')||!row.time_end)return 0;return finite(row.duration_minutes)&&Number(row.duration_minutes)>0?Number(row.duration_minutes):finite(row.downtime_minutes)&&Number(row.downtime_minutes)>0?Number(row.downtime_minutes):0}
 function severity(row){const p=str(row.priority).toLowerCase();return p.includes('high')||p.includes('tinggi')?3:p.includes('medium')||p.includes('sedang')?2:1}
@@ -559,6 +609,7 @@ function modalEvents(){
 function loadView(c){
  const blank=!c.date;
  detailStore={};
+ for(const type of ['safety','quality'])paintShoFinding(type,{kind:'warn',label:blank?'Pilih tanggal':'Memuat',note:blank?'Pilih tanggal review':'Menunggu data SHO'});
  for(const el of document.querySelectorAll('.kpi-value,.sho-count strong,.sho-mini strong,.trigger strong,#sho-issue-meta'))el.textContent='—';
  for(const el of document.querySelectorAll('.kpi-note,.risk-info,#sho-issue'))el.textContent=blank?'Pilih tanggal':'Memuat…';
  for(const el of document.querySelectorAll('.kpi-issue'))setIssue(el.id,blank?'Pilih tanggal':'Memuat…','neutral');
@@ -597,6 +648,7 @@ function expectedLines(c,oeeRows,reviews){if(c.line)return [c.line];const candid
 function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const prodRows=prod.ok?prod.data.filter(r=>r.tanggal===c.date&&rowScope(r,c)):[],openRows=open.ok?open.data.filter(r=>r.tanggal&&r.tanggal<=c.date&&!closed(r.status)&&(!c.shift||r.tanggal<c.date||Number(shiftNum(r.shift))<=Number(c.shift))&&rowScope(r,c,false)):[];
  const reviews=sor.ok?getReviews(sor.data,c):[],oeeRows=oee.ok?oee.data.filter(r=>r.tanggal===c.date&&rowScope(r,c)):[],ciltRows=cilt.ok?cilt.data.filter(r=>str(r.check_date)===c.date&&rowScope(r,c)):[],down=prodRows.reduce((n,r)=>n+downtimeMinutes(r),0);
+ const safetyFinding=summarizeShoFinding('safety',prodRows,openRows,prod.ok,open.ok),qualityFinding=summarizeShoFinding('quality',prodRows,openRows,prod.ok,open.ok);paintShoFinding('safety',safetyFinding);paintShoFinding('quality',qualityFinding);
  setText('sho-count',prod.ok?fmtInt(prodRows.length):'—');setText('sho-outstanding',open.ok?fmtInt(openRows.length):'—');setText('sho-downtime',prod.ok?fmtInt(down)+' mnt':'—');setStatus('sho-open-pill',open.ok?openRows.length+' open':'Gagal',open.ok?(openRows.length?'warn':'good'):'bad');
  const lead=[...openRows].sort((a,b)=>severity(b)-severity(a)||newest(a,b))[0]||[...prodRows].sort((a,b)=>severity(b)-severity(a)||newest(a,b))[0];setText('sho-issue',lead?issueText(lead):prod.ok?'Tidak ada kejadian tercatat':'SHO tidak dapat dibaca');setText('sho-issue-meta',lead?[str(lead.line||lead.mesin||'Area tidak tercatat'),str(lead.pic?'PIC '+lead.pic:''),str(lead.status||'')].filter(Boolean).join(' · '):scopeName(c));
  const ss=triggerStats(reviews,'safety',7),qs=triggerStats(reviews,'quality',6),safetyStatus=triggerSummary(reviews,'safety',7,'HIGH RISK','LOW RISK'),qualityStatus=triggerSummary(reviews,'quality',6,'HIGH RISK','LOW RISK');trigger('safety-trigger',safetyStatus,ss);trigger('quality-trigger',qualityStatus,qs);
@@ -613,7 +665,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const cilItems=[];for(const r of ciltRows){let a=r.checks;if(typeof a==='string'){try{a=JSON.parse(a)}catch{a=[]}}if(Array.isArray(a))for(const x of a)cilItems.push([r.machine,r.hour_slot,'Task '+(x?.task_id||'?'),displayValue(x?.status)].filter(Boolean).join(' · '))}
  const deliveryLines=deliveryLineSummary(c,oeeRows),deliveryRows=deliveryLines.map(x=>({className:x.actual===null?'':x.actual>=x.target?'target-achieved':'target-missed',text:x.label+' · Aktual '+(x.actual===null?'belum ada data':fmt(x.actual,2)+'%')+' · Target ≥ '+fmt(x.target,1)+'% · '+(x.actual===null?'Belum ada data':x.actual>=x.target?'ACHIEVE':'NOT ACHIEVE')}));
  detailStore={
-   sho:{title:'Ringkasan SHO',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian SHO',fmtInt(openRows.length)+' outstanding',fmtInt(down)+' menit downtime']),detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
+   sho:{title:'Ringkasan SHO',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian SHO',fmtInt(openRows.length)+' outstanding',fmtInt(down)+' menit downtime']),detailGroup('Safety Finding',findingDetail(safetyFinding)),detailGroup('Quality Finding / HOLD',findingDetail(qualityFinding)),detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
    safety:{title:'Safety Trigger',subtitle:scopeName(c),groups:[detailGroup('Status',[safetyStatus.text,ss.total?ss.answered+'/'+ss.total+' trigger terjawab':'Tidak ada trigger tersimpan']),detailGroup('Jawaban Safety per review',safetyRows.flat())]},
    quality:{title:'Quality Trigger',subtitle:scopeName(c),groups:[detailGroup('Status',[qualityStatus.text,qs.total?qs.answered+'/'+qs.total+' trigger terjawab':'Tidak ada trigger tersimpan']),detailGroup('Jawaban Quality per review',qualityRows.flat())]},
    cost,
