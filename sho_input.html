@@ -161,6 +161,11 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
 .inline-ref .linked-scroll{max-height:180px;max-width:100%}
 .inline-ref .linked-scroll table{min-width:380px}
 @media(max-width:400px){.inline-ref .linked-metric{padding:8px}}
+</style><style>
+.row-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;flex:none!important}
+.btn-delete{border:1px solid #f0c7cb;background:#fff5f5;color:#b52e3d;font:700 12px system-ui;border-radius:9px;padding:9px 12px;cursor:pointer}
+.btn-delete:hover{background:#ffe4e6}.btn-delete:disabled{opacity:.5;cursor:default}
+@media(max-width:520px){.logrow{align-items:flex-start;flex-wrap:wrap}.logrow .row-actions{width:100%;justify-content:flex-end}}
 </style></head><body class="lineMode"><header class="head"><div class="head-in"><div class="brand"><span class="mark">K</span><span><b>PT KOBE BOGA UTAMA</b><small>BOJONEGORO · SHIFT HAND OVER</small></span></div><div class="head-actions"><span id="sho-connection" class="pill warn" style="display:none!important" aria-hidden="true">Supabase: menghubungkan...</span></div></div></header><main class="wrap">
 <section class="hero"><div><div class="eyebrow">OPERATOR · INPUT REAL TIME</div><h1>Form Input Operator</h1><p>Isi satu rekap untuk setiap line per shift. Catat gangguan dan parameter mesin secara terpisah.</p></div><div class="hero-right"><button class="btn btn-white" id="back-to-review" type="button">← Kembali ke Monitoring</button></div></section>
 <nav id="scopeTabs" aria-label="Jenis input">
@@ -223,7 +228,7 @@ body.lineMode #shift-identity-card .grid-ctx{display:grid;grid-template-columns:
     <div class="field"><label for="issue-status">Status tindak lanjut *</label><select id="issue-status" required><option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Closed">Closed</option></select></div>
   </div>
 </section><div class="sticky-actions"><div class="row"><button class="btn btn-quiet btn-sm hide" type="button" id="cancel-edit">Batal Edit</button><button class="btn btn-primary" type="submit" id="save-issue">Simpan Issue</button></div></div></fieldset></form></div></section></div></div>
-<section class="card" id="live-log" hidden><div class="card-title"><b>Riwayat Mesin pada Shift Ini</b><button type="button" id="reload-log" class="btn btn-quiet btn-sm">Muat ulang</button></div><div class="card-body" id="loglist"></div></section><div class="footer">KOBE · SHIFT HAND OVER · REKAP LINE V3.3</div>
+<section class="card" id="live-log" hidden><div class="card-title"><b>Riwayat Mesin pada Shift Ini</b><button type="button" id="reload-log" class="btn btn-quiet btn-sm">Muat ulang</button></div><div class="card-body" id="loglist"></div></section><div class="footer">KOBE · SHIFT HAND OVER · REKAP LINE V3.4</div>
 </main><script>
 'use strict';
 const BASE='https://bmnhtxalfsfaefacgtpm.supabase.co';
@@ -503,20 +508,47 @@ function unpackKmsIssue(row){
 }
 function packKmsIssue(problem,action){const p=KMS_PARAMS[kmsParameter];if(!p)return {problem,action};const values=readKmsMeta();const lines=p.fields.filter(f=>values[f.key]).map(f=>f.label.replace(' (opsional)','')+': '+values[f.key].replace(/[\r\n]+/g,' '));const label=kmsParameter==='quality'&&values.qualitytype!=='Produk HOLD'&&!values.holdqty&&!values.holdstatus&&!editing?.problem?.startsWith('[Quality – HOLD]')?'Quality Finding':p.label;return {problem:'['+label+'] '+problem,action:action+(lines.length?KMS_META_MARK+lines.join('\n'):'')};}
 
-let logRows=[];
+let logRows=[],deleting=false;
+const deletedMachineIds=new Set();
+function deleteFailure(e){
+ const t=String(e.message||e);
+ if(/SHO_DELETE_CONFLICT/.test(t))return 'Catatan sudah berubah atau sudah dihapus. Muat ulang riwayat sebelum mencoba lagi.';
+ if(/404|PGRST202/.test(t))return 'Fungsi Hapus belum terpasang. Jalankan SHO_Rekap_Line.sql versi terbaru.';
+ return 'Penghapusan belum terkonfirmasi. '+t+' Muat ulang riwayat untuk memeriksa.';
+}
+function lockDelete(ids,on){for(const id of ids){const el=$(id);if(el)el.inert=on}}
+async function deleteMachine(row){
+ if(!row||deleting||formSaving||lineBusy||!row.id)return;
+ if(dtPending?.saved.size||pendingBatch){notify('Selesaikan penyimpanan terlebih dahulu.',true);return}
+ const editingThis=editing&&String(editing.id)===String(row.id);
+ const problem=unpackKmsIssue(row).problem;
+ if(!confirm('Hapus permanen catatan mesin ini?\n'+row.tanggal+' · Shift '+row.shift+' · Gedung '+row.gedung+' · '+row.mesin+'\n'+String(problem).slice(0,250)+(editingThis?'\nPerubahan edit yang belum disimpan juga akan hilang.':'')+'\nHanya catatan ini yang dihapus.'))return;
+ const ids=['quick-form','shift-identity-card','live-log','scopeTabs'];deleting=true;lockDelete(ids,true);
+ try{
+ const deleted=await req('rpc/sho_issue_delete',{method:'POST',body:{p_id:String(row.id),p_date:row.tanggal,p_shift:Number(row.shift),p_building:String(row.gedung),p_machine:row.mesin,p_updated_at:row.updated_at??null}});
+ if(deleted!==true)throw Error('SHO_DELETE_CONFLICT');
+ deletedMachineIds.add(String(row.id));state.issues=state.issues.filter(x=>String(x.id)!==String(row.id));
+ if(editingThis){returnCtx=null;resetForm();writeCtx()}
+ render();notify('Catatan mesin berhasil dihapus.');
+ try{await window.SHO_API?.sync(true);render()}catch(err){console.warn('Hapus berhasil; refresh belum tersedia.',err)}
+ }catch(e){notify(deleteFailure(e),true)}
+ finally{deleting=false;lockDelete(ids,false)}
+}
+
 function render(){
  
  $('live-log').hidden=false;
  const c=curCtx(), box=$('loglist'), machines=c.mesins.length?c.mesins:availableMachines();
  if(!c.tanggal||!c.shift||!c.gedung){box.innerHTML='<p>Pilih tanggal, shift dan gedung untuk melihat catatan.</p>';return}
- logRows=state.issues.filter(x=>x.tanggal===c.tanggal&&Number(x.shift)===c.shift&&String(x.gedung)===c.gedung&&(!machines.length||machines.some(m=>norm(m)===norm(x.mesin)))&&(!c.sku||x.sku===c.sku)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
+ logRows=state.issues.filter(x=>!deletedMachineIds.has(String(x.id))&&x.tanggal===c.tanggal&&Number(x.shift)===c.shift&&String(x.gedung)===c.gedung&&(!machines.length||machines.some(m=>norm(m)===norm(x.mesin)))&&(!c.sku||x.sku===c.sku)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
  box.innerHTML='<p>'+logRows.length+' catatan sesuai filter'+(state.online?'':' · Koneksi belum terkonfirmasi')+'</p>'+logRows.map((x,i)=>{
  const r=unpackKmsIssue(x);
- return '<div class="logrow"><div><b>'+esc(titles[r.key]||'Catatan terdahulu')+'</b> · '+esc(x.mesin)+' · '+esc(x.status)+'<small>'+esc(x.sku)+' · '+esc(x.tl)+'</small><div>'+esc(r.problem)+'</div><small>'+esc(r.action)+' · PIC '+esc(x.pic)+'</small></div><button type="button" class="btn btn-quiet btn-sm" data-row="'+i+'">Edit</button></div>'
+ return '<div class="logrow"><div><b>'+esc(titles[r.key]||'Catatan terdahulu')+'</b> · '+esc(x.mesin)+' · '+esc(x.status)+'<small>'+esc(x.sku)+' · '+esc(x.tl)+'</small><div>'+esc(r.problem)+'</div><small>'+esc(r.action)+' · PIC '+esc(x.pic)+'</small></div><div class="row-actions"><button type="button" class="btn btn-quiet btn-sm" data-row="'+i+'">Edit</button><button type="button" class="btn-delete" data-delete-row="'+i+'">Hapus</button></div></div>'
  }).join('');
 }
 $('loglist').onclick=e=>{
- const b=e.target.closest('[data-row]');if(!b||formSaving)return;if(dtPending?.saved.size||pendingBatch){notify('Selesaikan penyimpanan terlebih dahulu.',true);return;}
+ const del=e.target.closest('[data-delete-row]');if(del){deleteMachine(logRows[Number(del.dataset.deleteRow)]);return}
+ const b=e.target.closest('[data-row]');if(!b||formSaving||deleting)return;if(dtPending?.saved.size||pendingBatch){notify('Selesaikan penyimpanan terlebih dahulu.',true);return;}
  if(kmsParameter&&!confirm('Buka catatan ini dan tinggalkan isian yang belum disimpan?'))return;
  const row=logRows[Number(b.dataset.row)];resetForm();startEdit(row);render()
 };
@@ -820,7 +852,7 @@ function specialRows(){const c=curCtx(),{mesins,lineGroup,...ctx}=c,stamp=new Da
  const rows=[];for(let i=1;i<=3;i++){const get=k=>dtValue(i,k),a=dtTime(i,'s'),b=dtTime(i,'e'),problem=get('problem'),action=get('action'),pic=get('pic'),machine=get('machine'),status=get('status'),prevent=get('prevent');const started=[problem,action,pic,prevent,get('sh'),get('sm'),get('eh'),get('em')].some(Boolean)||status!=='Open';if(!started)continue;if(!mesins.includes(machine)||!problem||!action||!pic||!a)throw Error('Top '+i+': lengkapi mesin, penyebab, tindakan, jam mulai dan PIC.');if(Boolean(get('eh'))!==Boolean(get('em')))throw Error('Top '+i+': lengkapi jam dan menit selesai.');if(status==='Closed'&&!b)throw Error('Top '+i+': jam selesai wajib untuk Closed.');const duration=b?diffMinutes(a,b):0;if(duration===null)throw Error('Top '+i+': jam mulai dan selesai tidak boleh sama.');rows.push({...base,line:machine,mesin:machine,problem:'[Downtime] '+problem,action:action+(prevent?'\n\nDetail KMS:\nPencegahan kejadian berulang: '+prevent:''),pic,status,time_start:a,time_end:b,duration_minutes:duration,machine_stopped:true,downtime_minutes:duration});}
  if(!rows.length)throw Error('Isi minimal satu kejadian downtime.');const signatures=rows.map(r=>JSON.stringify([r.mesin,r.problem,r.time_start,r.time_end]));if(new Set(signatures).size!==signatures.length)throw Error('Terdapat kejadian downtime yang sama pada beberapa slot.');return rows;
 }
-issueSubmit=async function(e){if(formSaving)return e.preventDefault();if(lineMode)return e.preventDefault();if(!dtMode()&&!outputMode()){formSaving=true;try{await originalSubmit(e)}finally{formSaving=false;if(!kmsParameter)setParameter('')}return;}e.preventDefault();if(!validate())return;let rows;try{rows=specialRows();}catch(err){notify(err.message,true);return;}
+issueSubmit=async function(e){if(formSaving||deleting)return e.preventDefault();if(lineMode)return e.preventDefault();if(!dtMode()&&!outputMode()){formSaving=true;try{await originalSubmit(e)}finally{formSaving=false;if(!kmsParameter)setParameter('')}return;}e.preventDefault();if(!validate())return;let rows;try{rows=specialRows();}catch(err){notify(err.message,true);return;}
  const signature=JSON.stringify(rows.map(({occurred_at,updated_at,...r})=>r));if(dtPending&&dtPending.signature!==signature&&dtPending.saved.size){notify('Sebagian kejadian sudah tersimpan. Kembalikan isian sebelumnya untuk retry tanpa duplikasi.',true);return;}
  if(!dtPending||dtPending.signature!==signature)dtPending={signature,rows:rows.map(r=>({...r,id:editing?.id||id()})),saved:new Set()};
  if(!window.SHO_API){notify('Gagal menyimpan: koneksi Supabase belum siap.',true);return;}
@@ -928,7 +960,25 @@ function fillLine(r){
  lineDirty=false;lineButtons();
 }
 function showRecords(){
- $('lineList').innerHTML=lineRows.length?lineRows.map((r,i)=>'<div class="record"><div><b>'+esc(lineGroup(r.gedung,r.line_id)?.label||r.line_id)+'</b> · '+esc(r.operator_name)+'<small>Safety '+r.safety.length+' temuan · Quality '+r.quality.length+' temuan · Output '+esc(outputStatusLabel(r.output_status))+'</small></div><button type="button" class="textBtn" data-line-index="'+i+'">Edit</button></div>').join(''):'<small>Belum ada rekap untuk gedung dan shift ini.</small>';
+ $('lineList').innerHTML=lineRows.length?lineRows.map((r,i)=>'<div class="record"><div><b>'+esc(lineGroup(r.gedung,r.line_id)?.label||r.line_id)+'</b> · '+esc(r.operator_name)+'<small>Safety '+r.safety.length+' temuan · Quality '+r.quality.length+' temuan · Output '+esc(outputStatusLabel(r.output_status))+'</small></div><div class="row-actions"><button type="button" class="textBtn" data-line-index="'+i+'">Edit</button><button type="button" class="btn-delete" data-delete-line="'+i+'">Hapus</button></div></div>').join(''):'<small>Belum ada rekap untuk gedung dan shift ini.</small>';
+}
+async function deleteLine(r){
+ if(!r||deleting||lineBusy||formSaving||!lineReady)return;
+ const active=activeRecord?.id===r.id;
+ if(!confirm('Hapus permanen rekap '+(lineGroup(r.gedung,r.line_id)?.label||r.line_id)+'?\n'+r.tanggal+' · Shift '+r.shift+' · Gedung '+r.gedung+'\nSeluruh Safety, Quality dan status Output pada rekap ini akan dihapus.'+(active&&lineDirty?'\nEdit yang belum disimpan juga akan hilang.':'')+'\nData sumber OEE, FTQ, Waste dan catatan mesin tetap ada.'))return;
+ const ids=['lineForm','shift-identity-card','lineList','scopeTabs','moveLine'];deleting=true;lineBusy=true;lineButtons();lockDelete(ids,true);
+ try{
+  const deleted=await req('rpc/sho_line_delete',{method:'POST',body:{p_id:String(r.id),p_version:r.version,p_date:r.tanggal,p_shift:Number(r.shift),p_building:String(r.gedung),p_line:r.line_id}});
+  if(deleted!==true)throw Error('SHO_DELETE_CONFLICT');
+  lineRows=lineRows.filter(x=>x.id!==r.id);
+  if(active){
+   if(moving){applyCtx(lastCtx);writeCtx();moving=false;refreshWaste();refreshReferences()}
+   fillLine(null);lineReady=true;
+   lineMsg('Rekap telah dihapus. Silakan isi kembali jika diperlukan.');
+  }
+  showRecords();notify('Rekap line berhasil dihapus.');
+ }catch(e){notify(deleteFailure(e),true)}
+ finally{deleting=false;lineBusy=false;lockDelete(ids,false);lineButtons()}
 }
 function lineError(e){
  const t=String(e.message);
@@ -965,7 +1015,8 @@ $('goLine').onclick=()=>{
 };
 $('goMachine').onclick=()=>{if(lineMode&&discardLine()){if(moving)applyCtx(lastCtx);applyScope(false)}};
 $('lineList').onclick=e=>{
- const btn=e.target.closest('[data-line-index]');if(!btn||!discardLine())return;
+ const del=e.target.closest('[data-delete-line]');if(del){deleteLine(lineRows[Number(del.dataset.deleteLine)]);return}
+ const btn=e.target.closest('[data-line-index]');if(!btn||deleting||!discardLine())return;
  const r=lineRows[btn.dataset.lineIndex];applyCtx({...lastCtx,mesins:[],mesin:'',sku:'',lineGroup:r.line_id,tl:r.operator_name});writeCtx();loadLine();$('shift-identity-card').scrollIntoView({behavior:'smooth'})
 };
 $('refreshLine').onclick=()=>{if(discardLine()){if(moving){applyCtx(lastCtx);writeCtx()}loadLine()}};
@@ -983,7 +1034,7 @@ $('tl').addEventListener('input',()=>{if(lineMode&&activeLine()&&lineReady)lineD
 window.addEventListener('beforeunload',e=>{if(lineMode&&lineDirty){e.preventDefault();e.returnValue=''}});
 function fieldsOf(el){return Object.fromEntries([...el.querySelectorAll('[data-field]')].map(x=>[x.dataset.field,x.value.trim()]))}
 $('lineForm').onsubmit=async e=>{
- e.preventDefault();if(lineBusy||!lineReady||!lineMode)return;
+ e.preventDefault();if(lineBusy||deleting||!lineReady||!lineMode)return;
  for(const id of [...keysLine,'tl'])if(!$(id).value.trim()){notify('Lengkapi identitas shift dan nama operator.',true);$(id).focus();return}
  for(const x of $('lineForm').querySelectorAll('[data-field]:required:not(:disabled)'))if(!x.value.trim()){lineMsg('Kolom wajib belum lengkap.',true);x.focus();return}
  const c=curCtx(),data={tanggal:c.tanggal,shift:c.shift,gedung:c.gedung,line_id:c.lineGroup,operator_name:c.tl,output_status:$('outputAchieved').checked?'achieved':$('outputNotAchieved').checked?'not_achieved':null};
