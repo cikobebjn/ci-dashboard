@@ -358,7 +358,7 @@ footer a .ico{width:15px}
       <div id="content"></div>
       <div id="page" hidden><span id="display-count" aria-live="polite"></span><button id="more" class="action quiet" type="button">Lihat lainnya</button></div>
     </section>
-    <footer><a href="index.html"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg> Dashboard Utama</a><span>PT KOBE BOGA UTAMA · BOJONEGORO · SHO V3.8</span></footer>
+    <footer><a href="index.html"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg> Dashboard Utama</a><span>PT KOBE BOGA UTAMA · BOJONEGORO · SHO V3.9</span></footer>
   </main>
   <script>
 // Tetap menggunakan state, event, serta data master yang dibaca modul SHO.
@@ -762,14 +762,15 @@ async function loadOverview(force=false){
  if(!force&&overview.key===key)return;
  const serial=++overviewSerial;overview=overview.key===key?{...overview,loading:true}:{key,loading:true};renderOverview(c);
  const lines=selectedLines(c),buildings=[...new Set(lines.map(l=>l.g))],filters={tanggal:'eq.'+c.tanggal,shift:'in.('+c.shiftIds.join(',')+')'};
- const [recaps,oee,waste,cats]=await Promise.all([
+ const [recaps,oee,oeeActual,waste,cats]=await Promise.all([
  Promise.all(buildings.flatMap(g=>c.shiftIds.map(sh=>readMonitor('rpc/sho_line_read',{p_date:c.tanggal,p_shift:Number(sh),p_building:g}).then(x=>({...x,g,sh}))))),
  getMonitor('oee_carton_shiftly_line',filters,'tanggal,shift,gedung,mesin,target_carton,output_carton,missing_target_count,missing_output_count'),
+ getMonitor('oee_shiftly_line',filters,'*'),
  getMonitor('waste_shiftly',filters,'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton'),
  getMonitor('sho_issues',{...filters,...(c.gedung?{gedung:'eq.'+c.gedung}:{})},'id,dt_category')
  ]);
  if(serial!==overviewSerial)return;
- overview={key,loading:false,recaps,oee,waste,cats};render();
+ overview={key,loading:false,recaps,oee,oeeActual,waste,cats};render();
 }
 function categoryDT(r){
  const raw=overview.cats?.rows.find(x=>String(x.id)===String(r.id))?.dt_category??r.dt_category;
@@ -793,6 +794,17 @@ function outputFor(rows,c,l,sh){
  const calc=(k,missing)=>covered&&a.every(r=>finite(r[k])&&finite(r[missing])&&Number(r[missing])===0)?totalKnown(a.map(r=>r[k])):null;
  return {target:calc('target_carton','missing_target_count'),actual:calc('output_carton','missing_output_count')};
 }
+// Same capacity and output basis as the existing SHO/OEE reference.
+function actualOeeFor(rows,c,l,sh){
+ const code=oeeCode(physicalCode[l.id]),allowed=code==='4'?['4','4A','4B']:[code];
+ const a=rows.filter(r=>String(r.tanggal)===c.tanggal&&Number(r.shift)===Number(sh)&&(!clean(r.gedung)||String(r.gedung).trim().match(/^(?:(?:GD|GEDUNG)\s*)?([467])$/i)?.[1]===l.g)&&allowed.includes(oeeCode(r.line||r.mesin)));
+ const codes=a.map(r=>oeeCode(r.line||r.mesin));
+ const covered=a.length&&new Set(codes).size===codes.length&&!(code==='4'&&(codes.includes('4')?codes.length>1:!(codes.includes('4A')&&codes.includes('4B'))));
+ const valid=covered&&a.every(r=>finite(r.target_pcs)&&finite(r.output_pcs)&&(Number(r.target_pcs)>0||Number(r.output_pcs)===0));
+ const capacity=valid?totalKnown(a.map(r=>r.target_pcs)):null;
+ const output=valid?totalKnown(a.map(r=>r.output_pcs)):null;
+ return {capacity,output,goal:capacity!==null?capacity*({'4':55,'6':65,'7':55}[l.g])/100:null};
+}
 function wasteCode(v){return norm(v).replace(/[^A-Z0-9]/g,'').replace(/^LINE0*/,'LINE_')}
 const wasteCols=['waste_kemasan','waste_sfg','waste_karton'];
 function wasteFor(rows,c,l,sh){const a=rows.filter(r=>r.tanggal===c.tanggal&&String(r.shift)===String(sh)&&wasteCode(r.mesin_id||r.mesin_nama)===physicalCode[l.id]);return wasteCols.map(k=>totalKnown(a.map(r=>r[k])))}
@@ -812,7 +824,11 @@ function renderOverview(c){
  const sourceNote=busy?'Memuat rekap operator…':!available?'Sebagian sumber rekap gagal · '+records.length+'/'+expected+' rekap':records.length+'/'+expected+' rekap area/shift terisi';
  const items=k=>records.flatMap(r=>(Array.isArray(r[k])?r[k]:[]).map(f=>[areaName[r.line_id]||r.line_id,'Shift '+r.shift,f.problem||'—',f.status||'—']));
  const findingCard=(k,t)=>{const a=items(k);return metricHtml(t,records.length?amount(a.length,'temuan'):'—',sourceNote,detailToggle('Rincian temuan',a.length?miniTable(['Area rekap','Shift','Temuan','Status'],a):''),a.length?'risk':'')};
- const statuses=records.filter(r=>r.output_status==='achieved'||r.output_status==='not_achieved'),achieved=statuses.filter(r=>r.output_status==='achieved').length,miss=statuses.length-achieved;
+ const oeeActualPairs=overview.oeeActual?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>actualOeeFor(overview.oeeActual.rows,c,l,sh))):[];
+ const capacity=totalKnown(oeeActualPairs.map(x=>x.capacity)),production=totalKnown(oeeActualPairs.map(x=>x.output)),goal=totalKnown(oeeActualPairs.map(x=>x.goal));
+ const actualPct=finite(capacity)&&capacity>0&&finite(production)?production/capacity*100:null,goalPct=finite(capacity)&&capacity>0&&finite(goal)?goal/capacity*100:null;
+ const oeeValue=actualPct===null?'—':'<span class="'+(actualPct>=goalPct?'planned':'unplanned')+'">'+num(actualPct)+'%</span>';
+ const oeeNote=busy?'Memuat OEE aktual…':!overview.oeeActual?.ok?'Sumber OEE belum dapat dibaca':actualPct===null?'Data OEE belum lengkap / kapasitas nol':'OEE aktual · Target OEE '+num(goalPct)+'%';
  const oeePairs=overview.oee?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>outputFor(overview.oee.rows,c,l,sh))):[];
  const target=totalKnown(oeePairs.map(x=>x.target)),actual=totalKnown(oeePairs.map(x=>x.actual));
  const outputDetails='<div class="sho-values"><span>Target <b>'+amount(target,'karton')+'</b></span><span>Aktual <b>'+amount(actual,'karton')+'</b></span></div>'+detailToggle('Status per area rekap',records.length?miniTable(['Area rekap','Shift','Status output'],records.map(r=>[areaName[r.line_id]||r.line_id,'Shift '+r.shift,r.output_status==='achieved'?'Target tercapai':r.output_status==='not_achieved'?'Target tidak tercapai':'Belum dikonfirmasi'])):'');
@@ -822,7 +838,7 @@ function renderOverview(c){
  const d=splitDT(rows),dtAll=d.planned.minutes+d.unplanned.minutes+d.unknown.minutes;
  const dtDetail='<div class="sho-values dt-values"><span>Planned DT <b class="planned">'+amount(state.online?d.planned.minutes:null,'mnt')+'</b></span><span>Unplanned DT <b class="unplanned">'+amount(state.online?d.unplanned.minutes:null,'mnt')+'</b></span><span>Belum kategori <b>'+amount(state.online?d.unknown.minutes:null,'mnt')+'</b></span></div><button class="dt-jump" type="button" id="jump-dt">Lihat Top 3 Unplanned DT ↓</button>';
  const rejectDetail='<div class="sho-values"><span>SFG <b>'+amount(sums[1],'kg')+'</b></span><span>Karton <b>'+amount(sums[2],'pcs')+'</b></span></div>';
- const html=[findingCard('safety','Safety Finding'),findingCard('quality','Quality Finding'),metricHtml('Performance · Output',statuses.length?'<span class="planned">'+achieved+'</span> / <span class="unplanned">'+miss+'</span>':'—',sourceNote+' · Tercapai / tidak tercapai',outputDetails),metricHtml('Performance · Reject',amount(sums[0],'kg'),'Kemasan · Waste Monitoring'+(busy?' · Memuat…':!overview.waste?.ok?' · Sumber gagal':sums.some(x=>x===null)?' · Data belum lengkap':''),rejectDetail),machineCard('abnormality','Abnormality Finding'),machineCard('centerline','Centerline'),metricHtml('Downtime',amount(state.online?dtAll:null,'menit'),'Total menit-mesin · durasi selesai'+(busy?' · Memuat kategori…':!overview.cats?.ok?' · Akses kategori belum terkonfirmasi':''),dtDetail,'dt-card')].join('');
+ const html=[findingCard('safety','Safety Finding'),findingCard('quality','Quality Finding'),metricHtml('Performance · Output',oeeValue,oeeNote,outputDetails),metricHtml('Performance · Reject',amount(sums[0],'kg'),'Kemasan · Waste Monitoring'+(busy?' · Memuat…':!overview.waste?.ok?' · Sumber gagal':sums.some(x=>x===null)?' · Data belum lengkap':''),rejectDetail),machineCard('abnormality','Abnormality Finding'),machineCard('centerline','Centerline'),metricHtml('Downtime',amount(state.online?dtAll:null,'menit'),'Total menit-mesin · durasi selesai'+(busy?' · Memuat kategori…':!overview.cats?.ok?' · Akses kategori belum terkonfirmasi':''),dtDetail,'dt-card')].join('');
  if(box._html!==html){const expanded=[...box.querySelectorAll('details')].map(x=>x.open);box.innerHTML=html;box._html=html;box.querySelectorAll('details').forEach((x,i)=>x.open=!!expanded[i]);$('jump-dt')?.addEventListener('click',()=>{switchView('downtime');$('monitor').scrollIntoView({behavior:'smooth'})})}
  $('recap-coverage').textContent='Safety, Quality dan konfirmasi Output mengikuti area input SHO; Area CF mencakup Line 1A/2 dan Area SW mencakup Line 4/5B. Angka area tidak dibagi ke mesin atau dihitung ganda. Safety/Quality historis di catatan mesin tetap dapat diperiksa pada Kejadian shift, tidak dijumlahkan ulang ke rekap area. Tanda — = data belum tersedia/lengkap.';
 }
