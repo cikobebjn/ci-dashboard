@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#112d50">
+  <meta name="theme-color" content="#eef5ff">
   <title>SHO Monitoring | KOBE Bojonegoro</title>
   <style>
 :root{
@@ -275,7 +275,117 @@ footer a .ico{width:15px}
 #recap-coverage{color:var(--dim);font-size:12px;padding:0 20px 15px}.dt-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 15px 4px}.dt-split div{border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px;background:#fff}.dt-split strong{display:block;font-size:22px}.dt-split small{color:var(--dim)}.rank .track.unplanned-track span{background:#cf5266}.dt-rank-title{padding:12px 15px 2px;font-size:14px}.rank-caption small{display:block;font-size:11px;color:var(--dim);margin-top:3px}.dt-note{color:var(--dim);font-size:12px;margin:0 4px 14px}
 .kpi-confirm{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}.kpi-confirm-title{font-size:11px;color:var(--dim);font-weight:650;margin-bottom:6px}.kpi-confirm-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px 8px;flex-wrap:wrap;padding:5px 0}.kpi-confirm-scope{font-size:11px;color:var(--dim);flex:1 1 100px;min-width:0;overflow-wrap:anywhere}.kpi-confirm-badge{display:inline-flex;align-items:center;line-height:1.35;font-size:12px;font-weight:700;padding:5px 9px;border-radius:7px;max-width:100%;overflow-wrap:anywhere}.kpi-confirm-badge.good{color:#086b4e;background:#e3f5ec}.kpi-confirm-badge.bad{color:#a82740;background:#ffedf0}.kpi-confirm-badge.pending{color:#755b28;background:#fff5e0}.kpi-confirm-row+.kpi-confirm-row{border-top:1px solid #edf1f7}
 @media(max-width:950px){#sho-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){#sho-kpi-grid{grid-template-columns:1fr;padding:0 12px 12px}.sho-kpi.dt-card{grid-column:span 1}.dt-split{grid-template-columns:1fr}.sho-number{font-size:25px}#recap-coverage{padding:0 12px 12px}}
-  </style>
+  
+/* CIKOBE Premium UI — aligned to final web utama (Bojonegoro Monitoring). */
+:root{
+ --navy:#152238;--blue:#1268e8;--primary:#1268e8;--primary-dark:#0748ad;--accent:#7c3aed;
+ --light-blue:#eaf3ff;--ink:#152238;--dim:#6b7a90;--line:#e5ebf3;
+ --bg:#eef5ff;--subtle:#f8fafc;--danger:#b91c1c;--green:#087c51;--amber:#a16207;
+ --surface:rgba(255,255,255,.93);--shadow:0 10px 28px rgba(26,63,114,.07);
+ --shadow-hover:0 18px 50px rgba(26,63,114,.13);--radius:22px;
+}
+html{scroll-behavior:smooth}
+body{
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(circle at 7% 4%,rgba(18,104,232,.14),transparent 25%),
+ radial-gradient(circle at 93% 7%,rgba(124,58,237,.11),transparent 26%),
+ linear-gradient(145deg,#eef5ff 0%,#f8fafc 44%,#f4f0ff 100%);
+ min-height:100vh;color:var(--ink)
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;pointer-events:none}
+body::before{width:270px;height:270px;left:-110px;bottom:8%;background:rgba(18,104,232,.07)}
+body::after{width:330px;height:330px;right:-145px;top:34%;background:rgba(124,58,237,.06)}
+.container{width:100%;max-width:1520px;padding-inline:26px}
+.topbar{
+ position:fixed;top:0;left:0;right:0;height:72px;z-index:1000;
+ display:flex;align-items:center;gap:14px;padding:0 28px;
+ background:rgba(255,255,255,.80);color:var(--ink);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border-bottom:1px solid rgba(229,235,243,.9);box-shadow:0 7px 26px rgba(26,63,114,.05)
+}
+.topbar .nav{width:100%;max-width:none;min-height:0;padding:0;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.topbar .identity{display:flex;gap:14px;align-items:center}
+.topbar .mark,.topbar .place{display:none}
+.topbar h1{margin:0;font-size:19px;font-weight:750;letter-spacing:-.02em;color:var(--ink);line-height:1.25}
+.topbar h1::after{content:"Factory Bojonegoro · Performance Monitoring";display:block;color:#8b9ab0;margin-top:2px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+main.container{padding-top:94px;padding-bottom:44px}
+.sho-hero{
+ position:relative;overflow:hidden;min-height:170px;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;gap:28px;margin-bottom:20px;padding:30px 40px;border:1px solid rgba(255,255,255,.42);border-radius:28px;color:#fff;
+ background:linear-gradient(120deg,rgba(0,32,91,.18),rgba(61,16,135,.14)),linear-gradient(135deg,#0b63dc 0%,#174fb6 50%,#7338d2 100%);
+ box-shadow:0 24px 60px rgba(25,73,157,.25)
+}
+.sho-hero::before,.sho-hero::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.sho-hero::before{width:380px;height:380px;top:-220px;right:-50px;box-shadow:0 0 0 44px rgba(255,255,255,.035),0 0 0 92px rgba(255,255,255,.022)}
+.sho-hero::after{width:220px;height:220px;left:43%;bottom:-176px;box-shadow:0 0 0 40px rgba(255,255,255,.025)}
+.sho-hero-copy,.sho-hero .commands{position:relative;z-index:1;min-width:0}
+.sho-hero h2{font-size:clamp(27px,3.25vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.045em;color:white}
+.sho-hero p{margin-top:12px;font-size:14px;line-height:1.6;color:rgba(255,255,255,.82)}
+.sho-hero .commands{padding:15px;border:1px solid rgba(255,255,255,.22);border-radius:22px;background:rgba(255,255,255,.12);backdrop-filter:blur(15px);display:flex;flex-wrap:wrap;justify-content:center}
+.action,.iconbutton{border-radius:12px;font-weight:750}
+.primary{background:linear-gradient(135deg,#1268e8,#7c3aed);border-color:#1268e8;color:white;box-shadow:0 10px 22px rgba(18,104,232,.22)}
+.primary:hover{background:linear-gradient(135deg,#0748ad,#6d28d9)}
+.sho-hero .primary{background:#fff;color:#0748ad;border-color:rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(0,30,90,.18)}
+.sho-hero .primary:hover{background:#eaf3ff}
+.sho-hero .secondary{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.36);color:#fff}
+.sho-hero .secondary:hover{background:rgba(255,255,255,.20)}
+.quiet,.iconbutton{background:#edf5ff;color:#0748ad;border-color:#d5e6ff}
+.quiet:hover,.iconbutton:hover{background:#eaf3ff;border-color:#a9cfff}
+.tools{padding:15px 17px;margin-bottom:22px;border:1px solid rgba(222,231,243,.98);border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 14px 35px rgba(38,70,113,.07);backdrop-filter:blur(16px)}
+.field>label{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:#607188}
+#tanggal,.field>select,.selectlike,#status-toggle{min-height:40px;border:1px solid #dce4ef;border-radius:12px;background:#fbfdff;color:#1e293b}
+#date-label{background:#fbfdff}
+#tanggal:focus,.field>select:focus,.selectlike:focus,#status-toggle:focus{border-color:#61a2f8;box-shadow:0 0 0 4px rgba(18,104,232,.11)}
+:focus-visible{outline:3px solid #61a2f8;outline-offset:2px}
+.pick-menu{border-radius:18px;box-shadow:var(--shadow-hover)}
+.metric,.panel{border:1px solid rgba(226,233,243,.98);border-radius:22px;background:rgba(255,255,255,.91);box-shadow:0 14px 34px rgba(38,70,113,.08)}
+.panel{padding:0}
+.metrics{gap:15px}
+.metric{padding:20px 21px;min-height:122px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.metric::after{content:"";position:absolute;width:96px;height:96px;right:-38px;bottom:-44px;border-radius:50%;background:#eaf3ff;opacity:.95;pointer-events:none}
+.metric[data-view="outstanding"]::after{background:#ffebed}
+.metric[data-view="current"]::after{background:#eaf3ff}
+.metric[data-view="downtime"]::after{background:#fff3e8}
+.metric[data-view="sor"]::after{background:#e9f9f1}
+.metric>*{position:relative;z-index:1}
+.metric-name{font-size:11px;font-weight:780;text-transform:uppercase;letter-spacing:.055em;color:#6b7a90}
+.metric-name .ico{color:#8b9ab0}
+.metric .value,.sho-number{font-weight:850;letter-spacing:-.035em;color:var(--ink)}
+.metric .value{font-size:36px;line-height:1.1}
+.metric[aria-pressed=true]{background:linear-gradient(135deg,#fff,#eaf3ff);border-color:#9bc5f8;box-shadow:inset 0 -3px #1268e8,0 14px 34px rgba(38,70,113,.08)}
+.metric:hover{transform:translateY(-2px);border-color:#d8e4f3;box-shadow:0 20px 48px rgba(29,70,126,.12)}
+.metric[aria-pressed=true]:hover{border-color:#61a2f8}
+.panel-top{padding:22px 24px}
+.panel-top h2{color:#3f5068;font-size:13px;font-weight:800;letter-spacing:.065em;text-transform:uppercase}
+.panel-top h2::before{content:"";display:inline-block;vertical-align:1px;width:8px;height:8px;margin-right:12px;border-radius:50%;background:linear-gradient(135deg,#1268e8,#7c3aed);box-shadow:0 0 0 5px rgba(18,104,232,.09)}
+#sho-kpi-grid{gap:15px;padding-inline:24px}
+.sho-kpi{border:1px solid #e5edf6;border-radius:17px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 8px 18px rgba(37,75,126,.045);padding:17px}
+.sho-kpi h3{color:#6b7a90;font-size:11px;font-weight:780;text-transform:uppercase;letter-spacing:.055em;line-height:1.45}
+.sho-kpi .sho-number{font-size:30px}
+.sho-kpi.dt-card{background:linear-gradient(145deg,#fff,#eaf3ff);border-color:#d5e6ff}
+.sho-values span{background:rgba(255,255,255,.84);border:1px solid #e5edf6;border-radius:12px}
+.sho-mini th,.group-header,.issue-table th{background:#f7f9fc;color:#66758a}
+.issue-table th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.045em}
+.issue-line:hover,.issue-line.expanded{background:#f7fbff}
+.issue-line.urgent:hover,.issue-line.urgent.expanded{background:#fff6f6}
+.issue-table .detail td{background:#f8fbff}
+.group{border-radius:16px}.group-header{border-radius:15px 15px 0 0}
+.group-header span{color:#0748ad;background:#eaf3ff}
+.track>span{background:linear-gradient(90deg,#1268e8,#7c3aed)}
+.rank .track.unplanned-track span{background:#cf5266}
+footer,footer a{color:#6b7a90}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+@media(max-width:1240px){.metric{padding:18px 16px}.metric .value{font-size:32px}}
+@media(max-width:900px){.container{padding-inline:18px}.sho-hero{padding:26px 30px;grid-template-columns:1fr;gap:15px}.sho-hero .commands{justify-content:flex-start;width:fit-content}.tools{padding:12px}.metric .value{font-size:30px}}
+@media(max-width:665px){.container{padding-inline:12px}.topbar{height:62px;padding:0 12px}.topbar h1{font-size:15px}.topbar h1::after{font-size:8px}main.container{padding-top:82px;padding-bottom:30px}
+.sho-hero{min-height:0;padding:24px 20px;border-radius:22px;margin-bottom:14px}.sho-hero h2{font-size:30px}.sho-hero p{font-size:12px}
+.sho-hero .commands{display:grid;width:100%;grid-template-columns:1fr 1.2fr;padding:10px;border-radius:16px;gap:8px}
+.metric,.panel{border-radius:20px}.metric{padding:14px;min-height:110px}.metric .value{font-size:29px}.panel-top{padding:17px 15px}
+#sho-kpi-grid{padding-inline:12px}.sho-kpi{padding:14px}.tools{padding:12px}}
+@media(max-width:420px){.container{padding-inline:10px}.sho-hero h2{font-size:25px}.sho-hero .commands .action{font-size:12px}.metric-name{font-size:10px}.metric .value{font-size:25px}}
+@media print{body,.topbar,.metric,.panel,.tools{background:white;box-shadow:none}.topbar{position:static}.sho-hero{display:none}main.container{padding-top:0}}
+</style>
   <script src="sidebar.js" defer onerror="document.querySelector('[data-kobe-sidebar-toggle]')?.setAttribute('hidden','')"></script>
 </head>
 <body>
@@ -287,13 +397,20 @@ footer a .ico{width:15px}
         <h1>SHO Monitoring</h1>
         <a class="place" href="index.html" title="Dashboard Utama">KOBE · Bojonegoro</a>
       </div>
+
+    </div>
+  </header>
+  <main class="container">
+    <section class="sho-hero" aria-labelledby="sho-hero-title">
+      <div class="sho-hero-copy">
+        <h2 id="sho-hero-title">Shift Hand Over Produksi</h2>
+        <p>Monitoring SQCDP dan serah terima operasional antar shift.</p>
+      </div>
       <div class="commands">
         <a class="action secondary" id="open-sor" href="sor.html">Buka SOR <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
         <button type="button" class="action primary" id="open-input"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Input Kejadian</button>
       </div>
-    </div>
-  </header>
-  <main class="container">
+    </section>
     <div id="notice" class="toast" role="status" aria-live="polite"></div>
     <section class="tools" aria-label="Filter monitoring">
       <div class="filters">
