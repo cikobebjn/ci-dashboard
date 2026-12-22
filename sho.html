@@ -396,15 +396,17 @@ footer a .ico{width:15px}
   function ongoing(e){return stopped(e)&&!!e.time_start&&!e.time_end}
   const SKU_LINE_MASTER={"4":[{"id":"G4-SW","label":"Line 7 · SW 39–46","machines":["SW 39","SW 40","SW 41","SW 42","SW 43","SW 44","SW 45","SW 46"],"skus":["BonCabe Cakar Naga LV15 25g","BonCabe Cakar Naga LV15 60g","Cakar Naga Jagung Bakar 23g","Cakar Naga Rumput Laut 23g","Cakar Naga Sapi Panggang 23g","BONCABE MAKARONI LV10@135G(24PCS) D","BONCABE MAKARONI LV15@135G(24PCS) D","SFG FILL BCB MAKARONI KEJU LV2 135 GR","SFG FILL BONCABE MAKARONI LV 10 135 GR"]}],"6":[{"id":"G6-BP","label":"Area BP · BP 22–24","machines":["BP 22","BP 23","BP 24"],"skus":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni Keju LV2 27g"]},{"id":"G6-CF","label":"Area CF · CF 01–20","machines":["CF 01","CF 02","CF 04","CF 05","CF 06","CF 08","CF 12","CF 13","CF 14","CF 15","CF 16","CF 17","CF 19","CF 20"],"skus":["BonCabe Makaroni LV15 27g","BonCabe Makaroni LV10 27g","BonCabe Makaroni LV50 20g","BigPuff Balado BBQ 13g","BonCabe Makaroni LV15 135g","BonCabe Makaroni LV10 135g","BonCabe Makaroni Keju LV2 135g","BigPuff LV0 13g"]},{"id":"G6-BOATO","label":"Area Boato","machines":["Boato"],"skus":["BonCabe LV10 5,5g","BonCabe LV15 5,5g","BonCabe LV30 4,5g"]}],"7":[{"id":"G7-L4","label":"Line 4 · SW 32–38","machines":["SW 32","SW 33","SW 34","SW 35","SW 36","SW 37","SW 38"],"skus":["BCB KULIT PANGSIT LV10@27G(6RCGx10PCS)GT","BCB KULIT PANGSIT LV10@70G(24PCS) MT","KP AYAM PANGGANG @27G(6RCGx10PCS) GT","KP AYAM PANGGANG @70G(24PCS) MT","KP RUMPUT LAUT @27G(6RCGx10PCS) GT","KP RUMPUT LAUT @70G(24PCS) MT","BONCRISPY UBI ORIGINAL@20G(6RCGX10PCS)GT","BONCRISPY UBI ORIGINAL @50G (24PCS) MT","BONCRISPY UBI BALADO @20G(6RCGX10PCS)GT","BONCRISPY UBI BALADO @50G (24PCS) MT","BONCRISPY UBI ORIGINAL @50G (24PCS) D","BONCRISPY UBI ORIGINAL@15G(6RCGX10PCS)GT","BONCRISPY UBI BALADO@15G(6RCGX10PCS)GT","BONCRISPY UBI BALADO @50G (24PCS) D","KERIPIK BAWANG @250G(12PCS) GT","BCMK LV0 @10G(2PACx12RCGx10PCS) GT","SBM LV15@10G(2PACx12RCGx10PCS)GT"]},{"id":"G7-L5","label":"Line 5 · BOOSTAR 25–29","machines":["BOOSTAR 25","BOOSTAR 26","BOOSTAR 27","BOOSTAR 28","BOOSTAR 29"],"skus":["BONCABE MI KRISPI LV15@16G(8RCGx10PCS)GT","BONCABE MI KRISPI LV15@16G(8RCGx10PCS)MT","BONCRISPY MI KRISPI LV0@16G(8RCGx10PC)GT","BONCRISPY MIKRISPI LV0@16G(24PACx4PCS)MT","BONCABE MI KRISPI LV15@16G(24PACx4PCS)MT"]},{"id":"G7-L6","label":"Line 6 · BOOSTAR 30–31","machines":["BOOSTAR 30","BOOSTAR 31"],"skus":["BONCHILI INSTANT NOODLE LV10 105G@24PCS","BONCHILI INSTANT NOODLE LV15 105G@24PCS","MI BONCABE CHILI OIL LV15 @60G(40PCS)MT","MI BONCABE CHILI OIL LV15 @60G(40PCS)GT"]}]};
   const makeLine=(g,id,label,machines,legacy)=>({id,label,machines,legacy,skus:(SKU_LINE_MASTER[g]||[]).find(x=>x.id===legacy)?.skus||[]});
+  const SYNC_LINE_LABELS={"G6-BOATO": "Line Boato", "G6-L1A": "Line 1A - Filling CF 4 Mesin", "G6-L1B": "Line 1B - Filling Baopack 3 Mesin", "G6-L2": "Line 2 - Filling CF 12 Mesin", "G7-L4": "Line 4 - Filling SW 6 Mesin", "G7-L5": "Line 5A - Filling Bostar 5 Mesin", "G7-L5B": "Line 5B - Filling SW Volumetrik", "G7-L6": "Line 6 - Filling Bostar 2 Mesin", "G4-L7": "Line 7 - Filling SW 8 Mesin"};
   const LINE_MASTER={
     '4':[makeLine('4','G4-L7','Line 7',MACHINES['4'],'G4-SW')],
     '6':[makeLine('6','G6-L1A','Line 1A',['CF 01','CF 02','CF 19','CF 20'],'G6-CF'),makeLine('6','G6-L1B','Line 1B',['BP 22','BP 23','BP 24'],'G6-BP'),makeLine('6','G6-L2','Line 2',['CF 03','CF 04','CF 05','CF 06','CF 07','CF 08','CF 12','CF 13','CF 14','CF 15','CF 16','CF 17'],'G6-CF'),makeLine('6','G6-BOATO','Area Boato',['Boato'],'G6-BOATO')],
     '7':[makeLine('7','G7-L4','Line 4',['SW 32','SW 33','SW 34','SW 35','SW 36','SW 37'],'G7-L4'),makeLine('7','G7-L5','Line 5A',['BOOSTAR 25','BOOSTAR 26','BOOSTAR 27','BOOSTAR 28','BOOSTAR 29'],'G7-L5'),makeLine('7','G7-L5B','Line 5B',['SW 38'],'G7-L4'),makeLine('7','G7-L6','Line 6',['BOOSTAR 30','BOOSTAR 31'],'G7-L6')]
   };
+  for(const defs of Object.values(LINE_MASTER))defs.sort((a,b)=>Object.keys(SYNC_LINE_LABELS).indexOf(a.id)-Object.keys(SYNC_LINE_LABELS).indexOf(b.id));
   const lineDef=(g,id)=>(LINE_MASTER[String(g)]||[]).find(l=>l.id===id);
   const lineKey=id=>'LINE:'+id;
   function machineName(value){const s=norm(value).replace(/[-_]/g,' ');const match=s.match(/^(CF|SW|BP|BOPACK|BAOPACK|CHINGFONG|SMARTWAY|BOOSTAR|BOSTAR)\s*0*(\d+)$/);if(!match)return s;const family=({BOPACK:'BP',BAOPACK:'BP',CHINGFONG:'CF',SMARTWAY:'SW',BOSTAR:'BOOSTAR'})[match[1]]||match[1];return family+' '+String(Number(match[2])).padStart(2,'0')}
-  function machineTokens(value){return clean(value).split(/[,;|\n]+/).map(machineName).filter(Boolean)}
+  function machineTokens(value){return clean(value).split(/[,;|·\n]+/).map(machineName).filter(Boolean)}
   function explicitLineIds(g,value){const defs=LINE_MASTER[String(g)]||[],v=norm(value);if(!v)return [];const exact=defs.filter(l=>v===norm(l.id)||v===norm(lineKey(l.id))||v===norm(l.label));if(exact.length)return exact.map(l=>l.id);const legacy=defs.filter(l=>v===norm(l.legacy));if(legacy.length===1)return legacy.map(l=>l.id);if(g==='6'&&(v==='BOATO'||/^(AREA|LINE)\s+BOATO\b/.test(v)))return ['G6-BOATO'];const number=v.match(/(?:^|\b)(?:LINE|LN)\s*([1-9]\d*[A-Z]?)(?![A-Z0-9])/);if(!number)return [];let n=number[1];if(g==='7'&&n==='5')return [];if(g==='7'&&n==='5A')return ['G7-L5'];if(g==='7'&&['4A','4B'].includes(n))return ['G7-L4'];return defs.filter(l=>norm(l.label)==='LINE '+n).map(l=>l.id)}
   function issueLineIds(row){const g=String(row.gedung||''),defs=LINE_MASTER[g]||[];const tokens=machineTokens(row.mesin);const machineIds=defs.filter(l=>l.machines.some(m=>tokens.includes(machineName(m)))).map(l=>l.id);if(machineIds.length)return machineIds;const byLineMachine=machineTokens(row.line);const machineLineIds=defs.filter(l=>l.machines.some(m=>byLineMachine.includes(machineName(m)))).map(l=>l.id);if(machineLineIds.length)return machineLineIds;return [...new Set([...explicitLineIds(g,row.line),...explicitLineIds(g,row.mesin)])]}
   function lineMatches(row,c){const ids=Array.isArray(c.lineIds)?c.lineIds:(c.lineId?[c.lineId]:[]);return !ids.length||issueLineIds(row).some(id=>ids.includes(id))}
@@ -491,7 +493,7 @@ function buildLines(saved=null){
   }
   if(!ids.length&&defs.length===1&&!Array.isArray(saved?.lineIds))ids=[defs[0].id];
   choices.line=[...new Set(ids)];
-  $('line-check-options').innerHTML=defs.map(l=>`<label><input type="checkbox" value="${esc(l.id)}">${esc(l.label)}</label>`).join('');
+  $('line-check-options').innerHTML=defs.map(l=>`<label><input type="checkbox" value="${esc(l.id)}">${esc(SYNC_LINE_LABELS[l.id]||l.label)}</label>`).join('');
   syncPickers();
 }
 function writeContext(data){
@@ -787,7 +789,7 @@ function splitDT(rows){
  const out={planned:{minutes:0,n:0},unplanned:{minutes:0,n:0},unknown:{minutes:0,n:0}};
  for(const r of rows){if(!downtime(r))continue;const x=out[categoryDT(r)];x.minutes+=downtime(r);x.n++}return out;
 }
-function oeeCode(v){const t=norm(v).replace(/[^A-Z0-9]+/g,' ').trim();if(/^(?:AREA )?BOATO(?: |$)/.test(t))return 'BOATO';return t.match(/^LINE\s*([0-9]+[A-Z]?)(?: |$)/)?.[1]||''}
+function oeeCode(v){const t=norm(v).replace(/[^A-Z0-9]+/g,' ').trim();if(/^(?:(?:AREA|LINE) )?BOATO(?: |$)/.test(t))return 'BOATO';return t.match(/^LINE\s*([0-9]+[A-Z]?)(?: |$)/)?.[1]||''}
 function outputFor(rows,c,l,sh){
  const code=oeeCode(physicalCode[l.id]),allowed=code==='4'?['4','4A','4B']:[code];
  const a=rows.filter(r=>r.tanggal===c.tanggal&&String(r.shift)===String(sh)&&String(r.gedung).match(/^(?:(?:GD|GEDUNG)\s*)?([467])$/i)?.[1]===l.g&&allowed.includes(oeeCode(r.mesin)));
@@ -808,7 +810,7 @@ function actualOeeFor(rows,c,l,sh){
 }
 function wasteCode(v){return norm(v).replace(/[^A-Z0-9]/g,'').replace(/^LINE0*/,'LINE_')}
 const wasteCols=['waste_kemasan','waste_sfg','waste_karton'];
-function wasteFor(rows,c,l,sh){const a=rows.filter(r=>r.tanggal===c.tanggal&&String(r.shift)===String(sh)&&wasteCode(r.mesin_id||r.mesin_nama)===physicalCode[l.id]);return wasteCols.map(k=>totalKnown(a.map(r=>r[k])))}
+function wasteFor(rows,c,l,sh){const a=rows.filter(r=>r.tanggal===c.tanggal&&String(r.shift)===String(sh)&&wasteCode(r.mesin_id||r.mesin_nama)===physicalCode[l.id]);return wasteCols.map(k=>a.length&&a.every(r=>finite(r[k])&&Number(r[k])>=0)?totalKnown(a.map(r=>r[k])):null)}
 function metricHtml(label,value,note,detail='',tone=''){
  return '<article class="sho-kpi '+tone+'"><h3>'+esc(label)+'</h3><div class="sho-number">'+value+'</div><p>'+esc(note)+'</p>'+detail+'</article>';
 }
@@ -824,7 +826,7 @@ function renderOverview(c){
  const available=overview.recaps?.every(x=>x.ok),busy=overview.loading||overview.key!==selectionKey(c);
  const sourceNote=busy?'Memuat rekap operator…':!available?'Sebagian sumber rekap gagal · '+records.length+'/'+expected+' rekap':records.length+'/'+expected+' rekap area/shift terisi';
  const items=k=>records.flatMap(r=>(Array.isArray(r[k])?r[k]:[]).map(f=>[areaName[r.line_id]||r.line_id,'Shift '+r.shift,f.problem||'—',f.status||'—']));
- const findingCard=(k,t)=>{const a=items(k);return metricHtml(t,records.length?amount(a.length,'temuan'):'—',sourceNote,detailToggle('Rincian temuan',a.length?miniTable(['Area rekap','Shift','Temuan','Status'],a):''),a.length?'risk':'')};
+ const findingCard=(k,t)=>{const a=items(k);return metricHtml(t,records.length?amount(a.length,'temuan'):'—',sourceNote+(records.length<expected?' · Belum lengkap':''),detailToggle('Rincian temuan',a.length?miniTable(['Area rekap','Shift','Temuan','Status'],a):''),a.length?'risk':'')};
  const oeeActualPairs=overview.oeeActual?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>actualOeeFor(overview.oeeActual.rows,c,l,sh))):[];
  const capacity=totalKnown(oeeActualPairs.map(x=>x.capacity)),production=totalKnown(oeeActualPairs.map(x=>x.output)),goal=totalKnown(oeeActualPairs.map(x=>x.goal));
  const actualPct=finite(capacity)&&capacity>0&&finite(production)?production/capacity*100:null,goalPct=finite(capacity)&&capacity>0&&finite(goal)?goal/capacity*100:null;
