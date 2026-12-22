@@ -313,6 +313,65 @@ html[data-view=classic] .sho-card{grid-template-rows:auto auto auto auto minmax(
 @media(max-width:960px){html[data-view=modern] .sho-card{grid-template-rows:auto auto auto auto}html[data-view=modern] .sho-findings{grid-column:1;grid-row:4}html[data-view=modern] .sho-issue{grid-row:1/5}}
 @media(max-width:600px){html[data-view=modern] .sho-card{grid-template-rows:auto auto auto auto auto auto}html[data-view=modern] .sho-issue{grid-row:5}html[data-view=modern] .sho-findings{grid-row:4}html[data-view=modern] .sho-more{grid-row:6}}
 @media(max-width:760px){html[data-view=classic] .sho-card{grid-template-rows:auto auto auto auto auto}}
+/* Shared filter: compact segmented selector, centered above both equal cards. */
+html[data-view] .trigger-shared-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);align-items:stretch;row-gap:6px}
+.trigger-shared-grid [data-trigger-card=safety]{grid-column:1;grid-row:2}
+.trigger-shared-grid [data-trigger-card=quality]{grid-column:2;grid-row:2}
+.trigger-filter-panel{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;padding:0;margin:0;border:0;background:none;min-height:29px}
+.trigger-filter-caption{font-size:clamp(11px,.85vw,16px);font-weight:650;color:var(--muted);line-height:1.2;white-space:nowrap}
+.trigger-shift-segments{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid rgba(120,147,180,.23);border-radius:999px;background:rgba(255,255,255,.70);box-shadow:0 2px 6px rgba(37,62,100,.06)}
+.trigger-shift-option{position:relative;display:block;cursor:pointer;margin:0;min-width:0}
+.trigger-shift-option input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.trigger-shift-option span{display:block;padding:4px clamp(9px,.75vw,15px);border-radius:999px;font-weight:650;font-size:clamp(11px,.78vw,15px);line-height:1.2;color:var(--muted);white-space:nowrap;text-align:center;transition:background .15s,color .15s,box-shadow .15s}
+.trigger-shift-option:hover span{background:#e6efff;color:#165bc8}
+.trigger-shift-option input:checked+span{color:#fff;background:#1764d8;box-shadow:0 2px 5px rgba(23,100,216,.24)}
+.trigger-shift-option input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+@media(min-width:961px){
+ html[data-view=modern] .layout{grid-template-rows:calc(clamp(74px,9.5vh,142px) + 36px) var(--headH) minmax(0,1fr)}
+}
+@media(min-width:961px) and (max-height:749px){
+ html[data-view=modern] .layout{grid-template-rows:101px var(--headH) minmax(0,1fr)}
+}
+@media(min-width:761px){
+ html[data-view=classic] .sor-section{grid-template-rows:33px 94px minmax(0,1fr)}
+}
+@media(max-width:960px){
+ html[data-view=modern] .trigger-shared-grid{grid-template-rows:auto auto}
+}
+@media(max-width:760px){
+ html[data-view=classic] .trigger-shared-grid{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+ html[data-view=classic] .trigger-shared-grid [data-trigger-card=quality]{grid-column:1;grid-row:3}
+}
+@media(max-width:440px){
+ .trigger-filter-panel{gap:6px;flex-wrap:wrap}
+ .trigger-shift-option span{padding:5px 8px;font-size:11px}
+ .trigger-filter-caption{font-size:11px}
+}
+.trigger[data-trigger-card]{cursor:pointer}
+.trigger-detail-button{display:inline-grid;place-items:center;flex:none;width:28px;height:32px;padding:0;border:0;border-radius:7px;background:none;color:#617794;cursor:pointer}
+.trigger-detail-button .ui-icon{width:21px;height:21px}
+.trigger-detail-button:hover,.trigger-detail-button:focus-visible{background:var(--panel)}
+.trigger-detail-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html[data-view=modern] .trigger[data-trigger-card]{gap:clamp(6px,.7vw,14px)}
+html[data-view=modern] .trigger[data-trigger-card] .risk-inner{flex:1;min-width:0}
+html[data-view=modern] .trigger[data-trigger-card] strong{margin-left:0}
+html[data-view=classic] .trigger[data-trigger-card]{gap:5px;flex-wrap:wrap}
+html[data-view=classic] .trigger-detail-button{width:22px;height:26px}
+@media (min-width:801px) and (max-width:1200px){
+ html[data-view=modern] .trigger[data-trigger-card]{padding:8px;gap:5px}
+ html[data-view=modern] .trigger[data-trigger-card] .risk-symbol{width:32px;height:32px}
+ html[data-view=modern] .trigger[data-trigger-card] .risk-title{font-size:15px}
+ html[data-view=modern] .trigger[data-trigger-card] strong{font-size:15px}
+ html[data-view=modern] .trigger-detail-button{width:20px}
+}
+@media(max-width:800px){
+ html[data-view=modern] .trigger[data-trigger-card]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 7px;align-items:center}
+ html[data-view=modern] .trigger[data-trigger-card] .risk-symbol{grid-column:1;grid-row:1}
+ html[data-view=modern] .trigger[data-trigger-card] .risk-inner{display:block;grid-column:2/-1;grid-row:1}
+ html[data-view=modern] .trigger[data-trigger-card] strong{grid-row:2;grid-column:1/3;white-space:normal;line-height:1.2;font-size:16px}
+ html[data-view=modern] .trigger-detail-button{grid-column:3;grid-row:2;width:24px}
+}
+@media(max-width:359px){html[data-view=modern] .trigger[data-trigger-card] .risk-inner{grid-column:1/-1}}
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 <style>
@@ -396,13 +455,13 @@ html[data-view=modern] .date-nav #date:not(:focus){color:transparent}
       </div>
     </div>
     <div class="section sor-section"><div class="section-head"><b>SOR</b><span class="modern-only">Kinerja operasional</span></div>
-<div class="triggers"><div class="trigger" role="button" tabindex="0" data-detail="safety" data-level="warn">
+<div class="triggers trigger-shared-grid"><div class="trigger-filter-panel" id="trigger-shift-filter" role="group" aria-labelledby="trigger-filter-caption"><span class="trigger-filter-caption" id="trigger-filter-caption">Shift Trigger</span><div class="trigger-shift-segments"><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="" checked><span>Semua Shift</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="1"><span>Shift 1</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="2"><span>Shift 2</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="3"><span>Shift 3</span></label></div></div><div class="trigger" data-trigger-card="safety" data-level="warn">
    <div class="risk-symbol modern-only"><svg class="ui-icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c4 3 6 3.5 9 4v5c0 5.5-4.9 9.2-9 11-4.1-1.8-9-5.5-9-11V6c3-.5 5-1 9-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
    <div class="risk-inner"><span class="classic-only">HASIL SAFETY TRIGGER</span><span class="modern-only risk-title">Safety Trigger</span><small class="risk-info modern-only" id="safety-info">Memuat…</small></div>
-   <strong id="safety-trigger">—</strong><svg class="ui-icon modern-only risk-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></div><div class="trigger" role="button" tabindex="0" data-detail="quality" data-level="warn">
+   <strong id="safety-trigger">—</strong><button class="trigger-detail-button" type="button" data-detail="safety" aria-label="Lihat rincian Safety Trigger"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="trigger" data-trigger-card="quality" data-level="warn">
    <div class="risk-symbol modern-only"><svg class="ui-icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.2 2.1 3.8.8.9 3.8L22 12l-2.1 3.3L19 19l-3.8.9L12 22l-3.2-2.1L5 19l-.9-3.7L2 12l2.1-3.3L5 4.9l3.8-.8Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
    <div class="risk-inner"><span class="classic-only">HASIL QUALITY TRIGGER</span><span class="modern-only risk-title">Quality Trigger</span><small class="risk-info modern-only" id="quality-info">Memuat…</small></div>
-   <strong id="quality-trigger">—</strong><svg class="ui-icon modern-only risk-right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></div></div>
+   <strong id="quality-trigger">—</strong><button class="trigger-detail-button" type="button" data-detail="quality" aria-label="Lihat rincian Quality Trigger"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
       <div class="kpi-grid">
         <article class="kpi" role="button" tabindex="0" data-detail="cost" title="Klik untuk melihat rincian reject kemasan"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 10L2.8 7M12 12l9.2-5M12 12v10M7.5 4.5l9.2 5"/></svg><span class="classic-only">COST · REJECT KEMASAN</span><span class="modern-only">Cost · Reject kemasan</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main"><strong class="kpi-value" id="cost-value">—</strong><span class="kpi-sub classic-only">Total reject produksi</span><small class="kpi-note" id="cost-note">Packaging Reject</small></div><div class="kpi-issue neutral" id="cost-issue"><span class="icon">i</span><span>Memuat top issue…</span></div></article>
         <article class="kpi" role="button" tabindex="0" data-detail="delivery" title="Klik untuk melihat rincian OEE dan issue"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6"/><circle cx="12" cy="14" r="1.5"/></svg><span class="classic-only">DELIVERY · OEE</span><span class="modern-only">Delivery · OEE</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main"><strong class="kpi-value" id="delivery-value">—</strong><span class="kpi-sub classic-only">OEE aktual pada filter</span><small class="kpi-note" id="delivery-note">Data OEE shift</small></div><div class="kpi-issue neutral" id="delivery-issue"><span class="icon">i</span><span>Memuat top issue…</span></div></article>
@@ -523,8 +582,36 @@ function detailGroup(title,items){return {title,items:(items||[]).filter(Boolean
 function displayValue(v){if(typeof v==='boolean')return v?'Ya':'Tidak';const x=norm(v);if(['YES','YA','TRUE','ADA'].includes(x))return 'Ya';if(['NO','TIDAK','FALSE'].includes(x))return 'Tidak';if(['NA','N A','NOT APPLICABLE','TIDAK BERLAKU'].includes(x))return 'Tidak berlaku';return str(v)||'Belum diisi'}
 function limitDetails(items,max=12){const out=items.slice(0,max);if(items.length>max)out.push('… dan '+(items.length-max)+' data lainnya');return out}
 function issueDetail(r){return [dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||'',issueText(r),r.action?'Tindakan: '+r.action:'',r.pic?'PIC: '+r.pic:'',r.status?'Status: '+r.status:''].filter(Boolean).join(' · ')}
-function sorDetail(r,field){const d=r.payload.data||{},place=[dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||''].filter(Boolean).join(' · ');if(field==='safety'||field==='quality'){const prefix=field,count=field==='safety'?7:6,positive='HIGH RISK',negative='LOW RISK',status=triggerRowSummary(d,prefix,count,positive,negative),answers=Array.from({length:count},(_,i)=>{const v=d[prefix+'_trigger_'+(i+1)];return 'Trigger '+(i+1)+': '+(isAnswered(v)?displayValue(v):'Belum diisi')});return [[place,status].filter(Boolean).join(' · '),...answers]}const finding=[d.cl_parameter,d.cl_standard,d.cl_actual,d.cl_cause,d.cl_action].filter(Boolean).join(' · ');return [[place,'Centerline: '+displayValue(d.centerline_status),finding?'Detail: '+finding:'',d.cl_pic?'PIC: '+d.cl_pic:''].filter(Boolean).join(' · ')]}
-let detailStore={},lastDetailTrigger=null;
+function sorDetail(r,field){const d=r.payload.data||{},place=[dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||''].filter(Boolean).join(' · ');if(field==='safety'||field==='quality'){const prefix=field,count=field==='safety'?7:6,positive='HIGH RISK',negative='LOW RISK',status=triggerRowSummary(d,prefix,count,positive,negative),answers=Array.from({length:count},(_,i)=>{const v=d[prefix+'_trigger_'+(i+1)];return 'Trigger '+(i+1)+': '+(isAnswered(v)?displayValue(v):'Belum diisi')+(isPositiveStatus(v)&&str(d[prefix+'_trigger_'+(i+1)+'_problem'])?' · Masalah: '+str(d[prefix+'_trigger_'+(i+1)+'_problem']):'')});return [[place,status].filter(Boolean).join(' · '),...answers]}const finding=[d.cl_parameter,d.cl_standard,d.cl_actual,d.cl_cause,d.cl_action].filter(Boolean).join(' · ');return [[place,'Centerline: '+displayValue(d.centerline_status),finding?'Detail: '+finding:'',d.cl_pic?'PIC: '+d.cl_pic:''].filter(Boolean).join(' · ')]}
+let detailStore={},lastDetailTrigger=null,triggerSource=null;
+function triggerScope(c){
+ return {...c,shift:$('trigger-shift-filter').querySelector('input:checked')?.value||''};
+}
+function renderTriggerCard(prefix,c,sor){
+ const scope=triggerScope(c),count=prefix==='safety'?7:6,title=prefix==='safety'?'Safety Trigger':'Quality Trigger';
+ const reviews=sor.ok?getReviews(sor.data,scope):[];
+ const summary=triggerSummary(reviews,prefix,count,'HIGH RISK','LOW RISK');
+ paintRisk(prefix,summary,sor.ok);
+ detailStore[prefix]={title,subtitle:scopeName(scope),groups:[detailGroup('Status',[sor.ok?summary.text:'Gagal memuat data SOR',sor.ok?(summary.total?summary.answered+'/'+summary.total+' trigger terjawab':'Tidak ada trigger tersimpan'):'Periksa koneksi SOR']),detailGroup('Jawaban '+title+' per review',reviews.flatMap(r=>sorDetail(r,prefix)))]};
+}
+function refreshTriggerCards(c,sor){
+ triggerSource={c,sor};
+ for(const prefix of ['safety','quality'])renderTriggerCard(prefix,c,sor);
+}
+function bindTriggerFilters(){
+ $('trigger-shift-filter').addEventListener('change',()=>{
+   if(!triggerSource)return;
+   refreshTriggerCards(triggerSource.c,triggerSource.sor);
+   if(['safety','quality'].includes(lastDetailTrigger?.dataset.detail))refreshOpenDialog();
+ });
+ for(const prefix of ['safety','quality']){
+   const card=document.querySelector('[data-trigger-card="'+prefix+'"]'),button=card.querySelector('[data-detail]');
+   card.addEventListener('click',event=>{
+     if(event.target.closest('button'))return;
+     showDetail(prefix,button);
+   });
+ }
+}
 const groupNames={categories:'Kategori',lines:'Line',machines:'Mesin'};
 const validMass=x=>['number','string'].includes(typeof x)&&finite(x)&&Number(x)>=0;
 const kg=(v,full=false)=>!validMass(v)?'—':Number(v).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:full||(+v>0&&+v<0.01)?3:2});
@@ -602,7 +689,7 @@ function costDetail(item){
  switchTo('categories');
 }
 function paintRisk(prefix,summary,ok){
- const el=$(prefix+'-trigger'),host=el.closest('[data-detail]');
+ const el=$(prefix+'-trigger'),host=el.closest('.trigger');
  const short=!ok?'Gagal memuat':!summary.total?'Belum ada review':summary.positive?'HIGH RISK':summary.answered<summary.total?'Belum lengkap':'LOW RISK';
  const info=!ok?'Periksa koneksi SOR':!summary.total?'Menunggu checklist':summary.answered+'/'+summary.total+' terjawab'+(summary.positive?' · '+summary.positive+' Ya':'');
  host.dataset.level=ok?summary.kind:'warn';
@@ -621,8 +708,7 @@ function meter(key,n){
  el.firstElementChild.style.width=Math.max(0,Math.min(n??0,100))+'%';
  el.classList.toggle('complete',n===100);
 }
-function present({reviews,prod,open,sor,cilt,lead,safetyStatus,qualityStatus,cilPct,clPct,abCount,abOpen,abReviews,abRows,deviations,centerOk,centerDone,expected,lineDone,missing,oeeRows,oeeValue,cilTotal,cilDone}){
- paintRisk('safety',safetyStatus,sor.ok);paintRisk('quality',qualityStatus,sor.ok);
+function present({reviews,prod,open,sor,cilt,lead,cilPct,clPct,abCount,abOpen,abReviews,abRows,deviations,centerOk,centerDone,expected,lineDone,missing,oeeRows,oeeValue,cilTotal,cilDone}){
  const stop=(id,reason)=>{
    setText(id+'-value','—');setText(id+'-note',reason);
    setIssue(id+'-issue','Periksa sumber data','warn');
@@ -678,7 +764,7 @@ function modalEvents(){
 }
 function loadView(c){
  const blank=!c.date;
- detailStore={};
+ detailStore={};triggerSource=null;
  for(const type of ['safety','quality','output','reject','ab','cl','dt'])paintShoFinding(type,{kind:'warn',label:blank?'Pilih tanggal':'Memuat',note:blank?'Pilih tanggal review':'Menunggu data SHO'});
  for(const el of document.querySelectorAll('.kpi-value,#sho-count,.sho-count strong,.sho-mini strong,.trigger strong,#sho-issue-meta'))el.textContent='—';
  for(const el of document.querySelectorAll('.kpi-note,.risk-info,#sho-issue'))el.textContent=blank?'Pilih tanggal':'Memuat…';
@@ -765,7 +851,6 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const safetyFinding=summarizeShoFinding('safety',prodRows,openRows,prod.ok,open.ok),qualityFinding=summarizeShoFinding('quality',prodRows,openRows,prod.ok,open.ok);paintShoFinding('safety',safetyFinding);paintShoFinding('quality',qualityFinding);
  setText('sho-count',prod.ok?fmtInt(prodRows.length):'—');setText('sho-outstanding',open.ok?fmtInt(openRows.length):'—');setText('sho-downtime',prod.ok?fmtInt(down)+' mnt':'—');setStatus('sho-open-pill',open.ok?openRows.length+' open':'Gagal',open.ok?(openRows.length?'warn':'good'):'bad');
  const lead=[...openRows].sort((a,b)=>severity(b)-severity(a)||newest(a,b))[0]||[...prodRows].sort((a,b)=>severity(b)-severity(a)||newest(a,b))[0];setText('sho-issue',lead?issueText(lead):prod.ok?'Tidak ada kejadian tercatat':'SHO tidak dapat dibaca');setText('sho-issue-meta',lead?[str(lead.line||lead.mesin||'Area tidak tercatat'),str(lead.pic?'PIC '+lead.pic:''),str(lead.status||'')].filter(Boolean).join(' · '):scopeName(c));
- const ss=triggerStats(reviews,'safety',7),qs=triggerStats(reviews,'quality',6),safetyStatus=triggerSummary(reviews,'safety',7,'HIGH RISK','LOW RISK'),qualityStatus=triggerSummary(reviews,'quality',6,'HIGH RISK','LOW RISK');trigger('safety-trigger',safetyStatus,ss);trigger('quality-trigger',qualityStatus,qs);
  const cost=putCost(reject,c);
  let totalOee=0,totalTarget=0,plain=[];for(const r of oeeRows){if(!finite(r.oee))continue;const w=finite(r.target_pcs)&&Number(r.target_pcs)>0?Number(r.target_pcs):1;totalOee+=Number(r.oee)*w;totalTarget+=w;plain.push(Number(r.oee))}const oeeValue=totalTarget?totalOee/totalTarget:plain.length?plain.reduce((a,b)=>a+b,0)/plain.length:null;setText('delivery-value',oeeValue===null?'—':fmt(oeeValue,2)+'%');$('delivery-value').classList.toggle('delivery-good',oeeValue!==null&&oeeValue>=OEE_TARGET);$('delivery-value').classList.toggle('delivery-bad',oeeValue!==null&&oeeValue<OEE_TARGET);setText('delivery-note',oee.ok?(oeeRows.length?'Target overall ≥ '+fmt(OEE_TARGET,0)+'% · '+fmtInt(oeeRows.length)+' data shift':'Target overall ≥ '+fmt(OEE_TARGET,0)+'% · Tidak ada data OEE'):'Sumber OEE gagal');
  const shoGroups=sevenSho(v,prodRows,openRows,oeeValue,safetyFinding,qualityFinding);
@@ -776,13 +861,11 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  let cilTotal=0,cilDone=0,cilPending=[];for(const r of ciltRows){let a=r.checks;if(typeof a==='string'){try{a=JSON.parse(a)}catch{a=[]}}if(!Array.isArray(a))a=[];for(const x of a){cilTotal++;const st=norm(x?.status);if(COMPLETE.has(st))cilDone++;else cilPending.push([r.machine,r.hour_slot,'Task '+(x?.task_id||'?')].filter(Boolean).join(' · '))}}
  const cilPct=cilTotal?100*cilDone/cilTotal:null;setText('cil-value',cilPct===null?'—':fmt(cilPct,0)+'%');setText('cil-note',cilTotal?fmtInt(cilDone)+' / '+fmtInt(cilTotal)+' task':'Belum ada checklist tersimpan');const cilIssue=!cilTotal?'Issue: Belum ada checklist CIL tersimpan':cilPending.length?'Issue: '+fmtInt(cilPending.length)+' tugas belum selesai':'Semua tugas CIL selesai';setIssue('cil-issue',cilIssue,cilPct===100?'ok':'warn');$('cil-value').classList.toggle('good-text',cilPct===100);$('cil-value').classList.toggle('bad-text',cilPct!==100);
  const expected=expectedLines(c,oeeRows,reviews),reviewByLine=new Map(reviews.map(r=>[r.payload.line_id,r])),lineDone=expected.filter(cfg=>{const r=reviewByLine.get(cfg.id);return r&&isAnswered(r.payload.data.centerline_status)}),clPct=expected.length?100*lineDone.length/expected.length:null,missing=expected.filter(cfg=>!lineDone.some(x=>x.id===cfg.id)).map(x=>x.label);setText('cl-completion-value',clPct===null?'—':fmt(clPct,0)+'%');setText('cl-completion-note',expected.length?fmtInt(lineDone.length)+' / '+fmtInt(expected.length)+' line':'Belum ada line aktif pada filter');const clIssue=!expected.length?'Issue: Data line aktif belum tersedia':missing.length?'Issue: Review centerline belum lengkap · '+missing.slice(0,3).join(', ')+(missing.length>3?' +'+(missing.length-3)+' line':''):'Semua line yang beroperasi sudah direview';setIssue('cl-completion-issue',clPct===100?'Completion centerline 100%':clIssue,clPct===100?'ok':'warn');$('cl-completion-value').classList.toggle('good-text',clPct===100);$('cl-completion-value').classList.toggle('bad-text',clPct!==100);
- const centerDetailRows=reviews.map(r=>sorDetail(r,'centerline')),safetyRows=reviews.map(r=>sorDetail(r,'safety')),qualityRows=reviews.map(r=>sorDetail(r,'quality'));
+ const centerDetailRows=reviews.map(r=>sorDetail(r,'centerline'));
  const cilItems=[];for(const r of ciltRows){let a=r.checks;if(typeof a==='string'){try{a=JSON.parse(a)}catch{a=[]}}if(Array.isArray(a))for(const x of a)cilItems.push([r.machine,r.hour_slot,'Task '+(x?.task_id||'?'),displayValue(x?.status)].filter(Boolean).join(' · '))}
  const deliveryLines=deliveryLineSummary(c,oeeRows),deliveryRows=deliveryLines.map(x=>({className:x.actual===null?'':x.actual>=x.target?'target-achieved':'target-missed',text:x.label+' · Aktual '+(x.actual===null?'belum ada data':fmt(x.actual,2)+'%')+' · Target ≥ '+fmt(x.target,1)+'% · '+(x.actual===null?'Belum ada data':x.actual>=x.target?'ACHIEVE':'NOT ACHIEVE')}));
  detailStore={
    sho:{title:'Shift Hand Over Produksi',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian mesin SHO',fmtInt(openRows.length)+' outstanding mesin',fmtInt(down)+' menit downtime','Rekap operator mengikuti area input. Line 1A dan 2 berbagi Area CF. Line 4 dan 5B berbagi Area SW. Outstanding hanya mencakup kejadian pada tanggal dan shift terpilih yang belum Closed saat data dimuat. Safety dan Quality mencakup rekap operator serta catatan mesin pada periode terpilih.']),...shoGroups,detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
-   safety:{title:'Safety Trigger',subtitle:scopeName(c),groups:[detailGroup('Status',[safetyStatus.text,ss.total?ss.answered+'/'+ss.total+' trigger terjawab':'Tidak ada trigger tersimpan']),detailGroup('Jawaban Safety per review',safetyRows.flat())]},
-   quality:{title:'Quality Trigger',subtitle:scopeName(c),groups:[detailGroup('Status',[qualityStatus.text,qs.total?qs.answered+'/'+qs.total+' trigger terjawab':'Tidak ada trigger tersimpan']),detailGroup('Jawaban Quality per review',qualityRows.flat())]},
    cost,
    delivery:{title:'Delivery · OEE',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[oeeValue===null?'OEE overall belum tersedia':{className:oeeValue>=OEE_TARGET?'target-achieved':'target-missed',text:'Overall · Aktual '+fmt(oeeValue,2)+'% · Target ≥ '+fmt(OEE_TARGET,1)+'% · '+(oeeValue>=OEE_TARGET?'ACHIEVE':'NOT ACHIEVE')},oeeRows.length?oeeRows.length+' data mesin-shift':'Tidak ada data OEE']),detailGroup('Target dan pencapaian OEE per line',deliveryRows),detailGroup('Issue SHO terkait Delivery',limitDetails(prodRows.filter(r=>category(r)==='D'||str(r.machine_stopped).toLowerCase()==='false').map(issueDetail)))]},
    abnormality:{title:'Abnormality',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(abCount)+' review/kejadian dengan temuan',abOpen?fmtInt(abOpen)+' masih open':'Tidak ada abnormality SHO yang open']),detailGroup('Temuan SOR',limitDetails(abReviews.map(r=>[r.line||r.mesin||'',r.payload.data.abnormal_finding,r.payload.data.abnormal_handling,r.payload.data.abnormal_action,r.payload.data.abnormal_pic?'PIC '+r.payload.data.abnormal_pic:''].filter(Boolean).join(' · ')))),detailGroup('Kejadian SHO',limitDetails(abRows.map(issueDetail)))]},
@@ -790,7 +873,8 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
    cil:{title:'CIL Completion',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[cilPct===null?'Belum ada checklist tersimpan':fmt(cilPct,0)+'% selesai',cilTotal?fmtInt(cilDone)+' dari '+fmtInt(cilTotal)+' task selesai':'Tidak ada checklist pada filter']),detailGroup('Checklist dan status',limitDetails(cilItems)),detailGroup('Task belum selesai',limitDetails(cilPending))]},
    'cl-completion':{title:'Centerline Completion',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[clPct===null?'Line aktif belum terdeteksi':fmt(clPct,0)+'% selesai',expected.length?fmtInt(lineDone.length)+' dari '+fmtInt(expected.length)+' line sudah direview':'Tidak ada line aktif']),detailGroup('Line direview',lineDone.map(x=>x.label)),detailGroup('Line belum lengkap',missing)]}
  };
- present({reviews,prod,open,sor,cilt,lead,safetyStatus,qualityStatus,cilPct,clPct,abCount,abOpen,abReviews,abRows,deviations,centerOk,centerDone,expected,lineDone,missing,oeeRows,oeeValue,cilTotal,cilDone});
+ refreshTriggerCards(c,sor);
+ present({reviews,prod,open,sor,cilt,lead,cilPct,clPct,abCount,abOpen,abReviews,abRows,deviations,centerOk,centerDone,expected,lineDone,missing,oeeRows,oeeValue,cilTotal,cilDone});
  const sources=[prod,sor,oee,cilt,reject,v.recap,v.dtCats],fails=sources.filter(x=>!x.ok).length+Number(cost.invalid&&!reject.error&&reject.ok);
  const time=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
  setConn(!fails?'Tersambung':fails===sources.length?'Koneksi gagal':'Data sebagian',fails===0?'':fails===sources.length?'bad':'warn');
@@ -818,7 +902,7 @@ async function load(){
  readRejectReport(c,signal),readShoRecap(c,signal),readRows('sho_issues',{select:'id,dt_category',tanggal:'eq.'+c.date,order:'id.asc'},signal)];
  try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[0],sor:a[1],oee:a[2],cilt:a[3],reject:a[4],recap:a[5],dtCats:a[6]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
 function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(load,s*1000)}
-modalEvents();
+modalEvents();bindTriggerFilters();
 $('date-prev').addEventListener('click',()=>moveDate(-1));
 $('date-next').addEventListener('click',()=>moveDate(1));
 $('date').addEventListener('click',()=>{try{if(typeof $('date').showPicker==='function')$('date').showPicker()}catch{/* Browser TV lama tetap memakai kalender bawaan. */}});
