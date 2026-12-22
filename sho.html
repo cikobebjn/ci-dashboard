@@ -803,10 +803,11 @@ function actualOeeFor(rows,c,l,sh){
  const a=rows.filter(r=>String(r.tanggal)===c.tanggal&&Number(r.shift)===Number(sh)&&(!clean(r.gedung)||String(r.gedung).trim().match(/^(?:(?:GD|GEDUNG)\s*)?([467])$/i)?.[1]===l.g)&&allowed.includes(oeeCode(r.line||r.mesin)));
  const codes=a.map(r=>oeeCode(r.line||r.mesin));
  const covered=a.length&&new Set(codes).size===codes.length&&!(code==='4'&&(codes.includes('4')?codes.length>1:!(codes.includes('4A')&&codes.includes('4B'))));
- const valid=covered&&a.every(r=>finite(r.target_pcs)&&finite(r.output_pcs)&&(Number(r.target_pcs)>0||Number(r.output_pcs)===0));
+ const valid=covered&&a.every(r=>finite(r.target_pcs)&&finite(r.output_pcs)&&Number(r.target_pcs)>=0&&Number(r.output_pcs)>=0&&(Number(r.target_pcs)>0||Number(r.output_pcs)===0));
  const capacity=valid?totalKnown(a.map(r=>r.target_pcs)):null;
  const output=valid?totalKnown(a.map(r=>r.output_pcs)):null;
- return {capacity,output,goal:capacity!==null?capacity*({'4':55,'6':65,'7':55}[l.g])/100:null};
+ const goal=valid&&a.every(r=>Number(r.target_pcs)===0||(finite(r.target)&&Number(r.target)>0&&Number(r.target)<=100))?a.reduce((n,r)=>n+(Number(r.target_pcs)===0?0:Number(r.target_pcs)*Number(r.target)/100),0):null;
+ return {capacity,output,goal};
 }
 function wasteCode(v){return norm(v).replace(/[^A-Z0-9]/g,'').replace(/^LINE0*/,'LINE_')}
 const wasteCols=['waste_kemasan','waste_sfg','waste_karton'];
@@ -830,8 +831,8 @@ function renderOverview(c){
  const oeeActualPairs=overview.oeeActual?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>actualOeeFor(overview.oeeActual.rows,c,l,sh))):[];
  const capacity=totalKnown(oeeActualPairs.map(x=>x.capacity)),production=totalKnown(oeeActualPairs.map(x=>x.output)),goal=totalKnown(oeeActualPairs.map(x=>x.goal));
  const actualPct=finite(capacity)&&capacity>0&&finite(production)?production/capacity*100:null,goalPct=finite(capacity)&&capacity>0&&finite(goal)?goal/capacity*100:null;
- const oeeValue=actualPct===null?'—':'<span class="'+(actualPct>=goalPct?'planned':'unplanned')+'">'+num(actualPct)+'%</span>';
- const oeeNote=busy?'Memuat OEE aktual…':!overview.oeeActual?.ok?'Sumber OEE belum dapat dibaca':actualPct===null?'Data OEE belum lengkap / kapasitas nol':'OEE aktual · Target OEE '+num(goalPct)+'%';
+ const oeeValue=actualPct===null?'—':'<span class="'+(goalPct===null?'':actualPct>=goalPct?'planned':'unplanned')+'">'+num(actualPct)+'%</span>';
+ const oeeNote=busy?'Memuat OEE aktual…':!overview.oeeActual?.ok?'Sumber OEE belum dapat dibaca':actualPct===null?'Data OEE belum lengkap / kapasitas nol':'OEE aktual · '+(goalPct===null?'Target OEE belum tersedia':'Target OEE '+num(goalPct)+'% · OEE Monitoring');
  const oeePairs=overview.oee?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>outputFor(overview.oee.rows,c,l,sh))):[];
  const target=totalKnown(oeePairs.map(x=>x.target)),actual=totalKnown(oeePairs.map(x=>x.actual));
  // Status operator shown directly (not a collapsed details control).

@@ -852,8 +852,8 @@ footer a{font-size:13px;font-weight:590}
     if(!valid.length)return zero.length===a.length?liveResult('ok',{idle:true}):liveResult('partial');
     if(valid.length+zero.length!==a.length)return liveResult('partial');
     const cap=valid.reduce((s,r)=>s+Number(r.target_pcs),0),actual=valid.reduce((s,r)=>s+Number(r.output_pcs),0);
-    const targetRate=({'4':55,'6':65,'7':55})[c.gedung],target=cap*targetRate/100;
-    return liveResult('ok',{cap,actual,target,targetRate,oee:100*actual/cap,achievement:100*actual/target,gap:actual-target,codes,source:'oee_shiftly_line'});
+    const target=valid.every(r=>finite(r.target)&&Number(r.target)>0&&Number(r.target)<=100)?valid.reduce((n,r)=>n+Number(r.target_pcs)*Number(r.target)/100,0):null,targetRate=target===null?null:100*target/cap;
+    return liveResult('ok',{cap,actual,target,targetRate,oee:100*actual/cap,achievement:target===null?null:100*actual/target,gap:target===null?null:actual-target,codes,source:'oee_shiftly_line'});
   }
   // Carton planning/actual is stored independently from OEE PCS weights. Never relabel PCS or multiply the carton target by the OEE rate.
   function calcCarton(rows,c){
@@ -872,10 +872,10 @@ footer a{font-size:13px;font-weight:590}
     return liveResult(both&&!zeroFlag&&!noTarget?'ok':'partial',{source,target,actual,idle,achievement:both&&target>0&&!zeroFlag?100*actual/target:null,gap:both?actual-target:null,zeroTarget:noTarget||zeroFlag});
   }
   function combineOutput(carton,oee,c){
-    return {...carton,oeeStatus:oee.status,oee:oee.status==='ok'&&!oee.idle?oee.oee:null,targetRate:({'4':55,'6':65,'7':55})[c.gedung]??null};
+    return {...carton,oeeStatus:oee.status,oee:oee.status==='ok'&&!oee.idle?oee.oee:null,targetRate:oee.targetRate??null};
   }
   function outputStatus(r){return r?.zeroTarget?'Target nol / perlu validasi':statusText(r);}
-  function outputOeeText(r){return finite(r?.oee)?'OEE '+valueText(r.oee,'%')+' / '+valueText(r.targetRate,'%'):'OEE: '+(r?.oeeStatus==='ok'?'Tidak ada target / output tercatat':statusText({status:r?.oeeStatus}));}
+  function outputOeeText(r){return finite(r?.oee)?'OEE '+valueText(r.oee,'%')+' / '+(finite(r.targetRate)?valueText(r.targetRate,'%'):'target belum tersedia'):'OEE: '+(r?.oeeStatus==='ok'?'Tidak ada target / output tercatat':statusText({status:r?.oeeStatus}));}
   function calcFtq(rows){if(rows.length!==1)return liveResult(rows.length?'ambiguous':'missing');const r=rows[0];if(!finite(r.total_gr)||Number(r.total_gr)<=0||!finite(r.total_reject))return liveResult('partial');const value=100*(Number(r.total_gr)-Number(r.total_reject))/Number(r.total_gr);if(finite(r.ftq_pct)&&Math.abs(value-Number(r.ftq_pct))>0.01)return liveResult('partial');return liveResult('ok',{value,target:99,gr:Number(r.total_gr),reject:Number(r.total_reject),updated:r.last_imported_at,scope:'Factory harian'});}
   function rankValues(rows,label,amount,action){const m=new Map();for(const r of rows){let text=clean(r[label])||'Tidak dikategorikan',k=norm(text),x=m.get(k)||{label:text,value:0,actions:[]};x.value+=Number(r[amount]);if(action&&clean(r[action])&&!x.actions.includes(clean(r[action])))x.actions.push(clean(r[action]));m.set(k,x)}return [...m.values()].sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label)).slice(0,3)}
   function calcReject(rows,c){const a=rows.filter(r=>matchesLiveRow(r,c));if(!a.length)return liveResult('missing');if(a.some(r=>!finite(r.jumlah_kg)||Number(r.jumlah_kg)<0))return liveResult('partial');return liveResult('ok',{total:a.reduce((s,r)=>s+Number(r.jumlah_kg),0),rank:rankValues(a,'kategori_reject','jumlah_kg','catatan')});}
@@ -986,7 +986,7 @@ footer a{font-size:13px;font-weight:590}
       if(output){
         const signed=finite(r.gap)&&r.gap>0?'+':'';
         const volume=(x,cls='')=>`<td class="shift-num ${cls}">${finite(x)?esc(valueText(x,'karton')):'—'}</td>`;
-        const oeeCell=finite(r.oee)?`<td class="shift-num ${r.oee>=r.targetRate?'shift-good':'shift-bad'}">${esc(valueText(r.oee,'%'))} <span class="shift-wait">/ ${esc(valueText(r.targetRate,'%'))}</span></td>`:`<td class="shift-num" title="${esc(statusText({status:r.oeeStatus}))}">—</td>`;
+        const oeeCell=finite(r.oee)?`<td class="shift-num ${!finite(r.targetRate)?'shift-wait':r.oee>=r.targetRate?'shift-good':'shift-bad'}">${esc(valueText(r.oee,'%'))} <span class="shift-wait">/ ${esc(valueText(r.targetRate,'%'))}</span></td>`:`<td class="shift-num" title="${esc(statusText({status:r.oeeStatus}))}">—</td>`;
         const achCell=finite(r.achievement)?`<td class="shift-num ${r.achievement>=100?'shift-good':'shift-bad'}">${esc(valueText(r.achievement,'%'))}</td>`:'<td class="shift-num">—</td>';
         const gapCell=finite(r.gap)?`<td class="shift-num ${r.gap>=0?'shift-good':'shift-bad'}">${esc(signed+valueText(r.gap,'karton'))}</td>`:'<td class="shift-num">—</td>';
         const status=idle?'Tidak ada target / output tercatat':outputStatus(r);
