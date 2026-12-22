@@ -746,6 +746,7 @@ function setup(){
   setInterval(()=>loadOverview(true),60000);
 }
 // SHO V3.8 monitoring: read-only supplementary sources.
+const BUILDING_OEE_TARGET={4:55,6:65,7:55},PLANT_OEE_TARGET=55;
 const physicalCode={'G4-L7':'LINE_7','G6-L1A':'LINE_1A','G6-L1B':'LINE_1B','G6-L2':'LINE_2','G6-BOATO':'BOATO','G7-L4':'LINE_4','G7-L5':'LINE_5A','G7-L5B':'LINE_5B','G7-L6':'LINE_6'};
 const areaName={'G4-SW':'Line 7','G6-CF':'Area CF · Line 1A & 2','G6-BP':'Line 1B · Area BP','G6-BOATO':'Area Boato','G7-L4':'Area SW · Line 4 & 5B','G7-L5':'Line 5A','G7-L6':'Line 6'};
 let overview={key:'',loading:false}, overviewSerial=0;
@@ -765,15 +766,17 @@ async function loadOverview(force=false){
  if(!force&&overview.key===key)return;
  const serial=++overviewSerial;overview=overview.key===key?{...overview,loading:true}:{key,loading:true};renderOverview(c);
  const lines=selectedLines(c),buildings=[...new Set(lines.map(l=>l.g))],filters={tanggal:'eq.'+c.tanggal,shift:'in.('+c.shiftIds.join(',')+')'};
- const [recaps,oee,oeeActual,waste,cats]=await Promise.all([
+ const allPlant=!c.gedung&&!c.lineIds.length,usePlantTable=allPlant&&[1,3].includes(c.shiftIds.length);
+ const [recaps,oee,oeeActual,waste,cats,plantOee]=await Promise.all([
  Promise.all(buildings.flatMap(g=>c.shiftIds.map(sh=>readMonitor('rpc/sho_line_read',{p_date:c.tanggal,p_shift:Number(sh),p_building:g}).then(x=>({...x,g,sh}))))),
  getMonitor('oee_carton_shiftly_line',filters,'tanggal,shift,gedung,mesin,target_carton,output_carton,missing_target_count,missing_output_count'),
  getMonitor('oee_shiftly_line',filters,'*'),
  getMonitor('waste_shiftly',filters,'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton'),
- getMonitor('sho_issues',{...filters,...(c.gedung?{gedung:'eq.'+c.gedung}:{})},'id,dt_category')
+ getMonitor('sho_issues',{...filters,...(c.gedung?{gedung:'eq.'+c.gedung}:{})},'id,dt_category'),
+ usePlantTable?(c.shiftIds.length===3?getMonitor('oee_daily',{tanggal:'eq.'+c.tanggal},'tanggal,oee'):getMonitor('oee_shiftly',filters,'tanggal,shift,oee')):Promise.resolve({ok:false,rows:[]})
  ]);
  if(serial!==overviewSerial)return;
- overview={key,loading:false,recaps,oee,oeeActual,waste,cats};render();
+ overview={key,loading:false,recaps,oee,oeeActual,waste,cats,plantOee};render();
 }
 function categoryDT(r){
  const raw=overview.cats?.rows.find(x=>String(x.id)===String(r.id))?.dt_category??r.dt_category;
@@ -829,10 +832,16 @@ function renderOverview(c){
  const items=k=>records.flatMap(r=>(Array.isArray(r[k])?r[k]:[]).map(f=>[areaName[r.line_id]||r.line_id,'Shift '+r.shift,f.problem||'—',f.status||'—']));
  const findingCard=(k,t)=>{const a=items(k);return metricHtml(t,records.length?amount(a.length,'temuan'):'—',sourceNote+(records.length<expected?' · Belum lengkap':''),detailToggle('Rincian temuan',a.length?miniTable(['Area rekap','Shift','Temuan','Status'],a):''),a.length?'risk':'')};
  const oeeActualPairs=overview.oeeActual?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>actualOeeFor(overview.oeeActual.rows,c,l,sh))):[];
- const capacity=totalKnown(oeeActualPairs.map(x=>x.capacity)),production=totalKnown(oeeActualPairs.map(x=>x.output)),goal=totalKnown(oeeActualPairs.map(x=>x.goal));
- const actualPct=finite(capacity)&&capacity>0&&finite(production)?production/capacity*100:null,goalPct=finite(capacity)&&capacity>0&&finite(goal)?goal/capacity*100:null;
+ const active=oeeActualPairs.filter(x=>finite(x.capacity)&&x.capacity>0&&finite(x.output)),capacity=totalKnown(active.map(x=>x.capacity)),production=totalKnown(active.map(x=>x.output)),goal=totalKnown(active.map(x=>x.goal));
+ const plantScope=!c.gedung&&!c.lineIds.length,plantRows=overview.plantOee?.ok?overview.plantOee.rows.filter(r=>r.tanggal===c.tanggal&&(c.shiftIds.length===3||c.shiftIds.includes(String(r.shift)))):[];
+ const plantActual=plantScope&&plantRows.length===1&&finite(plantRows[0].oee)?Number(plantRows[0].oee):null;
+ const actualPct=plantActual!==null?plantActual:finite(capacity)&&capacity>0&&finite(production)?production/capacity*100:null;
+ const goalPct=!c.lineIds.length?(c.gedung?(BUILDING_OEE_TARGET[c.gedung]??null):PLANT_OEE_TARGET):finite(capacity)&&capacity>0&&finite(goal)?goal/capacity*100:null;
+ const targetLabel=!c.lineIds.length?(c.gedung?'gedung':'plant'):'line';
  const oeeValue=actualPct===null?'—':'<span class="'+(goalPct===null?'':actualPct>=goalPct?'planned':'unplanned')+'">'+num(actualPct)+'%</span>';
- const oeeNote=busy?'Memuat OEE aktual…':!overview.oeeActual?.ok?'Sumber OEE belum dapat dibaca':actualPct===null?'Data OEE belum lengkap / kapasitas nol':'OEE aktual · '+(goalPct===null?'Target OEE belum tersedia':'Target OEE '+num(goalPct)+'% · OEE Monitoring');
+ const targetNote=goalPct===null?'Target OEE belum tersedia':'Target '+targetLabel+' '+num(goalPct)+'%';
+ const oeeNote=targetNote+' · '+(busy?'Memuat OEE aktual…':plantActual!==null?'OEE Monitoring':!overview.oeeActual?.ok?'Sumber OEE belum dapat dibaca':actualPct===null?'Belum ada OEE valid':active.length+'/'+oeeActualPairs.length+' line/shift terisi'+(plantScope?' (rekap line)':''));
+
  const oeePairs=overview.oee?.ok?lines.flatMap(l=>c.shiftIds.map(sh=>outputFor(overview.oee.rows,c,l,sh))):[];
  const target=totalKnown(oeePairs.map(x=>x.target)),actual=totalKnown(oeePairs.map(x=>x.actual));
  // Status operator shown directly (not a collapsed details control).
