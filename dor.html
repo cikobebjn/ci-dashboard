@@ -372,6 +372,19 @@ html[data-view=classic] .trigger-detail-button{width:22px;height:26px}
  html[data-view=modern] .trigger-detail-button{grid-column:3;grid-row:2;width:24px}
 }
 @media(max-width:359px){html[data-view=modern] .trigger[data-trigger-card] .risk-inner{grid-column:1/-1}}
+
+/* Trigger detail: full checklist labels and per-review answers. */
+#detail-content.trigger-dialog{grid-template-columns:minmax(0,1fr)}
+#detail-content.trigger-dialog .detail-group:first-child ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#detail-content.trigger-dialog .detail-group:not(:first-child) h3{text-transform:none;letter-spacing:0;font-size:14px}
+#detail-content.trigger-dialog .trigger-question{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:7px 12px;padding:10px 12px}
+#detail-content.trigger-dialog .trigger-question-text{color:var(--ink);font-weight:600}
+#detail-content.trigger-dialog .trigger-answer{min-width:60px;text-align:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap;background:var(--warn-tint);color:var(--warn)}
+#detail-content.trigger-dialog .trigger-yes{border-color:#f1c1c5;background:var(--bad-tint)}
+#detail-content.trigger-dialog .trigger-yes .trigger-answer{background:#f9dce1;color:var(--bad)}
+#detail-content.trigger-dialog .trigger-no .trigger-answer{background:var(--good-tint);color:var(--good)}
+#detail-content.trigger-dialog .trigger-problem{grid-column:1/-1;color:var(--bad);white-space:pre-wrap;overflow-wrap:anywhere}
+
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 <style>
@@ -602,7 +615,26 @@ function detailGroup(title,items){return {title,items:(items||[]).filter(Boolean
 function displayValue(v){if(typeof v==='boolean')return v?'Ya':'Tidak';const x=norm(v);if(['YES','YA','TRUE','ADA'].includes(x))return 'Ya';if(['NO','TIDAK','FALSE'].includes(x))return 'Tidak';if(['NA','N A','NOT APPLICABLE','TIDAK BERLAKU'].includes(x))return 'Tidak berlaku';return str(v)||'Belum diisi'}
 function limitDetails(items,max=12){const out=items.slice(0,max);if(items.length>max)out.push('… dan '+(items.length-max)+' data lainnya');return out}
 function issueDetail(r){return [dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||'',issueText(r),r.action?'Tindakan: '+r.action:'',r.pic?'PIC: '+r.pic:'',r.status?'Status: '+r.status:''].filter(Boolean).join(' · ')}
-function sorDetail(r,field){const d=r.payload.data||{},place=[dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||''].filter(Boolean).join(' · ');if(field==='safety'||field==='quality'){const prefix=field,count=field==='safety'?7:6,positive='HIGH RISK',negative='LOW RISK',status=triggerRowSummary(d,prefix,count,positive,negative),answers=Array.from({length:count},(_,i)=>{const v=d[prefix+'_trigger_'+(i+1)];return 'Trigger '+(i+1)+': '+(isAnswered(v)?displayValue(v):'Belum diisi')+(isPositiveStatus(v)&&str(d[prefix+'_trigger_'+(i+1)+'_problem'])?' · Masalah: '+str(d[prefix+'_trigger_'+(i+1)+'_problem']):'')});return [[place,status].filter(Boolean).join(' · '),...answers]}const finding=[d.cl_parameter,d.cl_standard,d.cl_actual,d.cl_cause,d.cl_action].filter(Boolean).join(' · ');return [[place,'Centerline: '+displayValue(d.centerline_status),finding?'Detail: '+finding:'',d.cl_pic?'PIC: '+d.cl_pic:''].filter(Boolean).join(' · ')]}
+const TRIGGER_ITEMS=Object.freeze({
+    safety:[
+      'Apakah ada personil baru? Atau perubahan posisi / back up?',
+      'Apakah ada pekerjaan trial?',
+      'Apakah ada mesin baru atau proses baru (perubahan proses)?',
+      'Apakah ada safety device (interlock system/emergency stop) yang di-bypass?',
+      'Apakah ada visitor dan pekerjaan vendor?',
+      'Apakah ada pekerja yang tidak menggunakan APD sesuai standar area?',
+      'Apakah ada kabel listrik yang terkelupas, yang berpotensi menimbulkan bahaya tersengat/tersetrum?'
+    ],
+    quality:[
+      'Apakah ada personil baru? Atau perubahan posisi/backup? Contoh: Operator: WI Pengoperasian mesin (training) → Scope: Operator.',
+      'Apakah ada aktivitas non routine yang berdampak pada kualitas produk? Contoh: trial material atau proses, validasi, perubahan konstruksi, dll.',
+      'Apakah terdapat ketidaksesuaian terhadap parameter proses CCP dan OPRP? (OPRP → Mixing, CCP → FG)',
+      'Apakah ditemukan ketidaksesuaian quality finish good produk (index)? Note: Semua parameter sesuai standar RFT/QI Visual Board.',
+      'Apakah ada aktivitas CIP/Cleaning Stop/Line Clearance yang tidak sesuai?',
+      'Apakah ada intervensi/potensi cross contamination ke area kontak produk?'
+    ]
+  });
+function sorDetail(r,field){const d=r.payload.data||{},place=[dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||''].filter(Boolean).join(' · ');if(field==='safety'||field==='quality'){const prefix=field,count=field==='safety'?7:6,positive='HIGH RISK',negative='LOW RISK',status=triggerRowSummary(d,prefix,count,positive,negative),answers=Array.from({length:count},(_,i)=>{const v=d[prefix+'_trigger_'+(i+1)];const positive=isPositiveStatus(v),negative=['NO','TIDAK','FALSE'].includes(norm(v));return {question:(i+1)+'. '+TRIGGER_ITEMS[prefix][i],answer:positive?'Ya':negative?'Tidak':'Belum diisi',problem:positive?str(d[prefix+'_trigger_'+(i+1)+'_problem']):'',className:positive?'trigger-yes':negative?'trigger-no':'trigger-pending'}});return [[place,status].filter(Boolean).join(' · '),...answers]}const finding=[d.cl_parameter,d.cl_standard,d.cl_actual,d.cl_cause,d.cl_action].filter(Boolean).join(' · ');return [[place,'Centerline: '+displayValue(d.centerline_status),finding?'Detail: '+finding:'',d.cl_pic?'PIC: '+d.cl_pic:''].filter(Boolean).join(' · ')]}
 let detailStore={},lastDetailTrigger=null,triggerSource=null;
 function triggerScope(c){
  return {...c,shift:$('trigger-shift-filter').querySelector('input:checked')?.value||''};
@@ -612,7 +644,7 @@ function renderTriggerCard(prefix,c,sor){
  const reviews=sor.ok?getReviews(sor.data,scope):[];
  const summary=triggerSummary(reviews,prefix,count,'HIGH RISK','LOW RISK');
  paintRisk(prefix,summary,sor.ok);
- detailStore[prefix]={title,subtitle:scopeName(scope),groups:[detailGroup('Status',[sor.ok?summary.text:'Gagal memuat data SOR',sor.ok?(summary.total?summary.answered+'/'+summary.total+' trigger terjawab':'Tidak ada trigger tersimpan'):'Periksa koneksi SOR']),detailGroup('Jawaban '+title+' per review',reviews.flatMap(r=>sorDetail(r,prefix)))]};
+ detailStore[prefix]={title,subtitle:scopeName(scope),groups:[detailGroup('Status',[sor.ok?summary.text:'Gagal memuat data SOR',sor.ok?(summary.total?summary.answered+'/'+summary.total+' trigger terjawab':'Tidak ada trigger tersimpan'):'Periksa koneksi SOR']),...(reviews.length?reviews.map(r=>{const [heading,...answers]=sorDetail(r,prefix);return detailGroup(heading,answers)}):[detailGroup('Jawaban '+title+' per review',[])])]};
 }
 function refreshTriggerCards(c,sor){
  triggerSource={c,sor};
@@ -806,7 +838,7 @@ function refreshOpenDialog(){
  if(active)$('detail-content').querySelector('[data-breakdown="'+active+'"]')?.focus({preventScroll:true});
  where.scrollTop=y;
 }
-function showDetail(key,triggerEl){const item=detailStore[key]||{title:'Ringkasan',subtitle:scopeName(filterState()),groups:[detailGroup('Status',['Data sedang dimuat. Coba buka kembali setelah dashboard selesai memperbarui data.'])]};lastDetailTrigger=triggerEl||document.activeElement;setText('detail-title',item.title);setText('detail-subtitle',item.subtitle||scopeName(filterState()));$('detail-content').classList.remove('cost-dialog');if(item.cost)costDetail(item);else $('detail-content').innerHTML=(item.groups||[]).map(g=>'<section class="detail-group"><h3>'+esc(g.title)+'</h3>'+(g.items.length?'<ul>'+g.items.map(x=>{const obj=x&&typeof x==='object',cls=obj&&['target-achieved','target-missed'].includes(x.className)?' class="'+x.className+'"':'',text=obj?x.text:x;return '<li'+cls+'>'+esc(text)+'</li>'}).join('')+'</ul>':'<p class="detail-empty">Tidak ada data pada filter ini.</p>')+'</section>').join('');const modal=$('detail-modal');modal.hidden=false;modal.querySelector('.detail-dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');document.documentElement.classList.add('detail-modal-open');$('detail-close').focus()}
+function showDetail(key,triggerEl){const item=detailStore[key]||{title:'Ringkasan',subtitle:scopeName(filterState()),groups:[detailGroup('Status',['Data sedang dimuat. Coba buka kembali setelah dashboard selesai memperbarui data.'])]};lastDetailTrigger=triggerEl||document.activeElement;setText('detail-title',item.title);setText('detail-subtitle',item.subtitle||scopeName(filterState()));$('detail-content').classList.remove('cost-dialog');$('detail-content').classList.toggle('trigger-dialog',key==='safety'||key==='quality');if(item.cost)costDetail(item);else $('detail-content').innerHTML=(item.groups||[]).map(g=>'<section class="detail-group"><h3>'+esc(g.title)+'</h3>'+(g.items.length?'<ul>'+g.items.map(x=>{const obj=x&&typeof x==='object';if(obj&&x.question&&['trigger-yes','trigger-no','trigger-pending'].includes(x.className))return '<li class="trigger-question '+x.className+'"><div class="trigger-question-text">'+esc(x.question)+'</div><span class="trigger-answer">'+esc(x.answer)+'</span>'+(x.problem?'<div class="trigger-problem"><strong>Masalah:</strong> '+esc(x.problem)+'</div>':'')+'</li>';const cls=obj&&['target-achieved','target-missed'].includes(x.className)?' class="'+x.className+'"':'',text=obj?x.text:x;return '<li'+cls+'>'+esc(text)+'</li>'}).join('')+'</ul>':'<p class="detail-empty">Tidak ada data pada filter ini.</p>')+'</section>').join('');const modal=$('detail-modal');modal.hidden=false;modal.querySelector('.detail-dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');document.documentElement.classList.add('detail-modal-open');$('detail-close').focus()}
 function closeDetail(){const modal=$('detail-modal');modal.hidden=true;modal.setAttribute('aria-hidden','true');document.documentElement.classList.remove('detail-modal-open');if(lastDetailTrigger?.focus)lastDetailTrigger.focus()}
 function scopeLines(c){return LINE_CONFIGS.filter(x=>(!c.building||x.building===c.building)&&(!c.line||x.id===c.line.id))}
 function scopeShifts(c){return c.shift?[String(c.shift)]:['1','2','3']}
