@@ -393,6 +393,29 @@ html[data-view=classic] .trigger-detail-button{width:22px;height:26px}
 .dt-rank-problem{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .dt-rank-event{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--body-text);white-space:pre-wrap;overflow-wrap:anywhere}
 
+
+/* Delivery modal: a full-width, readable line-level OEE table. */
+#detail-content.oee-dialog{grid-template-columns:minmax(0,1fr)}
+#detail-content.oee-dialog .detail-group:first-child ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.oee-table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.oee-detail-table{border-collapse:collapse;width:100%;min-width:600px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--body-text)}
+.oee-detail-table th,.oee-detail-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.oee-detail-table thead th{background:var(--blue-tint);color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.oee-detail-table th:first-child{text-align:left}
+.oee-detail-table td:nth-child(2),.oee-detail-table thead th:nth-child(2),.oee-detail-table td:last-child,.oee-detail-table thead th:last-child{text-align:center}
+.oee-detail-table tbody th{color:var(--ink);font-weight:700;white-space:nowrap}
+.oee-detail-table tbody tr:last-child>*{border-bottom:0}
+.oee-detail-table tbody tr:nth-child(even){background:var(--soft)}
+.oee-detail-table .oee-actual{font-weight:800}
+.oee-detail-table small{display:block;color:var(--muted);font-size:11px;font-weight:500;white-space:nowrap}
+.oee-detail-table .achieve{color:var(--good)}
+.oee-detail-table .miss{color:var(--bad)}
+.oee-detail-table .pending{color:var(--muted)}
+.oee-status{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.oee-status.achieve{background:var(--good-tint)}
+.oee-status.miss{background:var(--bad-tint)}
+.oee-status.pending{background:var(--warn-tint);color:var(--warn)}
+
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 <style>
@@ -846,7 +869,7 @@ function refreshOpenDialog(){
  if(active)$('detail-content').querySelector('[data-breakdown="'+active+'"]')?.focus({preventScroll:true});
  where.scrollTop=y;
 }
-function showDetail(key,triggerEl){const item=detailStore[key]||{title:'Ringkasan',subtitle:scopeName(filterState()),groups:[detailGroup('Status',['Data sedang dimuat. Coba buka kembali setelah dashboard selesai memperbarui data.'])]};lastDetailTrigger=triggerEl||document.activeElement;setText('detail-title',item.title);setText('detail-subtitle',item.subtitle||scopeName(filterState()));$('detail-content').classList.remove('cost-dialog');$('detail-content').classList.toggle('trigger-dialog',key==='safety'||key==='quality');if(item.cost)costDetail(item);else $('detail-content').innerHTML=(item.groups||[]).map(g=>'<section class="detail-group"><h3>'+esc(g.title)+'</h3>'+(g.items.length?'<ul>'+g.items.map(x=>{const obj=x&&typeof x==='object';if(obj&&x.kind==='downtime-rank')return downtimeRankMarkup(x);if(obj&&x.question&&['trigger-yes','trigger-no','trigger-pending'].includes(x.className))return '<li class="trigger-question '+x.className+'"><div class="trigger-question-text">'+esc(x.question)+'</div><span class="trigger-answer">'+esc(x.answer)+'</span>'+(x.problem?'<div class="trigger-problem"><strong>Masalah:</strong> '+esc(x.problem)+'</div>':'')+'</li>';const cls=obj&&['target-achieved','target-missed'].includes(x.className)?' class="'+x.className+'"':'',text=obj?x.text:x;return '<li'+cls+'>'+esc(text)+'</li>'}).join('')+'</ul>':'<p class="detail-empty">Tidak ada data pada filter ini.</p>')+'</section>').join('');const modal=$('detail-modal');modal.hidden=false;modal.querySelector('.detail-dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');document.documentElement.classList.add('detail-modal-open');$('detail-close').focus()}
+function showDetail(key,triggerEl){const item=detailStore[key]||{title:'Ringkasan',subtitle:scopeName(filterState()),groups:[detailGroup('Status',['Data sedang dimuat. Coba buka kembali setelah dashboard selesai memperbarui data.'])]};lastDetailTrigger=triggerEl||document.activeElement;setText('detail-title',item.title);setText('detail-subtitle',item.subtitle||scopeName(filterState()));$('detail-content').classList.remove('cost-dialog');$('detail-content').classList.toggle('trigger-dialog',key==='safety'||key==='quality');$('detail-content').classList.toggle('oee-dialog',key==='delivery');if(item.cost)costDetail(item);else $('detail-content').innerHTML=(item.groups||[]).map(g=>g.table==='oee'?deliveryTableMarkup(g):'<section class="detail-group"><h3>'+esc(g.title)+'</h3>'+(g.items.length?'<ul>'+g.items.map(x=>{const obj=x&&typeof x==='object';if(obj&&x.kind==='downtime-rank')return downtimeRankMarkup(x);if(obj&&x.question&&['trigger-yes','trigger-no','trigger-pending'].includes(x.className))return '<li class="trigger-question '+x.className+'"><div class="trigger-question-text">'+esc(x.question)+'</div><span class="trigger-answer">'+esc(x.answer)+'</span>'+(x.problem?'<div class="trigger-problem"><strong>Masalah:</strong> '+esc(x.problem)+'</div>':'')+'</li>';const cls=obj&&['target-achieved','target-missed'].includes(x.className)?' class="'+x.className+'"':'',text=obj?x.text:x;return '<li'+cls+'>'+esc(text)+'</li>'}).join('')+'</ul>':'<p class="detail-empty">Tidak ada data pada filter ini.</p>')+'</section>').join('');const modal=$('detail-modal');modal.hidden=false;modal.querySelector('.detail-dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');document.documentElement.classList.add('detail-modal-open');$('detail-close').focus()}
 function closeDetail(){const modal=$('detail-modal');modal.hidden=true;modal.setAttribute('aria-hidden','true');document.documentElement.classList.remove('detail-modal-open');if(lastDetailTrigger?.focus)lastDetailTrigger.focus()}
 function scopeLines(c){return LINE_CONFIGS.filter(x=>(!c.building||x.building===c.building)&&(!c.line||x.id===c.line.id))}
 function scopeShifts(c){return c.shift?[String(c.shift)]:['1','2','3']}
@@ -875,7 +898,21 @@ function deliveryScopeNote(c,oa,sourceOk){
  if(oa.actual===null)return target+' · Belum ada OEE valid';
  return target+' · '+oa.covered+'/'+oa.expected+' line/shift terisi'+(!c.line&&!c.building?' (rekap line)':'');
 }
-function deliveryLineSummary(c,rows){return scopeLines(c).map(cfg=>{const a=aggregateOee({...c,line:cfg},rows);return {label:cfg.label+' · Gedung '+cfg.building,actual:a.actual,target:a.target}})}
+function deliveryLineSummary(c,rows){
+ const order=LINE_FILTER_OPTIONS.map(([id])=>id);
+ return scopeLines(c).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)).map(cfg=>{
+  const a=aggregateOee({...c,line:cfg},rows);
+  return {line:cfg.id==='G6-BOATO'?'Line Boato':cfg.label,building:cfg.building,actual:a.actual,target:a.target,covered:a.covered,expected:a.expected};
+ });
+}
+function deliveryTableMarkup(g){
+ const rows=g.rows||[],pct=v=>finite(v)?fmt(v,2)+'%':'—';
+ return '<section class="detail-group oee-table-group"><h3>'+esc(g.title)+'</h3><div class="oee-table-scroll"><table class="oee-detail-table"><thead><tr><th scope="col">Line</th><th scope="col">Gedung</th><th scope="col">Target</th><th scope="col">Aktual OEE</th><th scope="col">Gap (pp)</th><th scope="col">Status</th></tr></thead><tbody>'+rows.map(x=>{
+  const actual=finite(x.actual),target=finite(x.target),gap=actual&&target?x.actual-x.target:null,kind=gap===null?'pending':gap>=0?'achieve':'miss',status=!actual?(g.sourceOk?'Belum ada data':'Gagal memuat'):!target?'Target belum tersedia':gap>=0?'ACHIEVE':'NOT ACHIEVE';
+  const gapLabel=gap===null?'—':(gap>0?'+':'')+fmt(gap,2),coverage=actual&&x.covered<x.expected?'<small>'+esc(x.covered+'/'+x.expected+' shift terisi')+'</small>':'';
+  return '<tr><th scope="row">'+esc(x.line)+'</th><td>'+esc(x.building)+'</td><td>'+esc(pct(x.target))+'</td><td class="oee-actual '+kind+'">'+esc(pct(x.actual))+coverage+'</td><td class="'+kind+'">'+esc(gapLabel)+'</td><td><span class="oee-status '+kind+'">'+esc(status)+'</span></td></tr>';
+ }).join('')+(!rows.length?'<tr><td colspan="6">Tidak ada line pada filter ini.</td></tr>':'')+'</tbody></table></div></section>';
+}
 function expectedLines(c,oeeRows,reviews){const pairs=scopeLines(c).flatMap(cfg=>scopeShifts(c).map(shift=>({...cfg,shift,key:cfg.id+'|'+shift,label:cfg.label+' · Shift '+shift})));return pairs.filter(cfg=>c.line||oeeRows.some(r=>shiftNum(r.shift)===cfg.shift&&rowScope(r,{...c,line:cfg,shift:cfg.shift}))||reviews.some(r=>r.payload.line_id===cfg.id&&shiftNum(r.shift)===cfg.shift))}
 const shoAreas={'G4-L7':'G4-SW','G6-L1A':'G6-CF','G6-L2':'G6-CF','G6-L1B':'G6-BP','G6-BOATO':'G6-BOATO','G7-L4':'G7-L4','G7-L5B':'G7-L4','G7-L5':'G7-L5','G7-L6':'G7-L6'};
 async function readShoRecap(c,signal){
@@ -965,11 +1002,11 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const expected=expectedLines(c,oeeRows,reviews),reviewByLine=new Map(reviews.map(r=>[r.payload.line_id+'|'+shiftNum(r.shift),r])),lineDone=expected.filter(cfg=>{const r=reviewByLine.get(cfg.key);return r&&isAnswered(r.payload.data.centerline_status)}),clPct=expected.length?100*lineDone.length/expected.length:null,missing=expected.filter(cfg=>!lineDone.some(x=>x.key===cfg.key)).map(x=>x.label);setText('cl-completion-value',clPct===null?'—':fmt(clPct,0)+'%');setText('cl-completion-note',expected.length?fmtInt(lineDone.length)+' / '+fmtInt(expected.length)+' line':'Belum ada line aktif pada filter');const clIssue=!expected.length?'Issue: Data line aktif belum tersedia':missing.length?'Issue: Review centerline belum lengkap · '+missing.slice(0,3).join(', ')+(missing.length>3?' +'+(missing.length-3)+' line':''):'Semua line yang beroperasi sudah direview';setIssue('cl-completion-issue',clPct===100?'Completion centerline 100%':clIssue,clPct===100?'ok':'warn');$('cl-completion-value').classList.toggle('good-text',clPct===100);$('cl-completion-value').classList.toggle('bad-text',clPct!==100);
  const centerDetailRows=reviews.map(r=>sorDetail(r,'centerline'));
  const cilItems=[];for(const r of ciltRows){let a=r.checks;if(typeof a==='string'){try{a=JSON.parse(a)}catch{a=[]}}if(Array.isArray(a))for(const x of a)cilItems.push([r.machine,r.hour_slot,'Task '+(x?.task_id||'?'),displayValue(x?.status)].filter(Boolean).join(' · '))}
- const deliveryLines=deliveryLineSummary(c,oeeRows),deliveryRows=deliveryLines.map(x=>({className:x.actual===null||x.target===null?'':x.actual>=x.target?'target-achieved':'target-missed',text:x.label+' · Aktual '+(x.actual===null?'belum ada data':fmt(x.actual,2)+'%')+' · Target '+(x.target===null?'belum tersedia':'≥ '+fmt(x.target,2)+'%')+' · '+(x.actual===null?'Belum ada data':x.target===null?'Target belum tersedia':x.actual>=x.target?'ACHIEVE':'NOT ACHIEVE')}));
+ const deliveryLines=deliveryLineSummary(c,oeeRows);
  detailStore={
    sho:{title:'Shift Hand Over Produksi',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian mesin SHO',fmtInt(openRows.length)+' outstanding mesin',fmtInt(down)+' menit downtime']),...shoGroups,detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
    cost,
-   delivery:{title:'Delivery · OEE',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[deliveryScopeNote(c,oa,oee.ok),oeeValue===null?'Aktual OEE belum tersedia':{className:oeeTarget===null?'':oeeValue>=oeeTarget?'target-achieved':'target-missed',text:'Aktual '+fmt(oeeValue,2)+'% · Target '+(oeeTarget===null?'belum tersedia':'≥ '+fmt(oeeTarget,2)+'% · '+(oeeValue>=oeeTarget?'ACHIEVE':'NOT ACHIEVE'))},oeeRows.length?oeeRows.length+' data mesin-shift':'Tidak ada data OEE']),detailGroup('Target dan pencapaian OEE per line', ['Target plant 55%; Gedung 4: 55%, 6: 65%, 7: 55%; target per line dari OEE Monitoring. Aktual gabungan line berbobot kapasitas PCS.',...deliveryRows]),detailGroup('Issue SHO terkait Delivery',limitDetails(prodRows.filter(r=>category(r)==='D'||str(r.machine_stopped).toLowerCase()==='false').map(issueDetail)))]},
+   delivery:{title:'Delivery · OEE',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[deliveryScopeNote(c,oa,oee.ok),oeeValue===null?'Aktual OEE belum tersedia':{className:oeeTarget===null?'':oeeValue>=oeeTarget?'target-achieved':'target-missed',text:'Aktual '+fmt(oeeValue,2)+'% · Target '+(oeeTarget===null?'belum tersedia':'≥ '+fmt(oeeTarget,2)+'% · '+(oeeValue>=oeeTarget?'ACHIEVE':'NOT ACHIEVE'))},oeeRows.length?oeeRows.length+' data mesin-shift':'Tidak ada data OEE']),{title:'Target dan pencapaian OEE per line',table:'oee',rows:deliveryLines,sourceOk:oee.ok},detailGroup('Issue SHO terkait Delivery',limitDetails(prodRows.filter(r=>category(r)==='D'||str(r.machine_stopped).toLowerCase()==='false').map(issueDetail)))]},
    abnormality:{title:'Abnormality',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(abCount)+' review/kejadian dengan temuan',abOpen?fmtInt(abOpen)+' masih open':'Tidak ada abnormality SHO yang open']),detailGroup('Temuan SOR',limitDetails(abReviews.map(r=>[r.line||r.mesin||'',r.payload.data.abnormal_finding,r.payload.data.abnormal_handling,r.payload.data.abnormal_action,r.payload.data.abnormal_pic?'PIC '+r.payload.data.abnormal_pic:''].filter(Boolean).join(' · ')))),detailGroup('Kejadian SHO',limitDetails(abRows.map(issueDetail)))]},
    centerline:{title:'Centerline',subtitle:scopeName(c),groups:[detailGroup('Status',[centerOk?'OK':deviations.length?'Ada deviasi':'Belum lengkap',fmtInt(centerDone.length)+' review centerline terjawab dari '+fmtInt(reviews.length)+' review']),detailGroup('Rincian review',limitDetails(centerDetailRows.flat()))]},
    cil:{title:'CIL Completion',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[cilPct===null?'Belum ada checklist tersimpan':fmt(cilPct,0)+'% selesai',cilTotal?fmtInt(cilDone)+' dari '+fmtInt(cilTotal)+' task selesai':'Tidak ada checklist pada filter']),detailGroup('Checklist dan status',limitDetails(cilItems)),detailGroup('Task belum selesai',limitDetails(cilPending))]},
