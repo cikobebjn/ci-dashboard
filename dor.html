@@ -416,6 +416,40 @@ html[data-view=classic] .trigger-detail-button{width:22px;height:26px}
 .oee-status.miss{background:var(--bad-tint)}
 .oee-status.pending{background:var(--warn-tint);color:var(--warn)}
 
+
+.cost-extra-waste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0}
+.cost-waste-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:14px 16px}
+.cost-waste-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--body-text);font-weight:700;flex-wrap:wrap}
+.cost-waste-value{display:block;color:var(--ink);font-size:clamp(23px,2vw,31px);margin:8px 0 5px;letter-spacing:-.03em}
+.cost-waste-value em{font-size:.62em;font-style:normal}
+.cost-waste-badge{font-size:11px;border-radius:999px;padding:4px 8px;white-space:nowrap;background:var(--warn-tint);color:var(--warn)}
+.cost-waste-badge.good{background:var(--good-tint);color:var(--good)}
+.cost-waste-badge.bad{background:var(--bad-tint);color:var(--bad)}
+.cost-waste-target{font-size:13px;color:var(--body-text)}
+.cost-waste-meta{font-size:11px;color:var(--muted);margin-top:5px}
+@media(max-width:540px){.cost-extra-waste{grid-template-columns:1fr}}
+
+
+/* Cost card: three equal, compact rows; each has its own actual, limit and status. */
+html[data-view] .kpi[data-detail="cost"]{grid-template-rows:auto minmax(0,1fr);gap:clamp(4px,.65vh,10px)}
+html[data-view=classic] .kpi[data-detail="cost"]{grid-template-rows:34px minmax(0,1fr)}
+html[data-view] #cost-issue[hidden]{display:none!important}
+html[data-view] .kpi[data-detail="cost"] .cost-front-metrics{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));width:100%;min-height:0;gap:0;text-align:left;align-items:stretch}
+.cost-front-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center;padding:clamp(3px,.6vh,8px) 0;border-bottom:1px solid var(--line)}
+.cost-front-row:last-child{border-bottom:0}
+.cost-front-label,.cost-front-result{display:flex;flex-direction:column;min-width:0;gap:2px}
+.cost-front-label b{color:var(--ink);font-weight:700;font-size:clamp(11px,.84vw,19px);line-height:1.15}
+.cost-front-label small,.cost-front-result small{font-size:clamp(10px,.69vw,16px);line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
+.cost-front-result{align-items:flex-end;text-align:right}
+html[data-view] .kpi[data-detail="cost"] .cost-front-value,html[data-view] #cost-value.wide-number{font-size:clamp(17px,min(1.48vw,3.1vh),34px);font-weight:800;line-height:1.1;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+html[data-view] .kpi[data-detail="cost"] .cost-front-value .metric-unit{font-size:.7em}
+html[data-view] .cost-front-row[data-kind="good"] .cost-front-value,html[data-view] .cost-front-row[data-kind="good"] .cost-front-result small{color:var(--good)}
+html[data-view] .cost-front-row[data-kind="bad"] .cost-front-value,html[data-view] .cost-front-row[data-kind="bad"] .cost-front-result small{color:var(--bad)}
+html[data-view] .cost-front-row[data-kind="pending"] .cost-front-value{color:var(--muted)}
+.cost-front-result small{font-weight:650}
+@media(max-width:960px){html[data-view] .kpi[data-detail="cost"]{min-height:215px;grid-template-rows:auto minmax(0,1fr)}}
+@media(min-width:961px) and (max-height:820px){html[data-view] .kpi[data-detail="cost"]{gap:2px}.cost-front-row{padding:2px 0}.cost-front-label,.cost-front-result{gap:1px}.cost-front-label small,.cost-front-result small{font-size:10px}html[data-view] .kpi[data-detail="cost"] .cost-front-value,html[data-view] #cost-value.wide-number{font-size:clamp(17px,1.3vw,24px)}}
+
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 <style>
@@ -507,7 +541,11 @@ html[data-view=modern] .date-nav #date:not(:focus){color:transparent}
    <div class="risk-inner"><span class="classic-only">HASIL QUALITY TRIGGER</span><span class="modern-only risk-title">Quality Trigger</span><small class="risk-info modern-only" id="quality-info">Memuat…</small></div>
    <strong id="quality-trigger">—</strong><button class="trigger-detail-button" type="button" data-detail="quality" aria-label="Lihat rincian Quality Trigger"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
       <div class="kpi-grid">
-        <article class="kpi" role="button" tabindex="0" data-detail="cost" title="Klik untuk melihat rincian reject kemasan"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 10L2.8 7M12 12l9.2-5M12 12v10M7.5 4.5l9.2 5"/></svg><span class="classic-only">COST · REJECT KEMASAN</span><span class="modern-only">Cost · Packaging Reject</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main"><strong class="kpi-value" id="cost-value">—</strong><span class="kpi-sub classic-only">Total reject produksi</span><small class="kpi-note" id="cost-note">Packaging Reject</small></div><div class="kpi-issue neutral" id="cost-issue"><span class="icon">i</span><span>Memuat top issue…</span></div></article>
+        <article class="kpi" role="button" tabindex="0" data-detail="cost" title="Klik untuk melihat rincian reject kemasan"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 10L2.8 7M12 12l9.2-5M12 12v10M7.5 4.5l9.2 5"/></svg><span class="classic-only">COST · PRODUCTION REJECT</span><span class="modern-only">Cost · Production Reject</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main cost-front-metrics">
+ <div class="cost-front-row" id="cost-pack-row" data-kind="pending"><div class="cost-front-label"><b>Reject Kemasan</b><small id="cost-note">Target —</small></div><div class="cost-front-result"><strong class="kpi-value cost-front-value" id="cost-value">—</strong><small id="cost-pack-status">Memuat</small></div></div>
+ <div class="cost-front-row" id="cost-sfg-row" data-kind="pending"><div class="cost-front-label"><b>Reject SFG</b><small id="cost-sfg-target">Target —</small></div><div class="cost-front-result"><strong class="cost-front-value" id="cost-sfg-value">—</strong><small id="cost-sfg-status">Memuat</small></div></div>
+ <div class="cost-front-row" id="cost-karton-row" data-kind="pending"><div class="cost-front-label"><b>Reject Karton</b><small id="cost-karton-target">Target —</small></div><div class="cost-front-result"><strong class="cost-front-value" id="cost-karton-value">—</strong><small id="cost-karton-status">Memuat</small></div></div>
+ </div><div class="kpi-issue neutral" id="cost-issue" hidden><span class="icon">i</span><span>Memuat top issue…</span></div></article>
         <article class="kpi" role="button" tabindex="0" data-detail="delivery" title="Klik untuk melihat rincian OEE dan issue"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6"/><circle cx="12" cy="14" r="1.5"/></svg><span class="classic-only">DELIVERY · OEE</span><span class="modern-only">Delivery · OEE</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main"><strong class="kpi-value" id="delivery-value">—</strong><span class="kpi-sub classic-only">OEE aktual pada filter</span><small class="kpi-note" id="delivery-note">Data OEE shift</small></div><div class="kpi-issue neutral" id="delivery-issue"><span class="icon">i</span><span>Memuat top issue…</span></div></article>
         <article class="kpi" role="button" tabindex="0" data-detail="abnormality" title="Klik untuk melihat rincian abnormality"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.3 4-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0ZM12 9v4m0 4v.1"/></svg><span class="classic-only">ABNORMALITY</span><span class="modern-only">Abnormality</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main"><strong class="kpi-value" id="abnormality-value">—</strong><span class="kpi-sub classic-only">Review dengan temuan</span><small class="kpi-note" id="abnormality-note">Data SHO + SOR</small></div><div class="kpi-issue neutral" id="abnormality-issue"><span class="icon">i</span><span>Memuat issue…</span></div></article>
         <article class="kpi" role="button" tabindex="0" data-detail="centerline" title="Klik untuk melihat rincian Centerline"><h3><svg class="ui-icon modern-only k-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 12h9m4 0h5M3 18h2m4 0h12"/><circle cx="9" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span class="classic-only">CENTERLINE</span><span class="modern-only">Centerline</span><svg class="ui-icon modern-only k-tool" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></h3><div class="kpi-main"><strong class="kpi-value" id="centerline-value">—</strong><span class="kpi-sub classic-only">Status centerline SOR</span><small class="kpi-note" id="centerline-note">—</small></div><div class="kpi-issue neutral" id="centerline-issue"><span class="icon">i</span><span>Memuat status…</span></div></article>
@@ -742,10 +780,73 @@ function putCost(result,c){
  }else $('cost-issue').removeAttribute('aria-label');
  return {title:'Cost · Packaging Reject',subtitle:scopeName(c),cost:v,message,groups:[],invalid:v.state==='invalid',targetKg:REJECT_TARGET_KG};
 }
+
+// Waste limits use the per-line, per-shift CIKOBE waste_batas master.
+// Defaults copied from existing CIKOBE KPI Improvement when no master row exists or all limits are zero.
+const WASTE_LIMIT_DEFAULTS={BOATO:{sfg:.3,karton:1},LINE_1A:{sfg:3,karton:2},LINE_1B:{sfg:3,karton:2},LINE_2:{sfg:3,karton:2},LINE_4:{sfg:.15,karton:2},LINE_5A:{sfg:.5,karton:1},LINE_5B:{sfg:.02,karton:0},LINE_6:{sfg:4,karton:1},LINE_7:{sfg:1,karton:2}};
+function wasteLineKey(value){
+ const x=str(value).toUpperCase().trim();
+ if(/^(?:(?:AREA|LINE)[\s_-]+)?BOATO(?:\b|_)/.test(x))return 'BOATO';
+ const m=x.match(/^LINE[\s_-]*0*(\d+)[\s_-]*([AB])?(?=$|[^A-Z0-9])/);
+ return m?'LINE_'+m[1]+(m[2]||''):'';
+}
+function costWasteSummary(c,source,master){
+ const codes=scopeLines(c).map(l=>syncCodes[l.id]==='BOATO'?'BOATO':'LINE_'+syncCodes[l.id]),shifts=scopeShifts(c),expected=codes.length*shifts.length;
+ const scoped=(source?.ok?source.data:[]).filter(r=>r.tanggal===c.date&&shifts.includes(shiftNum(r.shift))&&codes.includes(wasteLineKey(r.mesin_id)||wasteLineKey(r.mesin_nama)));
+ return ['sfg','karton'].map(k=>{
+  const field='waste_'+k,valid=scoped.filter(r=>finite(r[field])&&Number(r[field])>=0),actual=valid.length?valid.reduce((n,r)=>n+Number(r[field]),0):null;
+  const covered=codes.flatMap(code=>shifts.map(sh=>{const a=scoped.filter(r=>(wasteLineKey(r.mesin_id)||wasteLineKey(r.mesin_nama))===code&&shiftNum(r.shift)===sh);return a.length>0&&a.every(r=>finite(r[field])&&Number(r[field])>=0)})).filter(Boolean).length;
+  let fallback=false;
+  const limits=master?.ok?codes.map(code=>{
+   const matches=master.data.filter(r=>wasteLineKey(r.mesin_id)===code);
+   if(matches.length>1)return null;
+   const r=matches[0],allZero=r&&['kemasan','sfg','karton'].every(f=>finite(r['batas_'+f])&&Number(r['batas_'+f])===0);
+   if(!r||allZero){fallback=true;return WASTE_LIMIT_DEFAULTS[code]?.[k]??null}
+   const v=r['batas_'+k];return finite(v)&&Number(v)>=0?Number(v):null;
+  }):[];
+  const target=expected&&limits.length===codes.length&&limits.every(finite)?limits.reduce((n,v)=>n+v,0)*shifts.length:null;
+  return {key:k,actual,target,covered,expected,sourceOk:!!source?.ok,masterOk:!!master?.ok,fallback};
+ });
+}
+
+function costWasteStatus(x){
+ return !x.sourceOk?'Gagal memuat data':!finite(x.actual)?'Belum ada data':!(x.expected>0&&x.covered===x.expected)?'Data parsial':!finite(x.target)?'Target belum tersedia':x.actual<=x.target?'ACHIEVE':'NOT ACHIEVE';
+}
+function paintCostFront(item,loading='Memuat'){
+ const state=status=>status==='ACHIEVE'?'good':status==='NOT ACHIEVE'?'bad':'pending';
+ const paint=(key,status)=>{$('cost-'+key+'-row').dataset.kind=state(status);setText('cost-'+key+'-status',status)};
+ if(!item){
+  $('cost-value').classList.remove('good-text','bad-text','wide-number');
+  setText('cost-value','—');setText('cost-note','Target —');paint('pack',loading);
+  for(const k of ['sfg','karton']){setText('cost-'+k+'-value','—');setText('cost-'+k+'-target','Target —');paint(k,loading);}
+  return;
+ }
+ const v=item.cost,ready=v.state==='ready';
+ if(ready)setText('cost-note','Target ≤ '+kg(item.targetKg)+' kg');
+ paint('pack',ready?(v.total<=item.targetKg?'ACHIEVE':'NOT ACHIEVE'):v.state==='empty'?'Belum ada data':v.state==='invalid'?'Data belum valid':'Gagal memuat');
+ for(const x of item.wasteExtra||[]){
+  const k=x.key,unit=k==='sfg'?' kg':' pcs',format=v=>k==='sfg'?fmt(v,2):fmtInt(v);
+  setText('cost-'+k+'-value',finite(x.actual)?format(x.actual)+unit:'—');
+  setText('cost-'+k+'-target',finite(x.target)?'Target ≤ '+format(x.target)+unit:'Target —');
+  paint(k,costWasteStatus(x));
+ }
+}
+
+function costWasteMarkup(items){
+ if(!items?.length)return '';
+ return '<div class="cost-extra-waste">'+items.map(x=>{
+  const unit=x.key==='sfg'?'kg':'pcs',label=x.key==='sfg'?'Reject SFG':'Reject Karton',format=v=>x.key==='sfg'?fmt(v,2):fmtInt(v);
+  const has=finite(x.actual),hasTarget=finite(x.target),complete=x.expected>0&&x.covered===x.expected;
+  const status=costWasteStatus(x);
+  const kind=status==='ACHIEVE'?'good':status==='NOT ACHIEVE'?'bad':'pending';
+  return '<section class="cost-waste-card"><div class="cost-waste-head"><span>'+label+'</span><span class="cost-waste-badge '+kind+'">'+status+'</span></div><b class="cost-waste-value">'+(has?format(x.actual)+' <em>'+unit+'</em>':'—')+'</b><div class="cost-waste-target">Target CIKOBE: <strong>'+(hasTarget?'≤ '+format(x.target)+' '+unit:'—')+'</strong></div><div class="cost-waste-meta">'+(x.sourceOk?x.covered+'/'+x.expected+' line/shift lengkap':'Waste Monitoring gagal dimuat')+(hasTarget&&x.fallback?' · Batas default CIKOBE':'')+(!x.masterOk?' · Target gagal dimuat':'')+'</div></section>';
+ }).join('')+'</div>';
+}
+
 function costDetail(item){
  const v=item.cost,box=$('detail-content');box.classList.add('cost-dialog');
  if(v.state!=='ready'){
-    box.innerHTML='<div class="no-cost"><b>'+esc($('cost-note').textContent)+'</b><p>'+esc(item.message)+'</p></div>';return;
+    box.innerHTML='<div class="no-cost"><b>'+esc($('cost-note').textContent)+'</b><p>'+esc(item.message)+'</p></div>'+costWasteMarkup(item.wasteExtra);return;
  }
  box.innerHTML=`<div class="cost-overview">
    <div><span>Total reject kemasan</span><b>${kg(v.total,true)} <em>kg</em></b></div>
@@ -754,6 +855,7 @@ function costDetail(item){
    <div><span>Batas CIKOBE · Waste Kemasan</span><b>≤ ${kg(item.targetKg)} <em>kg</em></b></div>
    <div><span>Pencapaian target</span><b class="${v.total<=item.targetKg?'good-text':'bad-text'}">${v.total<=item.targetKg?'ACHIEVE':'NOT ACHIEVE'}</b></div>
  </div>
+ ${costWasteMarkup(item.wasteExtra)}
  <div class="breakdown"><div class="rank-switch" role="group" aria-label="Kelompokkan reject menurut">${Object.entries(groupNames).map(([k,name])=>'<button type="button" data-breakdown="'+k+'">'+name+'</button>').join('')}</div><span>Kontribusi terhadap total reject</span></div>
  <div id="ranking" aria-live="polite"></div>
  <div class="cost-source">Monitoring Packaging Reject · Batas CIKOBE Waste Kemasan ${kg(item.targetKg)} kg</div>`;
@@ -855,7 +957,7 @@ function loadView(c){
  for(const el of document.querySelectorAll('.bar-meter'))el.hidden=true;
  for(const el of document.querySelectorAll('.trigger'))el.dataset.level='warn';
  for(const el of document.querySelectorAll('.trigger strong'))el.className='warn';
- $('cost-value').closest('article').title='Cost · Packaging Reject';
+ paintCostFront(null,blank?'Pilih tanggal':'Memuat');$('cost-value').closest('article').title='Cost · Production Reject';
  $('sho-lead-action').hidden=true;setText('updated','—');setStatus('sho-open-pill',blank?'—':'Memuat','');
 }
 function refreshOpenDialog(){
@@ -988,7 +1090,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const safetyFinding=summarizeShoFinding('safety',prodRows,openRows,prod.ok,open.ok),qualityFinding=summarizeShoFinding('quality',prodRows,openRows,prod.ok,open.ok);paintShoFinding('safety',safetyFinding);paintShoFinding('quality',qualityFinding);
  setText('sho-count',prod.ok?fmtInt(prodRows.length):'—');setText('sho-outstanding',open.ok?fmtInt(openRows.length):'—');setText('sho-downtime',prod.ok?fmtInt(down)+' mnt':'—');setStatus('sho-open-pill',open.ok?openRows.length+' open':'Gagal',open.ok?(openRows.length?'warn':'good'):'bad');
  const lead=[...openRows].sort((a,b)=>severity(b)-severity(a)||newest(a,b))[0]||[...prodRows].sort((a,b)=>severity(b)-severity(a)||newest(a,b))[0];setText('sho-issue',lead?issueText(lead):prod.ok?'Tidak ada kejadian tercatat':'SHO tidak dapat dibaca');setText('sho-issue-meta',lead?[str(lead.line||lead.mesin||'Area tidak tercatat'),str(lead.pic?'PIC '+lead.pic:''),str(lead.status||'')].filter(Boolean).join(' · '):scopeName(c));
- const cost=putCost(reject,c);
+ const cost=putCost(reject,c);cost.wasteExtra=costWasteSummary(c,v.waste,v.wasteLimits);paintCostFront(cost);
  const oa=aggregateOee(c,oeeRows),plantActual=plantOeeFor(c,v.plantOee);if(plantActual!==null){oa.actual=plantActual;oa.source='plant'}const oeeValue=oa.actual,oeeTarget=oa.target;
  setText('delivery-value',oeeValue===null?'—':fmt(oeeValue,2)+'%');$('delivery-value').classList.toggle('delivery-good',oeeValue!==null&&oeeTarget!==null&&oeeValue>=oeeTarget);$('delivery-value').classList.toggle('delivery-bad',oeeValue!==null&&oeeTarget!==null&&oeeValue<oeeTarget);
  setText('delivery-note',deliveryScopeNote(c,oa,oee.ok));
@@ -1038,8 +1140,8 @@ async function load(){
  readRows('sho_reviews',{select:'id,tanggal,shift,gedung,line,mesin,review_notes,reviewed_at',tanggal:'eq.'+c.date,order:'id.asc'},signal),
  readRows('oee_shiftly_line',{select:'tanggal,shift,gedung,mesin,oee,target,output_pcs,target_pcs',tanggal:'eq.'+c.date,order:'mesin.asc,shift.asc'},signal),
  readRows('cilt_hourly_public',{select:'check_date,hour_slot,building,machine,shift,checks',check_date:'eq.'+c.date,order:'hour_slot.asc,machine.asc'},signal),
- readRejectReport(c,signal),readShoRecap(c,signal),readRows('sho_issues',{select:'id,dt_category',tanggal:'eq.'+c.date,order:'id.asc'},signal),readRows('waste_shiftly',{select:'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton',tanggal:'eq.'+c.date},signal),!c.line&&!c.building?readRows(c.shift?'oee_shiftly':'oee_daily',{select:c.shift?'tanggal,shift,oee':'tanggal,oee',tanggal:'eq.'+c.date,...(c.shift?{shift:'eq.'+c.shift}:{})},signal):Promise.resolve([])];
- try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[0],sor:a[1],oee:a[2],cilt:a[3],reject:a[4],recap:a[5],dtCats:a[6],waste:a[7],plantOee:a[8]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
+ readRejectReport(c,signal),readShoRecap(c,signal),readRows('sho_issues',{select:'id,dt_category',tanggal:'eq.'+c.date,order:'id.asc'},signal),readRows('waste_shiftly',{select:'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton',tanggal:'eq.'+c.date},signal),!c.line&&!c.building?readRows(c.shift?'oee_shiftly':'oee_daily',{select:c.shift?'tanggal,shift,oee':'tanggal,oee',tanggal:'eq.'+c.date,...(c.shift?{shift:'eq.'+c.shift}:{})},signal):Promise.resolve([]),readRows('waste_batas',{select:'mesin_id,batas_kemasan,batas_sfg,batas_karton',order:'mesin_id.asc'},signal)];
+ try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[0],sor:a[1],oee:a[2],cilt:a[3],reject:a[4],recap:a[5],dtCats:a[6],waste:a[7],plantOee:a[8],wasteLimits:a[9]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
 function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(load,s*1000)}
 modalEvents();bindTriggerFilters();
 $('date-prev').addEventListener('click',()=>moveDate(-1));
