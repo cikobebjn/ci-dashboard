@@ -385,6 +385,14 @@ html[data-view=classic] .trigger-detail-button{width:22px;height:26px}
 #detail-content.trigger-dialog .trigger-no .trigger-answer{background:var(--good-tint);color:var(--good)}
 #detail-content.trigger-dialog .trigger-problem{grid-column:1/-1;color:var(--bad);white-space:pre-wrap;overflow-wrap:anywhere}
 
+
+.detail-group li.downtime-rank{padding:12px;border-left:3px solid var(--blue)}
+.dt-rank-head{display:flex;justify-content:space-between;align-items:start;gap:8px;color:var(--ink);font-size:15px}
+.dt-rank-duration{flex:none;background:var(--bad-tint);color:var(--bad);font-weight:800;border-radius:8px;padding:3px 8px}
+.dt-rank-location{font-size:12px;color:var(--muted);margin:3px 0 7px}
+.dt-rank-problem{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.dt-rank-event{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--body-text);white-space:pre-wrap;overflow-wrap:anywhere}
+
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 <style>
@@ -838,7 +846,7 @@ function refreshOpenDialog(){
  if(active)$('detail-content').querySelector('[data-breakdown="'+active+'"]')?.focus({preventScroll:true});
  where.scrollTop=y;
 }
-function showDetail(key,triggerEl){const item=detailStore[key]||{title:'Ringkasan',subtitle:scopeName(filterState()),groups:[detailGroup('Status',['Data sedang dimuat. Coba buka kembali setelah dashboard selesai memperbarui data.'])]};lastDetailTrigger=triggerEl||document.activeElement;setText('detail-title',item.title);setText('detail-subtitle',item.subtitle||scopeName(filterState()));$('detail-content').classList.remove('cost-dialog');$('detail-content').classList.toggle('trigger-dialog',key==='safety'||key==='quality');if(item.cost)costDetail(item);else $('detail-content').innerHTML=(item.groups||[]).map(g=>'<section class="detail-group"><h3>'+esc(g.title)+'</h3>'+(g.items.length?'<ul>'+g.items.map(x=>{const obj=x&&typeof x==='object';if(obj&&x.question&&['trigger-yes','trigger-no','trigger-pending'].includes(x.className))return '<li class="trigger-question '+x.className+'"><div class="trigger-question-text">'+esc(x.question)+'</div><span class="trigger-answer">'+esc(x.answer)+'</span>'+(x.problem?'<div class="trigger-problem"><strong>Masalah:</strong> '+esc(x.problem)+'</div>':'')+'</li>';const cls=obj&&['target-achieved','target-missed'].includes(x.className)?' class="'+x.className+'"':'',text=obj?x.text:x;return '<li'+cls+'>'+esc(text)+'</li>'}).join('')+'</ul>':'<p class="detail-empty">Tidak ada data pada filter ini.</p>')+'</section>').join('');const modal=$('detail-modal');modal.hidden=false;modal.querySelector('.detail-dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');document.documentElement.classList.add('detail-modal-open');$('detail-close').focus()}
+function showDetail(key,triggerEl){const item=detailStore[key]||{title:'Ringkasan',subtitle:scopeName(filterState()),groups:[detailGroup('Status',['Data sedang dimuat. Coba buka kembali setelah dashboard selesai memperbarui data.'])]};lastDetailTrigger=triggerEl||document.activeElement;setText('detail-title',item.title);setText('detail-subtitle',item.subtitle||scopeName(filterState()));$('detail-content').classList.remove('cost-dialog');$('detail-content').classList.toggle('trigger-dialog',key==='safety'||key==='quality');if(item.cost)costDetail(item);else $('detail-content').innerHTML=(item.groups||[]).map(g=>'<section class="detail-group"><h3>'+esc(g.title)+'</h3>'+(g.items.length?'<ul>'+g.items.map(x=>{const obj=x&&typeof x==='object';if(obj&&x.kind==='downtime-rank')return downtimeRankMarkup(x);if(obj&&x.question&&['trigger-yes','trigger-no','trigger-pending'].includes(x.className))return '<li class="trigger-question '+x.className+'"><div class="trigger-question-text">'+esc(x.question)+'</div><span class="trigger-answer">'+esc(x.answer)+'</span>'+(x.problem?'<div class="trigger-problem"><strong>Masalah:</strong> '+esc(x.problem)+'</div>':'')+'</li>';const cls=obj&&['target-achieved','target-missed'].includes(x.className)?' class="'+x.className+'"':'',text=obj?x.text:x;return '<li'+cls+'>'+esc(text)+'</li>'}).join('')+'</ul>':'<p class="detail-empty">Tidak ada data pada filter ini.</p>')+'</section>').join('');const modal=$('detail-modal');modal.hidden=false;modal.querySelector('.detail-dialog').scrollTop=0;modal.setAttribute('aria-hidden','false');document.documentElement.classList.add('detail-modal-open');$('detail-close').focus()}
 function closeDetail(){const modal=$('detail-modal');modal.hidden=true;modal.setAttribute('aria-hidden','true');document.documentElement.classList.remove('detail-modal-open');if(lastDetailTrigger?.focus)lastDetailTrigger.focus()}
 function scopeLines(c){return LINE_CONFIGS.filter(x=>(!c.building||x.building===c.building)&&(!c.line||x.id===c.line.id))}
 function scopeShifts(c){return c.shift?[String(c.shift)]:['1','2','3']}
@@ -889,6 +897,28 @@ function mergeShoFindings(items,issues){
  return merged;
 }
 function syncWasteFor(rows,codes,shifts){const parts=codes.flatMap(code=>shifts.map(sh=>{const a=rows.filter(r=>String(r.shift)===String(sh)&&String(r.mesin_id||r.mesin_nama||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^LINE0*/,'LINE_')===code);return ['waste_kemasan','waste_sfg','waste_karton'].map(k=>a.length&&a.every(r=>finite(r[k])&&Number(r[k])>=0)?a.reduce((n,r)=>n+Number(r[k]),0):null)}));return [0,1,2].map(j=>parts.length&&parts.every(p=>p[j]!==null)?parts.reduce((n,p)=>n+p[j],0):null)}
+
+// Rank equal problems by machine, never merge downtime from different machines.
+function collectUnplanned(top,r,m){
+ const name=issueText(r).replace(/^\[Downtime\]\s*/i,'').trim();
+ const raw=str(r.mesin||r.machine),machine=syncMachine(raw)||(!syncLineCode(raw)&&raw?raw:'');
+ const ids=syncIds(r),cfg=ids.length===1?LINE_CONFIGS.find(l=>l.id===ids[0]):null;
+ const building=buildNum(r.gedung||r.building)||cfg?.building||'';
+ const line=cfg?(cfg.id==='G6-BOATO'?'Line Boato':cfg.label):syncLineCode(r.line)?str(r.line):'';
+ const key=JSON.stringify([building,line,machine?norm(machine):'UNKNOWN:'+str(r.id||top.size),name.toLowerCase().replace(/\s+/g,' ')]);
+ const item=top.get(key)||{name,machine:machine||'Mesin belum tercatat',location:[building?'Gedung '+building:'Gedung belum tercatat',line||'Line belum tercatat'].join(' · '),min:0,events:[]};
+ item.min+=m;
+ const time=v=>str(v).match(/(?:^|T|\s)(\d{2}:\d{2})/)?.[1]||str(v)||'—';
+ item.events.push({when:[shiftNum(r.shift)?'Shift '+shiftNum(r.shift):'Shift belum tercatat',r.time_start||r.time_end?time(r.time_start)+'–'+time(r.time_end):'',fmt(m,2).replace(/,00$/,'')+' menit'].filter(Boolean).join(' · '),action:str(r.action),pic:str(r.pic),status:str(r.status)});
+ top.set(key,item);
+}
+function topUnplannedRows(top){
+ return [...top.values()].sort((a,b)=>b.min-a.min).slice(0,3).map((a,i)=>({...a,kind:'downtime-rank',rank:i+1,duration:fmt(a.min,2).replace(/,00$/,'')+' menit'}));
+}
+function downtimeRankMarkup(x){
+ return '<li class="downtime-rank"><div class="dt-rank-head"><strong>'+esc(x.rank+'. '+x.machine)+'</strong><span class="dt-rank-duration">'+esc(x.duration)+'</span></div><div class="dt-rank-location">'+esc(x.location+' · '+x.events.length+' kejadian')+'</div><div class="dt-rank-problem">'+esc(x.name)+'</div>'+x.events.map(e=>'<div class="dt-rank-event"><strong>'+esc(e.when)+'</strong>'+(e.action?'<div>Tindakan: '+esc(e.action)+'</div>':'')+(e.pic||e.status?'<div>'+esc([e.pic?'PIC: '+e.pic:'',e.status?'Status: '+e.status:''].filter(Boolean).join(' · '))+'</div>':'')+'</div>').join('')+'</li>';
+}
+
 function sevenSho(v,rows,open,oee,safety,quality){
  const rec=v.recap.data||[],groups=[],ok=v.prod.ok,expected=new Set(scopeLines(v.c).map(l=>shoAreas[l.id])).size*scopeShifts(v.c).length,areaLabel={'G4-SW':'Line 7','G6-CF':'Area CF (Line 1A & 2)','G6-BP':'Line 1B','G6-BOATO':'Line Boato','G7-L4':'Area SW (Line 4 & 5B)','G7-L5':'Line 5A','G7-L6':'Line 6'},where=r=>(areaLabel[r.line_id]||r.line_id)+' · Shift '+r.shift;
  const add=(key,title,label,kind,note,detail=[])=>{paintShoFinding(key,{label,kind,note});groups.push(detailGroup(title,[label+' · '+note,...detail]))};
@@ -909,9 +939,9 @@ function sevenSho(v,rows,open,oee,safety,quality){
  }
  const cats=new Map((v.dtCats.data||[]).map(r=>[r.id,r.dt_category])),top=new Map();let p=0,u=0,x=0,running=0;
  for(const r of rows){if(r.machine_stopped&&r.time_start&&!r.time_end)running++;const m=downtimeMinutes(r);if(!m)continue;
- if(cats.get(r.id)==='planned')p+=m;else if(cats.get(r.id)==='unplanned'){u+=m;const name=issueText(r).replace(/^\[Downtime\]\s*/i,'').trim(),key=name.toLowerCase().replace(/\s+/g,' '),item=top.get(key)||{name,min:0};item.min+=m;top.set(key,item)}else x+=m}
+ if(cats.get(r.id)==='planned')p+=m;else if(cats.get(r.id)==='unplanned'){u+=m;collectUnplanned(top,r,m)}else x+=m}
  add('dt','Downtime',ok?fmtInt(p+u+x)+' mnt':'—',u||running?'bad':!ok||x||!v.dtCats.ok?'warn':'good',!ok?'Data belum tersedia':!v.dtCats.ok?'Kategori tidak tersedia':'Planned '+fmtInt(p)+' · Unplanned '+fmtInt(u)+(x?' · Tanpa kategori '+fmtInt(x):'')+' mnt',['Belum dikategorikan '+x+' menit · '+running+' masih berlangsung']);
- groups.push(detailGroup('Top 3 Unplanned DT',[...[...top.values()].sort((a,b)=>b.min-a.min).slice(0,3).map((a,i)=>(i+1)+'. '+a.name+' · '+fmtInt(a.min)+' menit'),...(!top.size?['Belum ada durasi terklasifikasi.']:[])]));
+ groups.push(detailGroup('Top 3 Unplanned DT',top.size?topUnplannedRows(top):['Belum ada durasi terklasifikasi.']));
  return groups
 }
 
