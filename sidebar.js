@@ -1,5 +1,5 @@
 /*
- * KOBE Bojonegoro | Shared Sidebar v2.9.12 - Accordion + DMC DOR Navigation
+ * KOBE Bojonegoro | Shared Sidebar v2.9.13 - Daily Management Control
  * The only source of truth for navigation items, sidebar CSS and interactions.
  * Install ONCE in every HTML page: <script src="sidebar.js" defer></script>
  * For a page inside a subfolder: <script src="../sidebar.js" defer></script>
@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.12';
+  const VERSION = '2.9.13';
   if (window.KobeSidebar && window.KobeSidebar.version === VERSION) return;
 
   // Accordion: grup aktif terbuka otomatis, grup lain tertutup.
@@ -51,12 +51,18 @@
       { name: 'Variance', url: 'input-variance.html', icon: 'chart' },
       { name: 'Overtime Monitoring', url: 'overtime/index.html', icon: 'gauge' }
     ] },
-    { title: 'Data & Improvement', items: [
+    { title: 'Daily Management Control', items: [
       { name: 'SHO Monitoring (SQCDP)', url: 'sho.html', icon: 'activity' },
       { name: 'SOR', url: 'sor.html', icon: 'form' },
-      { name: 'Shift Hand Over (MTC)', url: 'mtc-handover-monitoring.html', icon: 'form' },
       // Menu DOR membuka ringkasan TV SHO + SOR; detail tetap tersedia di dor-detail.html.
       { name: 'DMC DASHBOARD', url: 'dor.html', icon: 'chart' },
+      { name: 'Smart Way', url: 'smartway.html', icon: 'activity' },
+      { name: 'Baopack', url: 'baopack.html', icon: 'activity' },
+      { name: 'ChingFong', url: 'chingfong.html', icon: 'activity' },
+      { name: 'Monitoring CIL', url: 'cilt-1jam/cilt-1jam-monitoring.html', icon: 'chart' }
+    ] },
+    { title: 'Data & Improvement', items: [
+      { name: 'Shift Hand Over (MTC)', url: 'mtc-handover-monitoring.html', icon: 'form' },
       { name: 'Dashboard Downtime', url: 'downtime/downtime-dashboard.html', icon: 'chart' },
       { name: 'Form Input Downtime', url: 'downtime/downtime-form.html', icon: 'form' },
       { name: 'Improvement Monitoring', url: 'improvement-monitoring.html', icon: 'spark' },
@@ -66,10 +72,6 @@
       { name: 'Monitoring Gramasi', url: 'gramasi-monitoring.html', icon: 'chart' },
       { name: 'Analisa Packaging Reject', url: 'packaging-reject-monitoring.html', icon: 'chart' },
       { name: 'Form Input Packaging Reject', url: 'packaging-reject-input.html', icon: 'form' },
-      { name: 'Smart Way', url: 'smartway.html', icon: 'activity' },
-      { name: 'Baopack', url: 'baopack.html', icon: 'activity' },
-      { name: 'ChingFong', url: 'chingfong.html', icon: 'activity' },
-      { name: 'Monitoring CIL', url: 'cilt-1jam/cilt-1jam-monitoring.html', icon: 'chart' },
       { name: 'Extruder', url: 'import-extruder.html', icon: 'activity' }
     ] }
   ];
@@ -399,7 +401,7 @@
 
     const nav = buildElement('nav','kb-nav');
     nav.setAttribute('aria-label','Menu dashboard');
-    const groupIcons = { 'Overview':'home', 'DMC':'monitor', 'Performance':'chart', 'Data & Improvement':'spark' };
+    const groupIcons = { 'Overview':'home', 'DMC':'monitor', 'Performance':'chart', 'Daily Management Control':'gauge', 'Data & Improvement':'spark' };
     MENU.forEach((group, i) => {
       const section = buildElement('section','kb-section');
       section.dataset.groupName = `${group.title} ${group.subtitle || ''}`.toLocaleLowerCase('id-ID');
