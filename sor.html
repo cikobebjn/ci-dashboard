@@ -147,6 +147,11 @@ textarea{resize:vertical;min-height:86px}
 #caption{font-size:13px;color:var(--dim);margin-top:4px}
 #topic:focus{outline:none}
 .question{display:grid;grid-template-columns:21px 1fr max-content;align-items:center;gap:10px;min-width:0;border-bottom:1px solid var(--line);padding:9px 20px}
+.trigger-problem{grid-column:2/-1;min-width:0;margin:1px 0 3px}
+.trigger-problem label{display:block;font-size:12px;font-weight:650;color:var(--high);margin:0 0 5px}
+.trigger-problem textarea{display:block;width:100%;min-height:62px;resize:vertical;border-color:#e4b4c0;background:#fffafb;font-size:13px;line-height:1.5}
+.trigger-problem textarea:focus{outline:2px solid #e4b4c0;outline-offset:1px}
+.trigger-problem-snapshot{margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95em}
 .question.missing{background:#fff8e9}
 .question:focus-within{box-shadow:inset 3px 0 var(--blue)}
 .qnum{font-size:12px;color:var(--dim)}
@@ -711,6 +716,7 @@ footer a{font-size:13px;font-weight:590}
     ]
   });
   const triggerKey=(k,i)=>`${k}_trigger_${i+1}`;
+  const triggerProblemKey=(k,i)=>triggerKey(k,i)+'_problem';
   const triggerAnswer=v=>v==='yes'?'YES':v==='no'?'NO':'—';
   function triggerRisk(k,d={}){const answers=TRIGGER_ITEMS[k].map((_,i)=>d?.[triggerKey(k,i)]);const yes=answers.filter(v=>v==='yes').length,no=answers.filter(v=>v==='no').length,total=answers.length;return {yes,no,total,done:yes+no,level:yes?'HIGH':no===total?'LOW':'PENDING'};}
   function riskMarkup(r){const label=r.level==='PENDING'?(r.done?'BELUM LENGKAP':'BELUM DIISI'):r.level;return `<span class="trigger-risk ${r.level.toLowerCase()}">${label}</span><small class="trigger-completion">${r.done}/${r.total} diisi${r.yes?' · '+r.yes+' YES':''}</small>`;}
@@ -718,7 +724,7 @@ footer a{font-size:13px;font-weight:590}
   function sqFindingRows(snapshot,k){const accepted=k==='safety'?['S','SAFETY']:['Q','QUALITY'];const found=new Map();for(const r of snapshot?.current||[]){if(!accepted.includes(norm(r.category)))continue;const key=clean(r.id)||JSON.stringify([r.tanggal,r.shift,r.gedung,r.mesin,r.line,r.problem,r.occurred_at]);if(!found.has(key))found.set(key,{r});}return [...found.values()];}
   const sqFindingTitle=k=>k==='safety'?'UNSAFE ACTION / CONDITION FINDING':'QUALITY FINDING';
   function sqFindingHtml(snapshot,k,{online=true,archive=false}={}){const label=sqFindingTitle(k),rows=sqFindingRows(snapshot,k);const heading=`<div class="sq-trigger-caption"><b>${label}</b><small>Sumber: SHO Operator / Produksi${archive?' · snapshot saat serah terima':''}${online?' · '+rows.length+' temuan shift ini':''}</small></div>`;if(!online)return heading+'<div class="empty">Data SHO belum tersinkron. Status temuan belum dapat dipastikan.</div>';if(!rows.length)return heading+'<div class="empty">Tidak ada temuan '+esc(KMS_TITLES[k])+' yang dilaporkan melalui SHO Operator / Produksi pada shift ini.</div>';return heading+`<div class="trigger-table-scroll"><table class="sho-finding-table"><thead><tr><th>No</th><th>Line / Mesin</th><th>Temuan</th><th>Tindak lanjut</th><th>PIC</th><th>Status</th></tr></thead><tbody>${rows.map(({r},i)=>`<tr><td>${i+1}</td><td>${esc(r.line||'—')}${r.mesin&&norm(r.mesin)!==norm(r.line)?`<small>${esc(r.mesin)}</small>`:''}<small>${esc(r.tanggal||'—')} · Shift ${esc(r.shift||'—')}</small><span class="sho-finding-meta">Input Produksi · Shift ini</span></td><td>${esc(r.problem||'—')}</td><td>${esc(r.action||'—')}</td><td>${esc(r.pic||'—')}</td><td>${statusBadge(r)}</td></tr>`).join('')}</tbody></table></div>`;}
-  function sqSnapshotChecklist(k,d){const has=TRIGGER_ITEMS[k].some((_,i)=>['yes','no'].includes(d?.[triggerKey(k,i)]));if(!has)return '<div class="empty">Checklist trigger belum tersedia pada review ini.</div>';return `<div class="trigger-table-scroll"><table class="trigger-grid trigger-history-grid"><thead><tr><th>No</th><th>Trigger</th><th>Jawaban</th></tr></thead><tbody>${TRIGGER_ITEMS[k].map((q,i)=>{const a=d[triggerKey(k,i)];return `<tr><td>${i+1}</td><td>${esc(q)}</td><td><span class="trigger-answer ${['yes','no'].includes(a)?a:''}">${triggerAnswer(a)}</span></td></tr>`;}).join('')}<tr class="trigger-risk-row"><th scope="row" colspan="2">RISK (LOW / HIGH)</th><td>${riskMarkup(triggerRisk(k,d))}</td></tr></tbody></table></div>`;}
+  function sqSnapshotChecklist(k,d){const has=TRIGGER_ITEMS[k].some((_,i)=>['yes','no'].includes(d?.[triggerKey(k,i)]));if(!has)return '<div class="empty">Checklist trigger belum tersedia pada review ini.</div>';return `<div class="trigger-table-scroll"><table class="trigger-grid trigger-history-grid"><thead><tr><th>No</th><th>Trigger</th><th>Jawaban</th></tr></thead><tbody>${TRIGGER_ITEMS[k].map((q,i)=>{const a=d[triggerKey(k,i)];return `<tr><td>${i+1}</td><td>${esc(q)}${a==='yes'&&ktext(d,triggerProblemKey(k,i))?`<div class="trigger-problem-snapshot" style="margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere"><b>Deskripsi masalah:</b> ${esc(d[triggerProblemKey(k,i)])}</div>`:''}</td><td><span class="trigger-answer ${['yes','no'].includes(a)?a:''}">${triggerAnswer(a)}</span></td></tr>`;}).join('')}<tr class="trigger-risk-row"><th scope="row" colspan="2">RISK (LOW / HIGH)</th><td>${riskMarkup(triggerRisk(k,d))}</td></tr></tbody></table></div>`;}
   function sqHistoryBlock(p,k){return `<section class="sq-history-section"><h3>${k==='safety'?'01 · Safety':'02 · Quality'} · Trigger</h3><p class="kms-small">${p.data.trigger_scope==='building_shift_v1'?'Arsip checklist bersama gedung/shift · snapshot saat serah terima':'Checklist per line · snapshot saat serah terima'}</p>${sqSnapshotChecklist(k,p.data)}<div class="sho-finding-host">${sqFindingHtml(p.snapshot,k,{archive:true})}</div></section>`;}
   const manualSqKeys=['safety_status','safety_type','safety_finding','safety_handling','safety_risk','safety_action','safety_pic','quality_status','hold_sku','hold_qty','hold_unit','hold_cause','hold_handling','hold_action','hold_pic'];
   function legacySq(p){if(p?.legacy_sq)return p.legacy_sq;if(!p?.data||p.data.safety_mode===SQ_MODE)return undefined;const old=Object.fromEntries(['safety_mode',...manualSqKeys].filter(k=>Object.prototype.hasOwnProperty.call(p.data,k)).map(k=>[k,p.data[k]]));return Object.keys(old).some(k=>k!=='safety_mode')?old:undefined;}
@@ -997,7 +1003,7 @@ footer a{font-size:13px;font-weight:590}
   }
   function liveBox(name){return `<div id="live-${name}" class="live-panel"><span class="muted-inline">Menunggu data</span></div>`}
   function refreshCurrentLive(force=false){const c=currentKms();if(!c)return;const cache=liveCache.get(liveKey(c));renderLivePanels(c,cache);loadLive(c,force).then(v=>renderLivePanels(c,v));}
-  const oldCleanData=cleanData;cleanData=function(d){const data=oldCleanData(d);for(const k of Object.keys(data))if(/^output_|^reject_|^dt_/.test(k)||manualSqKeys.includes(k))delete data[k];data.integration_mode='live_v1';data.safety_mode=SQ_MODE;data.quality_mode=SQ_MODE;for(const k of ['safety','quality'])data[k+'_trigger_risk']=triggerRisk(k,d).level;return data;};
+  const oldCleanData=cleanData;cleanData=function(d){const data=oldCleanData(d);for(const k of Object.keys(data))if(/^output_|^reject_|^dt_/.test(k)||manualSqKeys.includes(k))delete data[k];data.integration_mode='live_v1';data.safety_mode=SQ_MODE;data.quality_mode=SQ_MODE;for(const k of ['safety','quality']){data[k+'_trigger_risk']=triggerRisk(k,d).level;TRIGGER_ITEMS[k].forEach((_,i)=>{const key=triggerProblemKey(k,i);if(d[triggerKey(k,i)]!=='yes'||!ktext(d,key))delete data[key]})}return data;};
   const oldHistoryDetails=historyDetails;
   historyDetails=function(p,g){if(!g?.lineId)return oldHistoryDetails(p);const raw=oldHistoryDetails(p),tmp=document.createElement('div');tmp.innerHTML=raw;const blocks=tmp.querySelectorAll('.kms-history-block');const prior=legacySq(p);let legacy='';if(prior){const old=document.createElement('div');old.innerHTML=oldHistoryDetails({...p,data:{...p.data,...prior}});const items=old.querySelectorAll('.kms-history-block');legacy=`<details class="simple-extra"><summary>Data Safety / Quality manual sebelumnya (arsip)</summary>${[items[0],items[1]].map(x=>x?.outerHTML||'').join('')}</details>`;}for(const i of [0,1,2,3,6])if(blocks[i])blocks[i].remove();return sqHistoryBlock(p,'safety')+sqHistoryBlock(p,'quality')+legacy+`<div id="history-live" class="history-live"></div>`+tmp.innerHTML+(p.data.integration_mode==='live_v1'?'':`<details class="simple-extra"><summary>Data manual lainnya saat handover (arsip)</summary>${[blocks[2],blocks[3],blocks[6]].map(x=>x?.outerHTML||'').join('')}</details>`);};
   function contextOf(g){return {tanggal:g.tanggal,shift:String(g.shift),gedung:String(g.gedung),lineId:g.lineId};}
@@ -1066,13 +1072,17 @@ const shortPrompts={
 function triggerSection(k){
   const label=titles[k];
   const rows=TRIGGER_ITEMS[k].map((t,i)=>{
-    const key=triggerKey(k,i);
+    const key=triggerKey(k,i),problemKey=triggerProblemKey(k,i);
     return `<div id="q-${key}" class="question">
       <span class="qnum">${numberLabel(i+1)}</span><span class="qtext" id="label-${key}" title="${esc(t)}">${esc(shortPrompts[k][i]||t)}</span>
       <div class="answers" role="group" aria-labelledby="label-${key}">
         <input type="hidden" id="k-${key}" data-k="${key}">
         <button type="button" data-answer="yes" data-key="${key}" aria-pressed="false">Ya</button>
         <button type="button" data-answer="no" data-key="${key}" aria-pressed="false">Tidak</button>
+      </div>
+      <div class="trigger-problem" id="problem-${key}" hidden>
+        <label for="k-${problemKey}">Deskripsi masalah</label>
+        <textarea id="k-${problemKey}" data-k="${problemKey}" maxlength="1000" rows="2" placeholder="Jelaskan masalah yang ditemukan..." aria-describedby="label-${key}"></textarea>
       </div></div>`;
   }).join('');
   return `<section class="kms-section quiz" data-section="${k}" aria-label="${label} Trigger" id="step-${k}" hidden>
@@ -1106,6 +1116,7 @@ function renderQuiz(k,d){
   TRIGGER_ITEMS[k].forEach((_,i)=>{
     const key=triggerKey(k,i),answer=d[key],q=$('q-'+key);
     q.classList.toggle('missing',!['yes','no'].includes(answer));
+    $('problem-'+key).hidden=answer!=='yes';
     for(const b of q.querySelectorAll('[data-answer]'))b.setAttribute('aria-pressed',String(b.dataset.answer===answer));
   });
   $('flag-'+k).hidden=!risk.yes;
@@ -1417,7 +1428,11 @@ function setup(){
     if(t.step||t.skip){openSection(t.step||t.skip);return}
     if(t.answer){
       const input=$('k-'+t.key);if(input.value===t.answer)return;
-      input.value=t.answer;input.dispatchEvent(new Event('change',{bubbles:true}));
+      input.value=t.answer;
+      const problem=$('k-'+t.key+'_problem');
+      if(t.answer==='no'&&problem)problem.value='';
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      if(t.answer==='yes'&&problem)problem.focus({preventScroll:true});
     }
   });
   for(const event of ['input','change'])$('handover-review').addEventListener(event,changeField);
