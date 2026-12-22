@@ -331,6 +331,35 @@ html[data-view] .sho-card .sho-more{display:flex!important;font-size:clamp(11px,
 @media(max-width:960px){html[data-view] .sho-card[data-detail]{height:auto;min-height:440px}html[data-view] .sho-card .sho-finding{padding:6px 10px}}
 @media(min-width:961px) and (max-height:740px){html[data-view] .sho-card[data-detail]{min-height:365px;padding:8px;gap:4px}html[data-view] .sho-card .sho-finding{padding:2px 6px}html[data-view] .sho-card .finding-label{font-size:12px}html[data-view] .sho-card .finding-note,html[data-view] .sho-card .sho-finding .pill{font-size:10px}html[data-view] .sho-card .sho-mini strong{font-size:17px}html[data-view] .sho-card .sho-mini span{font-size:11px}}
 @media(min-width:961px) and (max-height:665px){html[data-view],html[data-view] body{overflow:auto}html[data-view] .screen{min-height:640px}}
+
+/* TV: navigasi tanggal cepat, tanpa membuka kalender */
+.date-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}
+.date-step{display:grid;place-items:center;width:36px;height:34px;padding:0;border:1px solid var(--blue);border-radius:9px;background:var(--blue);color:#fff;cursor:pointer;touch-action:manipulation}
+.date-step svg{width:22px;height:22px}
+.date-step:hover:not(:disabled){filter:brightness(1.15)}
+.date-step:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.date-step:disabled{opacity:.36;cursor:default}
+.date-nav #date{cursor:pointer}
+html[data-view=modern] .date-step{width:clamp(44px,3.15vw,66px);height:clamp(44px,2.65vw,58px)}
+html[data-view=modern] .date-step svg{width:clamp(23px,1.55vw,32px);height:clamp(23px,1.55vw,32px)}
+html[data-view=modern] .date-nav #date{height:clamp(44px,2.65vw,58px)}
+html[data-view=modern] .date-nav #date:not(:focus){color:transparent}
+@media(min-width:1101px){
+  html[data-view] .filters{grid-template-columns:minmax(320px,1.7fr) minmax(0,.92fr) minmax(0,1fr) minmax(0,1.05fr) minmax(0,.85fr)}
+}
+@media(min-width:801px) and (max-width:1100px){
+  html[data-view=modern] .filters{grid-template-columns:minmax(250px,1.6fr) repeat(4,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1100px){
+  html[data-view=classic] .filters{grid-template-columns:minmax(220px,1.6fr) repeat(4,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  html[data-view=modern] .date-field{grid-column:1/-1}
+}
+@media(max-width:760px){
+  html[data-view=classic] .date-field{grid-column:1/-1}
+}
+
 </style></head>
 <body>
 <header class="dor-topbar" data-kobe-sidebar-slot>
@@ -340,7 +369,11 @@ html[data-view] .sho-card .sho-more{display:flex!important;font-size:clamp(11px,
 <main class="screen">
   <div class="titlebar">DAILY MANAGEMENT CONTROL DASHBOARD</div>
   <section class="filters" aria-label="Filter DOR">
-    <div class="field"><label for="date">Tanggal</label><div class="daywrap"><input id="date" type="date" required><span id="date-text" aria-hidden="true"></span></div></div>
+    <div class="field date-field"><label for="date">Tanggal</label><div class="date-nav" role="group" aria-label="Navigasi tanggal">
+      <button class="date-step" id="date-prev" type="button" title="Hari sebelumnya" aria-label="Hari sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="daywrap"><input id="date" type="date" required><span id="date-text" aria-hidden="true"></span></div>
+      <button class="date-step" id="date-next" type="button" title="Hari berikutnya" aria-label="Hari berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div></div>
     <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Semua Shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
     <div class="field"><label for="building">Gedung</label><select id="building"><option value="">Semua Gedung</option><option value="4">Gedung 4</option><option value="6">Gedung 6</option><option value="7">Gedung 7</option></select></div>
     <div class="field"><label for="line">Line / Area</label><select id="line"><option value="">Semua Line</option></select></div>
@@ -412,6 +445,22 @@ const LINE_CONFIGS=[
 let loadSeq=0,activeController=null,timer=null;
 function todayWIB(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function dayOffset(date,n){const x=new Date(date+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function syncDateNav(){
+ const input=$('date'),today=todayWIB();
+ input.max=today;input.min=dayOffset(today,-365);
+ $('date-prev').disabled=!!input.value&&input.value<=input.min;
+ $('date-next').disabled=!!input.value&&input.value>=input.max;
+}
+function moveDate(delta){
+ const input=$('date');
+ syncDateNav();
+ const base=input.value||todayWIB();
+ const target=dayOffset(base,delta);
+ const next=target<input.min?input.min:target>input.max?input.max:target;
+ if(next===input.value)return;
+ input.value=next;
+ input.dispatchEvent(new Event('change',{bubbles:true}));
+}
 function dateText(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)?new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):v}
 function filterState(){const line=LINE_CONFIGS.find(x=>x.id===$('line').value)||null;return {date:$('date').value,shift:$('shift').value,building:$('building').value||(line?.building||''),line}}
 function scopeName(c){return [dateText(c.date),c.shift?'Shift '+c.shift:'Semua Shift',c.building?'Gedung '+c.building:'Semua Gedung',c.line?.label||'Semua Line'].join(' · ')}
@@ -740,6 +789,7 @@ let activeFilter='';
 async function load(){
  const c=filterState(),scope=JSON.stringify([c.date,c.shift,c.building,c.line?.id]),id=++loadSeq;
  setText('date-text',c.date?dateText(c.date):'Pilih tanggal');
+ syncDateNav();
  if(activeController)activeController.abort();
  if(scope!==activeFilter||!c.date){
    activeFilter=scope;loadView(c);if(!$('detail-modal').hidden)closeDetail();
@@ -758,6 +808,9 @@ async function load(){
  try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[1],sor:a[2],oee:a[3],cilt:a[4],reject:a[5],recap:a[6],dtCats:a[7]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
 function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(load,s*1000)}
 modalEvents();
+$('date-prev').addEventListener('click',()=>moveDate(-1));
+$('date-next').addEventListener('click',()=>moveDate(1));
+$('date').addEventListener('click',()=>{try{if(typeof $('date').showPicker==='function')$('date').showPicker()}catch{/* Browser TV lama tetap memakai kalender bawaan. */}});
 $('date').value=dayOffset(todayWIB(),-1);$('date').max=todayWIB();$('date').min=dayOffset(todayWIB(),-365);$('building').addEventListener('change',()=>{updateLineOptions(false);load()});$('line').addEventListener('change',()=>load());for(const id of ['date','shift'])$(id).addEventListener('change',load);$('auto').addEventListener('change',resetTimer);$('refresh').addEventListener('click',load);$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});
 updateLineOptions(false);load();resetTimer();
 </script>
