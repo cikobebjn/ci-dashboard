@@ -380,7 +380,7 @@ html[data-view=modern] .date-nav #date:not(:focus){color:transparent}
     <div class="field"><label for="auto">Refresh</label><select id="auto"><option value="60">60 detik</option><option value="120">2 menit</option><option value="300">5 menit</option><option value="0">Manual</option></select></div>
   </section>
   <section class="layout">
-    <div class="section"><div class="section-head"><b>SHO</b><span class="modern-only">Serah terima shift</span></div>
+    <div class="section"><div class="section-head"><b>SHO</b><span class="modern-only">Shift Hand Over Produksi</span></div>
       <div class="sho-card" role="button" tabindex="0" data-detail="sho" title="Klik untuk melihat ringkasan SHO">
         <div class="sho-kpis"><div class="sho-mini"><span>Kejadian</span><strong id="sho-count">—</strong></div><div class="sho-mini"><span>Outstanding</span><strong id="sho-outstanding">—</strong></div><div class="sho-mini"><span>Downtime</span><strong id="sho-downtime">—</strong></div></div><span hidden id="sho-open-pill"></span>
         <div class="sho-findings" aria-live="polite">
@@ -472,6 +472,8 @@ function parsePayload(row){const raw=str(row.review_notes),prefix='KMS_SHO_V1\n'
 function isAnswered(v){return typeof v==='boolean'||finite(v)||str(v)!==''}
 function lineMatches(value,c){if(!c.line)return true;const text=norm(value).replace(/BOOSTAR/g,'BOSTAR');return text.includes(norm(c.line.label))||text.includes(norm(c.line.packagingLine))||c.line.machines.some(m=>text.includes(norm(m)))}
 function rowScope(row,c,includeShift=true){const b=buildNum(row.gedung||row.building);if(c.building&&b&&b!==c.building)return false;if(includeShift&&c.shift&&shiftNum(row.shift)!==c.shift)return false;return lineMatches([row.line,row.mesin,row.machine,row.mesin_area].filter(Boolean).join(' '),c)}
+// Ringkasan SHO hanya mengikuti tanggal produksi dan shift yang dipilih.
+function shoPeriodRows(rows,c){return rows.filter(r=>r.tanggal===c.date&&rowScope(r,c))}
 function category(row){const tag=/^\[([^\]]+)\]\s*/.exec(str(row.problem))?.[1];return tag?tag.toUpperCase():str(row.category).toUpperCase()}
 // The operator form saves explicit finding tags [Safety] and [Quality – HOLD].
 function shoFindingType(r){
@@ -722,14 +724,24 @@ async function readShoRecap(c,signal){
  }));
  return (await Promise.all(requests)).flat()
 }
+function mergeShoFindings(items,issues){
+ const merged=[],seen=new Map();
+ for(const r of [...items,...issues]){
+   const id=str(r.id),key=id?[r.tanggal,shiftNum(r.shift),buildNum(r.gedung),id].join('|'):'';
+   if(key&&seen.has(key)){merged[seen.get(key)]=r;continue}
+   if(key)seen.set(key,merged.length);
+   merged.push(r);
+ }
+ return merged;
+}
 function sevenSho(v,rows,open,oee,safety,quality){
  const rec=v.recap.data||[],groups=[],ok=v.prod.ok,where=r=>r.line_id+' · Shift '+r.shift;
  const add=(key,title,label,kind,note,detail=[])=>{paintShoFinding(key,{label,kind,note});groups.push(detailGroup(title,[label+' · '+note,...detail]))};
  for(const [key,name,old] of [['safety','Safety Finding',safety],['quality','Quality Finding',quality]]){
- const items=rec.flatMap(r=>(r[key]||[]).map(x=>({...x,line:where(r),tanggal:r.tanggal,gedung:r.gedung,shift:r.shift})));
- const current=rec.length?items:old.current,os=items.filter(x=>!closed(x.status)).length+old.outstanding.length;
+ const items=rec.flatMap(r=>(r[key]||[]).filter(x=>(!x.tanggal||x.tanggal===r.tanggal)&&(!x.shift||shiftNum(x.shift)===shiftNum(r.shift))).map(x=>({...x,line:where(r),tanggal:r.tanggal,gedung:r.gedung,shift:r.shift})));
+ const current=mergeShoFindings(items,old.current),os=current.filter(x=>!closed(x.status)).length;
  const bad=current.length||os,known=rec.length&&v.open.ok&&ok;
- add(key,name,bad?'Ada finding':known?'Nihil':'Belum lengkap',bad?'bad':known?'good':'warn',(rec.length||ok?fmtInt(current.length):'—')+' temuan · '+(v.open.ok?fmtInt(os):'—')+' outstanding',[...items.map(issueDetail),...findingDetail(old).slice(1)])
+ add(key,name,bad?'Ada finding':known?'Nihil':'Belum lengkap',bad?'bad':known?'good':'warn',(rec.length||ok?fmtInt(current.length):'—')+' temuan · '+(v.open.ok?fmtInt(os):'—')+' outstanding',current.map(issueDetail))
  }
  const n=rec.length,yes=rec.filter(r=>r.machine_reject===true).length,no=rec.filter(r=>r.machine_reject===false).length,hit=rec.filter(r=>r.output_status==='achieved').length,miss=rec.filter(r=>r.output_status==='not_achieved').length;
  const pending=v.recap.ok?'Belum diisi':'Gagal dibaca';
@@ -748,7 +760,7 @@ function sevenSho(v,rows,open,oee,safety,quality){
 }
 
 function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
- const prodRows=prod.ok?prod.data.filter(r=>r.tanggal===c.date&&rowScope(r,c)):[],openRows=open.ok?open.data.filter(r=>r.tanggal&&r.tanggal<=c.date&&!closed(r.status)&&(!c.shift||r.tanggal<c.date||Number(shiftNum(r.shift))<=Number(c.shift))&&rowScope(r,c,false)):[];
+ const prodRows=prod.ok?shoPeriodRows(prod.data,c):[],openRows=prodRows.filter(r=>!closed(r.status));
  const reviews=sor.ok?getReviews(sor.data,c):[],oeeRows=oee.ok?oee.data.filter(r=>r.tanggal===c.date&&rowScope(r,c)):[],ciltRows=cilt.ok?cilt.data.filter(r=>str(r.check_date)===c.date&&rowScope(r,c)):[],down=prodRows.reduce((n,r)=>n+downtimeMinutes(r),0);
  const safetyFinding=summarizeShoFinding('safety',prodRows,openRows,prod.ok,open.ok),qualityFinding=summarizeShoFinding('quality',prodRows,openRows,prod.ok,open.ok);paintShoFinding('safety',safetyFinding);paintShoFinding('quality',qualityFinding);
  setText('sho-count',prod.ok?fmtInt(prodRows.length):'—');setText('sho-outstanding',open.ok?fmtInt(openRows.length):'—');setText('sho-downtime',prod.ok?fmtInt(down)+' mnt':'—');setStatus('sho-open-pill',open.ok?openRows.length+' open':'Gagal',open.ok?(openRows.length?'warn':'good'):'bad');
@@ -768,7 +780,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const cilItems=[];for(const r of ciltRows){let a=r.checks;if(typeof a==='string'){try{a=JSON.parse(a)}catch{a=[]}}if(Array.isArray(a))for(const x of a)cilItems.push([r.machine,r.hour_slot,'Task '+(x?.task_id||'?'),displayValue(x?.status)].filter(Boolean).join(' · '))}
  const deliveryLines=deliveryLineSummary(c,oeeRows),deliveryRows=deliveryLines.map(x=>({className:x.actual===null?'':x.actual>=x.target?'target-achieved':'target-missed',text:x.label+' · Aktual '+(x.actual===null?'belum ada data':fmt(x.actual,2)+'%')+' · Target ≥ '+fmt(x.target,1)+'% · '+(x.actual===null?'Belum ada data':x.actual>=x.target?'ACHIEVE':'NOT ACHIEVE')}));
  detailStore={
-   sho:{title:'Ringkasan SHO',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian mesin SHO',fmtInt(openRows.length)+' outstanding mesin',fmtInt(down)+' menit downtime','Rekap operator mengikuti area input. Line 1A dan 2 berbagi Area CF. Line 4 dan 5B berbagi Area SW. Outstanding Safety dan Quality mencakup rekap terpilih serta catatan mesin terbuka.']),...shoGroups,detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
+   sho:{title:'Shift Hand Over Produksi',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian mesin SHO',fmtInt(openRows.length)+' outstanding mesin',fmtInt(down)+' menit downtime','Rekap operator mengikuti area input. Line 1A dan 2 berbagi Area CF. Line 4 dan 5B berbagi Area SW. Outstanding hanya mencakup kejadian pada tanggal dan shift terpilih yang belum Closed saat data dimuat. Safety dan Quality mencakup rekap operator serta catatan mesin pada periode terpilih.']),...shoGroups,detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
    safety:{title:'Safety Trigger',subtitle:scopeName(c),groups:[detailGroup('Status',[safetyStatus.text,ss.total?ss.answered+'/'+ss.total+' trigger terjawab':'Tidak ada trigger tersimpan']),detailGroup('Jawaban Safety per review',safetyRows.flat())]},
    quality:{title:'Quality Trigger',subtitle:scopeName(c),groups:[detailGroup('Status',[qualityStatus.text,qs.total?qs.answered+'/'+qs.total+' trigger terjawab':'Tidak ada trigger tersimpan']),detailGroup('Jawaban Quality per review',qualityRows.flat())]},
    cost,
@@ -779,7 +791,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
    'cl-completion':{title:'Centerline Completion',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[clPct===null?'Line aktif belum terdeteksi':fmt(clPct,0)+'% selesai',expected.length?fmtInt(lineDone.length)+' dari '+fmtInt(expected.length)+' line sudah direview':'Tidak ada line aktif']),detailGroup('Line direview',lineDone.map(x=>x.label)),detailGroup('Line belum lengkap',missing)]}
  };
  present({reviews,prod,open,sor,cilt,lead,safetyStatus,qualityStatus,cilPct,clPct,abCount,abOpen,abReviews,abRows,deviations,centerOk,centerDone,expected,lineDone,missing,oeeRows,oeeValue,cilTotal,cilDone});
- const sources=[prod,open,sor,oee,cilt,reject,v.recap,v.dtCats],fails=sources.filter(x=>!x.ok).length+Number(cost.invalid&&!reject.error&&reject.ok);
+ const sources=[prod,sor,oee,cilt,reject,v.recap,v.dtCats],fails=sources.filter(x=>!x.ok).length+Number(cost.invalid&&!reject.error&&reject.ok);
  const time=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
  setConn(!fails?'Tersambung':fails===sources.length?'Koneksi gagal':'Data sebagian',fails===0?'':fails===sources.length?'bad':'warn');
  setText('updated',time+' WIB');setText('sync',scopeName(c)+(fails?' · '+fails+' sumber bermasalah':''));
@@ -800,12 +812,11 @@ async function load(){
  $('refresh').disabled=true;setConn('Memuat','warn');setText('sync','Memperbarui data…');
  const calls=[
  readRows('sho_issues',{select:'id,tanggal,shift,gedung,line,mesin,category,problem,action,pic,status,priority,time_start,time_end,duration_minutes,machine_stopped,downtime_minutes,occurred_at,updated_at',tanggal:'eq.'+c.date,order:'id.asc'},signal),
- readRows('sho_issues',{select:'id,tanggal,shift,gedung,line,mesin,category,problem,action,pic,status,priority,time_start,time_end,duration_minutes,machine_stopped,downtime_minutes,occurred_at,updated_at',tanggal:'lte.'+c.date,status:'neq.Closed',order:'id.asc'},signal),
  readRows('sho_reviews',{select:'id,tanggal,shift,gedung,line,mesin,review_notes,reviewed_at',tanggal:'eq.'+c.date,order:'id.asc'},signal),
  readRows('oee_shiftly_line',{select:'tanggal,shift,gedung,mesin,oee,target,output_pcs,target_pcs',tanggal:'eq.'+c.date,order:'mesin.asc,shift.asc'},signal),
  readRows('cilt_hourly_public',{select:'check_date,hour_slot,building,machine,shift,checks',check_date:'eq.'+c.date,order:'hour_slot.asc,machine.asc'},signal),
  readRejectReport(c,signal),readShoRecap(c,signal),readRows('sho_issues',{select:'id,dt_category',tanggal:'eq.'+c.date,order:'id.asc'},signal)];
- try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[1],sor:a[2],oee:a[3],cilt:a[4],reject:a[5],recap:a[6],dtCats:a[7]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
+ try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[0],sor:a[1],oee:a[2],cilt:a[3],reject:a[4],recap:a[5],dtCats:a[6]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
 function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(load,s*1000)}
 modalEvents();
 $('date-prev').addEventListener('click',()=>moveDate(-1));
