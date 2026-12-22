@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#112d50">
+<meta name="theme-color" content="#eef5ff">
 <title>Shift Operasional Review | KOBE Bojonegoro</title>
 <style>
 .sq-trigger-panel{margin:0 0 20px;min-width:0}.sq-trigger-caption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:0 0 10px}.sq-trigger-caption b{font-size:15px;color:#294566}.sq-trigger-caption small,.sq-trigger-note{font-size:12px;color:#687d96;line-height:1.55}.sq-trigger-note{margin:9px 0 0}.trigger-table-scroll{overflow-x:auto;border:1px solid #e0e8f2;border-radius:12px;background:white}.trigger-grid,.sho-finding-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5;text-align:left}.trigger-grid{min-width:650px;table-layout:fixed}.trigger-grid th,.trigger-grid td,.sho-finding-table th,.sho-finding-table td{padding:10px 11px;border-bottom:1px solid #e6ecf4;vertical-align:middle;overflow-wrap:anywhere}.trigger-grid thead th,.sho-finding-table thead th{font-size:12px;background:#f5f8fc;color:#526b87;font-weight:800}.trigger-grid th:first-child,.trigger-grid td:first-child{width:42px;text-align:center;color:#617792}.trigger-grid th:nth-child(2){width:auto}.trigger-grid th:nth-child(n+3){width:112px;text-align:center}.trigger-grid td:nth-child(n+3){text-align:center}.trigger-grid th.trigger-active,.trigger-grid td.trigger-active{background:#eef5ff}.trigger-grid th.trigger-active{color:#1455b5}.trigger-grid tr:last-child td{border-bottom:0}.trigger-grid .trigger-risk-row th,.trigger-grid .trigger-risk-row td{background:#f7f9fc;border-top:1px solid #dbe5f0;border-bottom:0}.trigger-grid .trigger-risk-row th{width:auto;text-align:left;color:#284567;font-size:13px;padding:13px 11px}.trigger-risk,.trigger-answer{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:800;line-height:1.35;color:#63758c;background:#edf1f6;max-width:100%;white-space:normal}.trigger-risk.high,.trigger-answer.yes{background:#ffe9ed;color:#a51f37}.trigger-risk.low,.trigger-answer.no{background:#e5f7ed;color:#116944}.trigger-risk.pending{background:#fff4df;color:#875706}.trigger-completion{display:block;color:#6e8199;font-size:10px;line-height:1.35;margin-top:4px}.container .trigger-grid select{min-height:36px;font-size:13px;padding:7px 5px;border-radius:8px;text-align:center;font-weight:750}.trigger-grid select[data-answer="yes"]{border-color:#efb4be;background:#fff0f2;color:#a51f37}.trigger-grid select[data-answer="no"]{border-color:#b7e0c9;background:#effaf3;color:#116944}.sho-finding-host{margin:16px 0 0}.sho-finding-table{min-width:690px}.sho-finding-table td{vertical-align:top}.sho-finding-table th:first-child,.sho-finding-table td:first-child{width:45px;white-space:nowrap;text-align:center;color:#72849d}.sho-finding-table td:nth-child(2){width:19%}.sho-finding-table td:nth-child(5){width:13%}.sho-finding-table td:nth-child(6){width:14%}.sho-finding-table tbody tr:last-child td{border-bottom:0}.sho-finding-table small{display:block;font-size:11px;color:#6e819a;margin-top:3px}.sho-finding-meta{font-size:11px;color:#5c7391;display:block;margin-top:3px}.sho-finding-meta.carry{color:#976315;font-weight:700}.sq-history-section{margin:12px 0 18px}.sq-history-section h3{font-size:16px;color:#294568;margin:0 0 9px}.trigger-history-grid{min-width:0;table-layout:auto}.trigger-history-grid th:nth-child(3){width:104px}.trigger-history-grid td:nth-child(3){text-align:center}.sq-history-section .trigger-grid .trigger-risk-row th{text-align:left}.sq-history-section .sho-finding-host{margin-top:12px}
@@ -477,6 +477,100 @@ footer a{font-size:13px;font-weight:590}
  .sync{margin-top:1px}
 }
 
+
+/* CIKOBE Premium UI — mengikuti final theme web utama dan SHO Monitoring */
+:root{
+ --navy:#152238;--blue:#1268e8;--primary:#1268e8;--primary-dark:#0748ad;--accent:#7c3aed;
+ --soft:#eaf3ff;--ink:#152238;--dim:#6b7a90;--line:#e5ebf3;--bg:#eef5ff;--pale:#f8fafc;
+ --surface:rgba(255,255,255,.93);--shadow:0 10px 28px rgba(26,63,114,.07);
+ --shadow-hover:0 18px 50px rgba(26,63,114,.13);--radius:22px;
+}
+html{scroll-padding-top:86px;scroll-behavior:smooth}
+body{
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(circle at 7% 4%,rgba(18,104,232,.14),transparent 25%),
+ radial-gradient(circle at 93% 7%,rgba(124,58,237,.11),transparent 26%),
+ linear-gradient(145deg,#eef5ff 0%,#f8fafc 44%,#f4f0ff 100%);min-height:100vh;color:var(--ink)
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;pointer-events:none}
+body::before{width:270px;height:270px;left:-110px;bottom:8%;background:rgba(18,104,232,.07)}
+body::after{width:330px;height:330px;right:-145px;top:34%;background:rgba(124,58,237,.06)}
+.wrap{width:100%;max-width:1520px;padding-inline:26px}
+.topbar{position:fixed;left:0;right:0;top:0;height:72px;display:flex;align-items:center;gap:14px;padding:0 28px;z-index:1000;
+ background:rgba(255,255,255,.80);color:var(--ink);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border-bottom:1px solid rgba(229,235,243,.9);box-shadow:0 7px 26px rgba(26,63,114,.05)}
+.topbar .bar{width:100%;max-width:none;padding:0;min-height:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px}
+.topbar .identity{flex:initial;display:flex;align-items:center;gap:14px}
+.topbar .mark,.topbar .plant{display:none}
+.topbar h1{margin:0;font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+.topbar h1::after{content:"Factory Bojonegoro · Performance Monitoring";display:block;color:#8b9ab0;margin-top:2px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+main.wrap{padding-top:94px;padding-bottom:44px}
+.sor-hero{position:relative;overflow:hidden;min-height:170px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px;margin-bottom:20px;padding:30px 40px;border:1px solid rgba(255,255,255,.42);border-radius:28px;color:white;
+ background:linear-gradient(120deg,rgba(0,32,91,.18),rgba(61,16,135,.14)),linear-gradient(135deg,#0b63dc 0%,#174fb6 50%,#7338d2 100%);box-shadow:0 24px 60px rgba(25,73,157,.25)}
+.sor-hero::before,.sor-hero::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.sor-hero::before{width:380px;height:380px;top:-220px;right:-50px;box-shadow:0 0 0 44px rgba(255,255,255,.035),0 0 0 92px rgba(255,255,255,.022)}
+.sor-hero::after{width:220px;height:220px;left:43%;bottom:-176px;box-shadow:0 0 0 40px rgba(255,255,255,.025)}
+.sor-hero-copy,.sor-hero .tools{position:relative;z-index:1;min-width:0}
+.sor-hero h2{margin:0;font-size:clamp(27px,3.25vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.045em;color:white}
+.sor-hero p{margin-top:12px;color:rgba(255,255,255,.82);font-size:14px;line-height:1.6}
+.sor-hero .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:15px;border:1px solid rgba(255,255,255,.22);border-radius:22px;background:rgba(255,255,255,.12);backdrop-filter:blur(15px);width:auto}
+.sor-hero .toplink{min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.10);color:white;justify-content:center;font-weight:700}
+.sor-hero .toplink:hover,.sor-hero .toplink[aria-pressed=true]{background:rgba(255,255,255,.23)}
+.sor-hero .toplink.export:enabled{background:#fff;color:#0748ad;border-color:#fff;box-shadow:0 8px 20px rgba(0,30,90,.18)}
+.sor-hero .toplink.export:enabled:hover{background:#eaf3ff}
+.sor-hero .toplink.export:disabled{opacity:.55}
+.scope{padding:15px 17px;border:1px solid rgba(222,231,243,.98);border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 14px 35px rgba(38,70,113,.07);backdrop-filter:blur(16px);margin-bottom:14px}
+.field>label,.filters .field label{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:#607188}
+input:not([type=checkbox]),select,textarea,.line-check-trigger{border-color:#dce4ef;border-radius:12px;background:#fbfdff;color:#1e293b}
+#date-text{background:#fbfdff}
+input:not([type=checkbox]):focus,select:focus,textarea:focus,.line-check-trigger:focus{border-color:#61a2f8;box-shadow:0 0 0 4px rgba(18,104,232,.11)}
+:focus-visible{outline:3px solid #61a2f8;outline-offset:2px}
+.btn,.icon-button,.line-check-trigger{border-radius:12px;font-weight:750}
+.btn,.icon-button{background:#edf5ff;color:#0748ad;border-color:#d5e6ff}
+.btn:hover,.icon-button:hover,.line-check-trigger:hover{background:#eaf3ff;border-color:#a9cfff}
+.btn.primary,.btn-primary{background:linear-gradient(135deg,#1268e8,#7c3aed);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(18,104,232,.22)}
+.btn.primary:enabled:hover,.btn-primary:hover{background:linear-gradient(135deg,#0748ad,#6d28d9)}
+.btn-plain{background:transparent;border-color:transparent;color:#1268e8}
+.box,.previous-compact{border:1px solid rgba(226,233,243,.98);border-radius:22px;background:rgba(255,255,255,.91);box-shadow:0 14px 34px rgba(38,70,113,.08)}
+.metrics.box{background:transparent;border:none;box-shadow:none;overflow:visible;border-radius:0;gap:15px}
+.metrics button{background:rgba(255,255,255,.91);border:1px solid rgba(226,233,243,.98);border-radius:22px;box-shadow:0 14px 34px rgba(38,70,113,.08);padding:18px 21px;min-height:104px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.metrics button+button:before{display:none}
+.metrics button::after{content:"";position:absolute;width:96px;height:96px;right:-38px;bottom:-44px;border-radius:50%;background:#eaf3ff;opacity:.95;pointer-events:none}
+.metrics button[data-panel="reject"]::after{background:#ffebed}
+.metrics button[data-panel="dt"]::after{background:#fff3e8}
+.metrics button[data-panel="pending"]::after{background:#f1eaff}
+.metrics button>*{position:relative;z-index:1}
+.metrics button>span{font-size:11px;font-weight:780;text-transform:uppercase;letter-spacing:.055em;color:#6b7a90}
+.metrics .ico{color:#8b9ab0}
+.metrics strong{font-size:clamp(24px,2.2vw,34px);font-weight:850;letter-spacing:-.035em}
+.metrics button[aria-expanded=true]{background:linear-gradient(135deg,#fff,#eaf3ff);border-color:#9bc5f8;box-shadow:inset 0 -3px #1268e8,0 14px 34px rgba(38,70,113,.08)}
+.metrics button:hover{transform:translateY(-2px);border-color:#d8e4f3;box-shadow:0 20px 48px rgba(29,70,126,.12)}
+.stage-head,.stage-foot{padding:18px 22px}
+.stage-head h2,.extras>.split h3,.history>.split h2{color:#3f5068;font-weight:800;letter-spacing:-.01em}
+.stage-head h2::before,.extras>.split h3::before,.history>.split h2::before{content:"";display:inline-block;vertical-align:2px;width:8px;height:8px;margin-right:12px;border-radius:50%;background:linear-gradient(135deg,#1268e8,#7c3aed);box-shadow:0 0 0 5px rgba(18,104,232,.09)}
+.rail{top:86px}.stage{scroll-margin-top:86px}
+.steps{padding:10px}.step{border-radius:12px}
+.step[aria-pressed=true]{color:#0748ad;background:#eaf3ff}
+.step[aria-pressed=true] .index,.meter span{background:linear-gradient(135deg,#1268e8,#7c3aed)}
+.recap-stats>div,.review-facts>div{border:1px solid #e5edf6;border-radius:17px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 8px 18px rgba(37,75,126,.045)}
+.live-panel,.live-box,.handover-check{border-radius:14px}
+.trigger-table-scroll,.shift-perf-scroll{border-radius:16px;border-color:#e8edf4}
+.trigger-grid thead th,.sho-finding-table thead th,.shift-perf th{background:#f7f9fc;color:#66758a}
+.review-dialog,.line-check-menu{border-radius:22px;box-shadow:var(--shadow-hover)}
+.trigger-problem textarea{border-color:#e4b4c0;background:#fffafb}
+.needs-input>input,.needs-input>select{border-color:#bf3553}
+footer,footer a{color:#6b7a90}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+@media(max-width:1230px){.metrics button{padding:16px}.metrics strong{font-size:29px}}
+@media(max-width:900px){.wrap{padding-inline:18px}.sor-hero{grid-template-columns:1fr;gap:15px;padding:26px 30px}.sor-hero .tools{width:fit-content;justify-content:flex-start}.sor-hero .tools>:first-child{margin-right:0}.rail{top:auto}.scope{padding:12px}.metrics button{padding:14px}}
+@media(max-width:770px){.metrics button:nth-child(n+3){border-top:1px solid rgba(226,233,243,.98)}}
+@media(max-width:665px){.wrap{padding-inline:12px}.topbar{height:62px;padding:0 12px}.topbar h1{font-size:15px}.topbar h1::after{font-size:8px}main.wrap{padding-top:82px;padding-bottom:30px}
+.sor-hero{padding:24px 20px;min-height:0;margin-bottom:14px;border-radius:22px}.sor-hero h2{font-size:30px}.sor-hero p{font-size:12px}
+.sor-hero .tools{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-radius:16px}.sor-hero .tools .export{grid-column:1/-1}.sor-hero .toplink{padding:8px 6px;font-size:12px;white-space:normal;text-align:center}
+.box,.previous-compact,.metrics button{border-radius:20px}.metrics.box{gap:10px}.metrics button{min-height:100px;padding:12px}.metrics strong{font-size:25px}.stage-head,.stage-foot{padding:14px}.scope{padding:12px}}
+@media(max-width:420px){.wrap{padding-inline:10px}.sor-hero h2{font-size:26px}.metrics button>span{font-size:10px}.metrics strong{font-size:23px}.metrics button{padding:10px}}
+@media print{body,.topbar,.box,.scope,.metrics button{background:#fff;box-shadow:none}.topbar{position:static}.sor-hero{display:none}main.wrap{padding-top:0}}
 </style>
 <script src="sidebar.js" defer></script>
 </head>
@@ -485,13 +579,20 @@ footer a{font-size:13px;font-weight:590}
   <div class="identity"><button data-kobe-sidebar-toggle type="button" aria-label="Buka navigasi"></button>
   <a class="mark" href="index.html" aria-label="Dashboard Utama">K</a>
   <h1>Shift Operasional Review</h1><a class="plant" href="index.html">KOBE · Bojonegoro</a></div>
+
+</div></header>
+<main class="wrap">
+  <section class="sor-hero" aria-labelledby="sor-hero-title">
+    <div class="sor-hero-copy">
+      <h2 id="sor-hero-title">Shift Operasional Review</h2>
+      <p>Review SQCDP, kinerja operasional dan tindak lanjut antar shift.</p>
+    </div>
   <nav class="tools" aria-label="Navigasi SOR">
     <a class="toplink" href="sho.html">← SHO Monitoring</a>
     <button type="button" id="history-toggle" class="toplink" aria-pressed="false" aria-controls="history-view">Riwayat SOR</button>
     <button type="button" id="export-a4" class="toplink export" disabled title="Ekspor review yang tersimpan"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6m0 8h3V9H3v8h3m0-3h12v7H6zM17 11.5h1"/></svg> Ekspor A4</button>
   </nav>
-</div></header>
-<main class="wrap">
+  </section>
   <div id="notice" role="status" aria-live="polite" class="toast"></div>
   <div id="review-view">
     <section class="scope" aria-label="Pilih satu shift dan line aktif">
