@@ -529,7 +529,7 @@ html[data-view=modern] .date-nav #date:not(:focus){color:transparent}
     <div class="field"><label for="shift">Shift</label><select id="shift"><option value="">Semua Shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
     <div class="field"><label for="building">Gedung</label><select id="building"><option value="">Semua Gedung</option><option value="4">Gedung 4</option><option value="6">Gedung 6</option><option value="7">Gedung 7</option></select></div>
     <div class="field"><label for="line">Line / Area</label><select id="line"><option value="">Semua Line</option></select></div>
-    <div class="field"><label for="auto">Refresh</label><select id="auto"><option value="60">60 detik</option><option value="120">2 menit</option><option value="300">5 menit</option><option value="0">Manual</option></select></div>
+    <div class="field"><label for="auto">Refresh</label><select id="auto"><option value="1800" selected>30 menit</option><option value="0">Manual</option></select></div>
   </section>
   <section class="layout">
     <div class="section"><div class="section-head"><b>SHO</b><span class="modern-only">Shift Hand Over Produksi</span></div>
@@ -1206,7 +1206,7 @@ async function load(){
  readRows('cilt_hourly_public',{select:'check_date,hour_slot,building,machine,shift,checks',check_date:'eq.'+c.date,order:'hour_slot.asc,machine.asc'},signal),
  readRejectReport(c,signal),readShoRecap(c,signal),readRows('sho_issues',{select:'id,dt_category',tanggal:'eq.'+c.date,order:'id.asc'},signal),readRows('waste_shiftly',{select:'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton',tanggal:'eq.'+c.date},signal),!c.line&&!c.building?readRows(c.shift?'oee_shiftly':'oee_daily',{select:c.shift?'tanggal,shift,oee':'tanggal,oee',tanggal:'eq.'+c.date,...(c.shift?{shift:'eq.'+c.shift}:{})},signal):Promise.resolve([]),readRows('waste_batas',{select:'mesin_id,batas_kemasan,batas_sfg,batas_karton',order:'mesin_id.asc'},signal)];
  try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[0],sor:a[1],oee:a[2],cilt:a[3],reject:a[4],recap:a[5],dtCats:a[6],waste:a[7],plantOee:a[8],wasteLimits:a[9]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
-function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(load,s*1000)}
+function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(()=>{if(!document.hidden)load()},s*1000)}
 modalEvents();bindTriggerFilters();
 $('date-prev').addEventListener('click',()=>moveDate(-1));
 $('date-next').addEventListener('click',()=>moveDate(1));

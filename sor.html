@@ -1127,7 +1127,7 @@ footer,footer a{color:#6b7a90}
   const oldCloseReview=closeReview;closeReview=function(){liveHistory=null;oldCloseReview();};
   // The source update never edits the saved handover record or changes its signature.
   function refreshLiveViews(){if(document.hidden)return;refreshCurrentLive(true);if(liveHistory){const g=liveHistory;loadLive(contextOf(g),true).then(v=>renderHistoryLive(g,v));}}
-  setInterval(refreshLiveViews,30000);window.addEventListener('focus',refreshLiveViews);
+  setInterval(refreshLiveViews,30*60*1000);
   document.addEventListener('sho-data-updated',()=>{if(liveHistory){const g=liveHistory;renderHistoryLive(g,liveCache.get(liveKey(contextOf(g))))}});
   $('refresh').addEventListener('click',refreshLiveViews);
   let historyShiftIds=[...ALL_SHIFTS];
@@ -1587,7 +1587,6 @@ function setup(){
     printSaved(groupReviews([r])[0]);
   };
   $('export-history-a4').onclick=()=>printSaved(liveHistory);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveViews()});
   document.addEventListener('sho-data-updated',render);window.addEventListener('pageshow',render);
   window.addEventListener('beforeunload',e=>{if(!kmsSaving&&[...kmsDrafts.values()].some(d=>d.dirty)){e.preventDefault();e.returnValue=''}});
   render();

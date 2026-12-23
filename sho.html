@@ -860,7 +860,7 @@ function setup(){
   $('content').addEventListener('click',contentClick);
   document.addEventListener('sho-data-updated',render);window.addEventListener('pageshow',render);
   render();loadOverview();
-  setInterval(()=>loadOverview(true),60000);
+  setInterval(()=>{if(!document.hidden)loadOverview(true)},30*60*1000);
 }
 // SHO V3.8 monitoring: read-only supplementary sources.
 const BUILDING_OEE_TARGET={4:55,6:65,7:55},PLANT_OEE_TARGET=55;
