@@ -1,6 +1,7 @@
 /* KOBE SHO - penyimpanan online satu sumber: public.sho_issues / public.sho_reviews.
  * SW37 fix: machine_stopped diteruskan ke Supabase dan diverifikasi saat simpan.
  * Tidak menggunakan tabel sho_live_issues maupun import localStorage.
+ * Egress optimization: auto-sync 30 menit, tanpa request ulang saat pageshow awal.
  */
 (function(){
   'use strict';
@@ -10,7 +11,8 @@
     reviews:['id','tanggal','shift','gedung','line','mesin','tl_serah','tl_terima','issues_count','open_count','downtime_total','oee_actual','oee_target','review_notes','reviewed_at']
   };
   const order={issues:'occurred_at.desc',reviews:'reviewed_at.desc'};
-  let busySync=null;
+  const AUTO_SYNC_MS=30*60*1000;
+  let busySync=null,lastSyncStartedAt=null,autoTimer=null;
   const status=document.getElementById('sho-connection');
   function politeStatus(message,ok){
     state.online=ok;
@@ -62,6 +64,7 @@
       if(!force)return busySync;
       try{await busySync}catch{}
     }
+    lastSyncStartedAt=Date.now();
     const task=(async()=>{
       try{
         const [issues,reviews]=await Promise.all([readAll('issues'),readAll('reviews')]);
@@ -77,7 +80,7 @@
       }
     })();
     busySync=task;
-    try{return await task}finally{if(busySync===task)busySync=null}
+    try{return await task}finally{if(busySync===task){busySync=null;scheduleAutoSync()}}
   }
   function cleanPayload(kind,row){
     const out={};
@@ -109,12 +112,35 @@
     }
     return result[0];
   }
+  // Full sync tetap dipertahankan agar histori, outstanding lintas tanggal, dan field
+  // tambahan database tetap tersedia. Pembatasan periode perlu perubahan semua consumer.
+  function scheduleAutoSync(){
+    clearTimeout(autoTimer);
+    const elapsed=lastSyncStartedAt===null?AUTO_SYNC_MS:Date.now()-lastSyncStartedAt;
+    const delay=Math.max(1000,AUTO_SYNC_MS-elapsed);
+    autoTimer=setTimeout(()=>{
+      if(document.hidden){autoTimer=null;return}
+      syncIfDue();
+    },delay);
+  }
+  function syncIfDue(){
+    if(document.hidden||busySync)return;
+    if(lastSyncStartedAt!==null&&Date.now()-lastSyncStartedAt<AUTO_SYNC_MS){
+      scheduleAutoSync();return;
+    }
+    sync().catch(e=>console.warn('SHO background sync:',e.message));
+  }
   window.SHO_API={sync,save};
   sync(true).catch(e=>{
     console.warn('SHO Supabase connection:',e.message);
     if(typeof notify==='function')notify('SHO belum dapat mengambil data online: '+e.message,true)
   });
-  setInterval(()=>{if(!document.hidden)sync().catch(e=>console.warn('SHO background sync:',e.message))},15000);
-  window.addEventListener('pageshow',()=>sync().catch(()=>{}));
-  window.addEventListener('online',()=>sync(true).catch(()=>{}));
+  window.addEventListener('pageshow',e=>{if(e.persisted)syncIfDue()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncIfDue()});
+  // Reconnect is an exception to the timer only when offline or sync is due.
+  window.addEventListener('online',()=>{
+    if(document.hidden||busySync)return;
+    if(!state.online)sync().catch(()=>{});
+    else syncIfDue();
+  });
 })();
