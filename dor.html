@@ -450,6 +450,21 @@ html[data-view] .cost-front-row[data-kind="pending"] .cost-front-value{color:var
 @media(max-width:960px){html[data-view] .kpi[data-detail="cost"]{min-height:215px;grid-template-rows:auto minmax(0,1fr)}}
 @media(min-width:961px) and (max-height:820px){html[data-view] .kpi[data-detail="cost"]{gap:2px}.cost-front-row{padding:2px 0}.cost-front-label,.cost-front-result{gap:1px}.cost-front-label small,.cost-front-result small{font-size:10px}html[data-view] .kpi[data-detail="cost"] .cost-front-value,html[data-view] #cost-value.wide-number{font-size:clamp(17px,1.3vw,24px)}}
 
+
+/* Independent date selector, shared by both Trigger cards. */
+.trigger-date-filter,.trigger-shift-filter{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.trigger-date-control{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid rgba(120,147,180,.23);border-radius:999px;background:rgba(255,255,255,.70);box-shadow:0 2px 6px rgba(37,62,100,.06)}
+.trigger-date-control button{display:grid;place-items:center;width:clamp(23px,1.5vw,35px);height:clamp(23px,1.5vw,35px);padding:0;border:0;border-radius:999px;background:var(--blue-tint);color:var(--blue);font-size:clamp(18px,1.3vw,26px);line-height:1;cursor:pointer}
+.trigger-date-control button:hover:not(:disabled){background:var(--blue);color:#fff}
+.trigger-date-control button:disabled{opacity:.4;cursor:default}
+.trigger-date-field{position:relative;display:flex;align-items:center;min-width:0}
+#trigger-date{width:clamp(124px,9.4vw,190px);height:clamp(23px,1.5vw,35px);border:0;border-radius:999px;background:transparent;padding:0 6px;color:var(--ink);font-family:inherit;font-size:clamp(11px,.8vw,16px);font-weight:650;line-height:1.2;cursor:pointer}
+#trigger-date:not(:focus){color:transparent}
+#trigger-date-text{position:absolute;left:7px;right:22px;top:50%;transform:translateY(-50%);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-size:clamp(11px,.8vw,16px);font-weight:650;line-height:1.25}
+#trigger-date:focus+#trigger-date-text{display:none}
+.trigger-date-control :is(button,input):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:760px){.trigger-filter-panel{flex-wrap:wrap;gap:6px 12px}.trigger-date-filter,.trigger-shift-filter{gap:6px}}
+
 </style>
 <script src="https://cikobebjn.github.io/ci-dashboard/sidebar.js" defer></script>
 <style>
@@ -533,7 +548,7 @@ html[data-view=modern] .date-nav #date:not(:focus){color:transparent}
       </div>
     </div>
     <div class="section sor-section"><div class="section-head"><b>SOR</b><span class="modern-only">Kinerja operasional</span></div>
-<div class="triggers trigger-shared-grid"><div class="trigger-filter-panel" id="trigger-shift-filter" role="group" aria-labelledby="trigger-filter-caption"><span class="trigger-filter-caption" id="trigger-filter-caption">Shift Trigger</span><div class="trigger-shift-segments"><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="" checked><span>Semua Shift</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="1"><span>Shift 1</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="2"><span>Shift 2</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="3"><span>Shift 3</span></label></div></div><div class="trigger" data-trigger-card="safety" data-level="warn">
+<div class="triggers trigger-shared-grid"><div class="trigger-filter-panel"><div class="trigger-date-filter" role="group" aria-labelledby="trigger-date-caption"><label class="trigger-filter-caption" id="trigger-date-caption" for="trigger-date">Tanggal Trigger</label><div class="trigger-date-control"><button id="trigger-date-prev" type="button" aria-label="Tanggal trigger sebelumnya" title="Tanggal sebelumnya">‹</button><div class="trigger-date-field"><input id="trigger-date" type="date" aria-label="Tanggal Safety dan Quality Trigger"><span id="trigger-date-text" aria-hidden="true"></span></div><button id="trigger-date-next" type="button" aria-label="Tanggal trigger berikutnya" title="Tanggal berikutnya">›</button></div></div><div class="trigger-shift-filter" id="trigger-shift-filter" role="group" aria-labelledby="trigger-filter-caption"><span class="trigger-filter-caption" id="trigger-filter-caption">Shift Trigger</span><div class="trigger-shift-segments"><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="" checked><span>Semua Shift</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="1"><span>Shift 1</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="2"><span>Shift 2</span></label><label class="trigger-shift-option"><input type="radio" name="trigger-shift" value="3"><span>Shift 3</span></label></div></div></div><div class="trigger" data-trigger-card="safety" data-level="warn">
    <div class="risk-symbol modern-only"><svg class="ui-icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c4 3 6 3.5 9 4v5c0 5.5-4.9 9.2-9 11-4.1-1.8-9-5.5-9-11V6c3-.5 5-1 9-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
    <div class="risk-inner"><span class="classic-only">HASIL SAFETY TRIGGER</span><span class="modern-only risk-title">Safety Trigger</span><small class="risk-info modern-only" id="safety-info">Memuat…</small></div>
    <strong id="safety-trigger">—</strong><button class="trigger-detail-button" type="button" data-detail="safety" aria-label="Lihat rincian Safety Trigger"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div><div class="trigger" data-trigger-card="quality" data-level="warn">
@@ -704,27 +719,76 @@ const TRIGGER_ITEMS=Object.freeze({
     ]
   });
 function sorDetail(r,field){const d=r.payload.data||{},place=[dateText(r.tanggal),r.shift?'Shift '+shiftNum(r.shift):'',r.gedung||'',r.line||r.mesin||''].filter(Boolean).join(' · ');if(field==='safety'||field==='quality'){const prefix=field,count=field==='safety'?7:6,positive='HIGH RISK',negative='LOW RISK',status=triggerRowSummary(d,prefix,count,positive,negative),answers=Array.from({length:count},(_,i)=>{const v=d[prefix+'_trigger_'+(i+1)];const positive=isPositiveStatus(v),negative=['NO','TIDAK','FALSE'].includes(norm(v));return {question:(i+1)+'. '+TRIGGER_ITEMS[prefix][i],answer:positive?'Ya':negative?'Tidak':'Belum diisi',problem:positive?str(d[prefix+'_trigger_'+(i+1)+'_problem']):'',className:positive?'trigger-yes':negative?'trigger-no':'trigger-pending'}});return [[place,status].filter(Boolean).join(' · '),...answers]}const finding=[d.cl_parameter,d.cl_standard,d.cl_actual,d.cl_cause,d.cl_action].filter(Boolean).join(' · ');return [[place,'Centerline: '+displayValue(d.centerline_status),finding?'Detail: '+finding:'',d.cl_pic?'PIC: '+d.cl_pic:''].filter(Boolean).join(' · ')]}
-let detailStore={},lastDetailTrigger=null,triggerSource=null;
-function triggerScope(c){
- return {...c,shift:$('trigger-shift-filter').querySelector('input:checked')?.value||''};
+let detailStore={},lastDetailTrigger=null,triggerSource=null,triggerLoadSeq=0,triggerController=null,triggerPendingDate='';
+function triggerScope(c=filterState()){
+ return {...c,date:$('trigger-date').value,shift:$('trigger-shift-filter').querySelector('input:checked')?.value||''};
+}
+function syncTriggerDateNav(){
+ const input=$('trigger-date'),today=todayWIB();
+ input.max=today;input.min=dayOffset(today,-365);
+ $('trigger-date-prev').disabled=!!input.value&&input.value<=input.min;
+ $('trigger-date-next').disabled=!!input.value&&input.value>=input.max;
+ setText('trigger-date-text',input.value?dateText(input.value):'Pilih tanggal');
+}
+function moveTriggerDate(delta){
+ const input=$('trigger-date');syncTriggerDateNav();
+ const target=dayOffset(input.value||todayWIB(),delta),next=target<input.min?input.min:target>input.max?input.max:target;
+ if(next===input.value)return;
+ input.value=next;loadTriggerReviews();
+}
+function triggerDialogRefresh(){if(['safety','quality'].includes(lastDetailTrigger?.dataset.detail))refreshOpenDialog()}
+function paintTriggerWaiting(scope,message){
+ for(const prefix of ['safety','quality']){
+  const title=prefix==='safety'?'Safety Trigger':'Quality Trigger',el=$(prefix+'-trigger');
+  el.closest('.trigger').dataset.level='warn';el.className='warn';el.title=message;el.textContent=message;setText(prefix+'-info',message==='Memuat'?'Memuat checklist…':'Pilih tanggal trigger');
+  detailStore[prefix]={title,subtitle:scopeName(scope),groups:[detailGroup('Status',[message==='Memuat'?'Memuat checklist SOR…':'Pilih tanggal trigger'])]};
+ }
+ triggerDialogRefresh();
+}
+function renderTriggerState(){
+ const scope=triggerScope();
+ if(!scope.date){paintTriggerWaiting(scope,'Pilih tanggal');return}
+ if(!triggerSource||triggerSource.date!==scope.date){paintTriggerWaiting(scope,'Memuat');return}
+ for(const prefix of ['safety','quality'])renderTriggerCard(prefix,scope,triggerSource.sor);
+ triggerDialogRefresh();
+}
+async function loadTriggerReviews(force=false){
+ syncTriggerDateNav();
+ const scope=triggerScope(),date=scope.date;
+ renderTriggerState();
+ if(!date){
+  ++triggerLoadSeq;if(triggerController)triggerController.abort();triggerController=null;triggerPendingDate='';triggerSource=null;return;
+ }
+ if(triggerPendingDate===date)return;
+ if(!force&&triggerSource?.date===date&&triggerSource.sor.ok)return;
+ const id=++triggerLoadSeq;
+ if(triggerController)triggerController.abort();
+ const controller=new AbortController();triggerController=controller;triggerPendingDate=date;
+ const timeout=setTimeout(()=>controller.abort(),25000);
+ try{
+  const data=await readRows('sho_reviews',{select:'id,tanggal,shift,gedung,line,mesin,review_notes,reviewed_at',tanggal:'eq.'+date,order:'id.asc'},controller.signal);
+  if(id!==triggerLoadSeq||triggerScope().date!==date)return;
+  triggerSource={date,sor:{ok:true,data}};renderTriggerState();
+ }catch(e){
+  if(id!==triggerLoadSeq||triggerScope().date!==date)return;
+  triggerSource={date,sor:{ok:false,data:[],error:e}};renderTriggerState();
+ }finally{
+  clearTimeout(timeout);if(id===triggerLoadSeq){triggerPendingDate='';triggerController=null}
+ }
 }
 function renderTriggerCard(prefix,c,sor){
- const scope=triggerScope(c),count=prefix==='safety'?7:6,title=prefix==='safety'?'Safety Trigger':'Quality Trigger';
+ const scope=c,count=prefix==='safety'?7:6,title=prefix==='safety'?'Safety Trigger':'Quality Trigger';
  const reviews=sor.ok?getReviews(sor.data,scope):[];
  const summary=triggerSummary(reviews,prefix,count,'HIGH RISK','LOW RISK');
  paintRisk(prefix,summary,sor.ok);
  detailStore[prefix]={title,subtitle:scopeName(scope),groups:[detailGroup('Status',[sor.ok?summary.text:'Gagal memuat data SOR',sor.ok?(summary.total?summary.answered+'/'+summary.total+' trigger terjawab':'Tidak ada trigger tersimpan'):'Periksa koneksi SOR']),...(reviews.length?reviews.map(r=>{const [heading,...answers]=sorDetail(r,prefix);return detailGroup(heading,answers)}):[detailGroup('Jawaban '+title+' per review',[])])]};
 }
-function refreshTriggerCards(c,sor){
- triggerSource={c,sor};
- for(const prefix of ['safety','quality'])renderTriggerCard(prefix,c,sor);
-}
 function bindTriggerFilters(){
- $('trigger-shift-filter').addEventListener('change',()=>{
-   if(!triggerSource)return;
-   refreshTriggerCards(triggerSource.c,triggerSource.sor);
-   if(['safety','quality'].includes(lastDetailTrigger?.dataset.detail))refreshOpenDialog();
- });
+ $('trigger-shift-filter').addEventListener('change',renderTriggerState);
+ $('trigger-date').addEventListener('change',()=>loadTriggerReviews());
+ $('trigger-date-prev').addEventListener('click',()=>moveTriggerDate(-1));
+ $('trigger-date-next').addEventListener('click',()=>moveTriggerDate(1));
+ $('trigger-date').addEventListener('click',()=>{try{if(typeof $('trigger-date').showPicker==='function')$('trigger-date').showPicker()}catch{}});
  for(const prefix of ['safety','quality']){
    const card=document.querySelector('[data-trigger-card="'+prefix+'"]'),button=card.querySelector('[data-detail]');
    card.addEventListener('click',event=>{
@@ -949,14 +1013,12 @@ function modalEvents(){
 }
 function loadView(c){
  const blank=!c.date;
- detailStore={};triggerSource=null;
+ detailStore={safety:detailStore.safety,quality:detailStore.quality};
  for(const type of ['safety','quality','output','reject','ab','cl','dt'])paintShoFinding(type,{kind:'warn',label:blank?'Pilih tanggal':'Memuat',note:blank?'Pilih tanggal review':'Menunggu data SHO'});
- for(const el of document.querySelectorAll('.kpi-value,#sho-count,.sho-count strong,.sho-mini strong,.trigger strong,#sho-issue-meta'))el.textContent='—';
- for(const el of document.querySelectorAll('.kpi-note,.risk-info,#sho-issue'))el.textContent=blank?'Pilih tanggal':'Memuat…';
+ for(const el of document.querySelectorAll('.kpi-value,#sho-count,.sho-count strong,.sho-mini strong,#sho-issue-meta'))el.textContent='—';
+ for(const el of document.querySelectorAll('.kpi-note,#sho-issue'))el.textContent=blank?'Pilih tanggal':'Memuat…';
  for(const el of document.querySelectorAll('.kpi-issue'))setIssue(el.id,blank?'Pilih tanggal':'Memuat…','neutral');
  for(const el of document.querySelectorAll('.bar-meter'))el.hidden=true;
- for(const el of document.querySelectorAll('.trigger'))el.dataset.level='warn';
- for(const el of document.querySelectorAll('.trigger strong'))el.className='warn';
  paintCostFront(null,blank?'Pilih tanggal':'Memuat');$('cost-value').closest('article').title='Cost · Production Reject';
  $('sho-lead-action').hidden=true;setText('updated','—');setStatus('sho-open-pill',blank?'—':'Memuat','');
 }
@@ -1106,6 +1168,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  const cilItems=[];for(const r of ciltRows){let a=r.checks;if(typeof a==='string'){try{a=JSON.parse(a)}catch{a=[]}}if(Array.isArray(a))for(const x of a)cilItems.push([r.machine,r.hour_slot,'Task '+(x?.task_id||'?'),displayValue(x?.status)].filter(Boolean).join(' · '))}
  const deliveryLines=deliveryLineSummary(c,oeeRows);
  detailStore={
+   safety:detailStore.safety,quality:detailStore.quality,
    sho:{title:'Shift Hand Over Produksi',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[fmtInt(prodRows.length)+' kejadian mesin SHO',fmtInt(openRows.length)+' outstanding mesin',fmtInt(down)+' menit downtime']),...shoGroups,detailGroup('Kejadian dan tindak lanjut',limitDetails([...openRows,...prodRows.filter(r=>!openRows.some(o=>o.id===r.id))].map(issueDetail)))]},
    cost,
    delivery:{title:'Delivery · OEE',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[deliveryScopeNote(c,oa,oee.ok),oeeValue===null?'Aktual OEE belum tersedia':{className:oeeTarget===null?'':oeeValue>=oeeTarget?'target-achieved':'target-missed',text:'Aktual '+fmt(oeeValue,2)+'% · Target '+(oeeTarget===null?'belum tersedia':'≥ '+fmt(oeeTarget,2)+'% · '+(oeeValue>=oeeTarget?'ACHIEVE':'NOT ACHIEVE'))},oeeRows.length?oeeRows.length+' data mesin-shift':'Tidak ada data OEE']),{title:'Target dan pencapaian OEE per line',table:'oee',rows:deliveryLines,sourceOk:oee.ok},detailGroup('Issue SHO terkait Delivery',limitDetails(prodRows.filter(r=>category(r)==='D'||str(r.machine_stopped).toLowerCase()==='false').map(issueDetail)))]},
@@ -1114,7 +1177,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
    cil:{title:'CIL Completion',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[cilPct===null?'Belum ada checklist tersimpan':fmt(cilPct,0)+'% selesai',cilTotal?fmtInt(cilDone)+' dari '+fmtInt(cilTotal)+' task selesai':'Tidak ada checklist pada filter']),detailGroup('Checklist dan status',limitDetails(cilItems)),detailGroup('Task belum selesai',limitDetails(cilPending))]},
    'cl-completion':{title:'Centerline Completion',subtitle:scopeName(c),groups:[detailGroup('Ringkasan',[clPct===null?'Line aktif belum terdeteksi':fmt(clPct,0)+'% selesai',expected.length?fmtInt(lineDone.length)+' dari '+fmtInt(expected.length)+' line/shift sudah direview':'Tidak ada line aktif']),detailGroup('Line direview',lineDone.map(x=>x.label)),detailGroup('Line belum lengkap',missing)]}
  };
- refreshTriggerCards(c,sor);
+
  present({reviews,prod,open,sor,cilt,lead,cilPct,clPct,abCount,abOpen,abReviews,abRows,deviations,centerOk,centerDone,expected,lineDone,missing,oeeRows,oeeValue,cilTotal,cilDone});
  const sources=[prod,sor,oee,cilt,reject,v.recap,v.dtCats,v.waste,...(!c.line&&!c.building?[v.plantOee]:[])],fails=sources.filter(x=>!x.ok).length+Number(cost.invalid&&!reject.error&&reject.ok);
  const time=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
@@ -1129,8 +1192,9 @@ async function load(){
  syncDateNav();
  if(activeController)activeController.abort();
  if(scope!==activeFilter||!c.date){
-   activeFilter=scope;loadView(c);if(!$('detail-modal').hidden)closeDetail();
+   activeFilter=scope;loadView(c);if(!$('detail-modal').hidden&&!['safety','quality'].includes(lastDetailTrigger?.dataset.detail))closeDetail();
  }
+ loadTriggerReviews(true);
  if(!c.date){$('refresh').disabled=false;setConn('Pilih tanggal','warn');setText('sync','Pilih tanggal review');return}
  activeController=new AbortController();
  const signal=activeController.signal,abortTimer=setTimeout(()=>activeController&&id===loadSeq&&activeController.abort(),25000);
@@ -1147,7 +1211,7 @@ modalEvents();bindTriggerFilters();
 $('date-prev').addEventListener('click',()=>moveDate(-1));
 $('date-next').addEventListener('click',()=>moveDate(1));
 $('date').addEventListener('click',()=>{try{if(typeof $('date').showPicker==='function')$('date').showPicker()}catch{/* Browser TV lama tetap memakai kalender bawaan. */}});
-$('date').value=dayOffset(todayWIB(),-1);$('date').max=todayWIB();$('date').min=dayOffset(todayWIB(),-365);$('building').addEventListener('change',()=>{updateLineOptions(false);load()});$('line').addEventListener('change',()=>load());for(const id of ['date','shift'])$(id).addEventListener('change',load);$('auto').addEventListener('change',resetTimer);$('refresh').addEventListener('click',load);$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});
+$('date').value=dayOffset(todayWIB(),-1);$('trigger-date').value=$('date').value;syncTriggerDateNav();$('date').max=todayWIB();$('date').min=dayOffset(todayWIB(),-365);$('building').addEventListener('change',()=>{updateLineOptions(false);load()});$('line').addEventListener('change',()=>load());for(const id of ['date','shift'])$(id).addEventListener('change',load);$('auto').addEventListener('change',resetTimer);$('refresh').addEventListener('click',load);$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});
 updateLineOptions(false);load();resetTimer();
 </script>
 </body>
