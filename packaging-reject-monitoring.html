@@ -415,5 +415,5 @@ $('exportPpt').addEventListener('click',async()=>{
   finally{pptExportBusy=false;$('exportPpt').textContent='Export PPT · 1 Slide';updatePptExportButton();}
 });
 
-initFilters();loadData();setInterval(()=>{if(!document.hidden)loadData(true)},60000);
+initFilters();loadData();setInterval(()=>{if(!document.hidden)loadData(true)},30*60*1000);
 </script></body></html>

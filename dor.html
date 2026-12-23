@@ -760,7 +760,7 @@ async function loadTriggerReviews(force=false){
   ++triggerLoadSeq;if(triggerController)triggerController.abort();triggerController=null;triggerPendingDate='';triggerSource=null;return;
  }
  if(triggerPendingDate===date)return;
- if(!force&&triggerSource?.date===date&&triggerSource.sor.ok)return;
+ if(!force&&triggerSource?.date===date&&triggerSource.sor.ok&&Date.now()-(triggerSource.fetched||0)<30*60*1000)return;
  const id=++triggerLoadSeq;
  if(triggerController)triggerController.abort();
  const controller=new AbortController();triggerController=controller;triggerPendingDate=date;
@@ -768,7 +768,7 @@ async function loadTriggerReviews(force=false){
  try{
   const data=await readRows('sho_reviews',{select:'id,tanggal,shift,gedung,line,mesin,review_notes,reviewed_at',tanggal:'eq.'+date,order:'id.asc'},controller.signal);
   if(id!==triggerLoadSeq||triggerScope().date!==date)return;
-  triggerSource={date,sor:{ok:true,data}};renderTriggerState();
+  triggerSource={date,fetched:Date.now(),sor:{ok:true,data}};renderTriggerState();
  }catch(e){
   if(id!==triggerLoadSeq||triggerScope().date!==date)return;
   triggerSource={date,sor:{ok:false,data:[],error:e}};renderTriggerState();
@@ -1186,7 +1186,7 @@ function render(v){const {c,prod,open,sor,oee,cilt,reject}=v;
  refreshOpenDialog();
 }
 let activeFilter='';
-async function load(){
+async function load(forceTrigger=false){
  const c=filterState(),scope=JSON.stringify([c.date,c.shift,c.building,c.line?.id]),id=++loadSeq;
  setText('date-text',c.date?dateText(c.date):'Pilih tanggal');
  syncDateNav();
@@ -1194,24 +1194,26 @@ async function load(){
  if(scope!==activeFilter||!c.date){
    activeFilter=scope;loadView(c);if(!$('detail-modal').hidden&&!['safety','quality'].includes(lastDetailTrigger?.dataset.detail))closeDetail();
  }
- loadTriggerReviews(true);
+ loadTriggerReviews(forceTrigger===true);
  if(!c.date){$('refresh').disabled=false;setConn('Pilih tanggal','warn');setText('sync','Pilih tanggal review');return}
  activeController=new AbortController();
  const signal=activeController.signal,abortTimer=setTimeout(()=>activeController&&id===loadSeq&&activeController.abort(),25000);
  $('refresh').disabled=true;setConn('Memuat','warn');setText('sync','Memperbarui data…');
+ const prodParams={select:'id,tanggal,shift,gedung,line,mesin,category,problem,action,pic,status,priority,time_start,time_end,duration_minutes,machine_stopped,downtime_minutes,occurred_at,updated_at',tanggal:'eq.'+c.date,order:'id.asc'};
+ const prodPromise=readRows('sho_issues',{...prodParams,select:prodParams.select+',dt_category'},signal).then(rows=>({rows,category:true})).catch(async e=>{if(!/HTTP 400/.test(e.message))throw e;return {rows:await readRows('sho_issues',prodParams,signal),category:false}});
  const calls=[
- readRows('sho_issues',{select:'id,tanggal,shift,gedung,line,mesin,category,problem,action,pic,status,priority,time_start,time_end,duration_minutes,machine_stopped,downtime_minutes,occurred_at,updated_at',tanggal:'eq.'+c.date,order:'id.asc'},signal),
+ prodPromise.then(x=>x.rows),
  readRows('sho_reviews',{select:'id,tanggal,shift,gedung,line,mesin,review_notes,reviewed_at',tanggal:'eq.'+c.date,order:'id.asc'},signal),
  readRows('oee_shiftly_line',{select:'tanggal,shift,gedung,mesin,oee,target,output_pcs,target_pcs',tanggal:'eq.'+c.date,order:'mesin.asc,shift.asc'},signal),
  readRows('cilt_hourly_public',{select:'check_date,hour_slot,building,machine,shift,checks',check_date:'eq.'+c.date,order:'hour_slot.asc,machine.asc'},signal),
- readRejectReport(c,signal),readShoRecap(c,signal),readRows('sho_issues',{select:'id,dt_category',tanggal:'eq.'+c.date,order:'id.asc'},signal),readRows('waste_shiftly',{select:'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton',tanggal:'eq.'+c.date},signal),!c.line&&!c.building?readRows(c.shift?'oee_shiftly':'oee_daily',{select:c.shift?'tanggal,shift,oee':'tanggal,oee',tanggal:'eq.'+c.date,...(c.shift?{shift:'eq.'+c.shift}:{})},signal):Promise.resolve([]),readRows('waste_batas',{select:'mesin_id,batas_kemasan,batas_sfg,batas_karton',order:'mesin_id.asc'},signal)];
+ readRejectReport(c,signal),readShoRecap(c,signal),prodPromise.then(x=>{if(!x.category)throw Error('Kategori downtime tidak tersedia');return x.rows.map(r=>({id:r.id,dt_category:r.dt_category}))}),readRows('waste_shiftly',{select:'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton',tanggal:'eq.'+c.date},signal),!c.line&&!c.building?readRows(c.shift?'oee_shiftly':'oee_daily',{select:c.shift?'tanggal,shift,oee':'tanggal,oee',tanggal:'eq.'+c.date,...(c.shift?{shift:'eq.'+c.shift}:{})},signal):Promise.resolve([]),readRows('waste_batas',{select:'mesin_id,batas_kemasan,batas_sfg,batas_karton',order:'mesin_id.asc'},signal)];
  try{const a=(await Promise.allSettled(calls)).map(sourceResult);if(id!==loadSeq)return;render({c,prod:a[0],open:a[0],sor:a[1],oee:a[2],cilt:a[3],reject:a[4],recap:a[5],dtCats:a[6],waste:a[7],plantOee:a[8],wasteLimits:a[9]})}catch(e){if(id!==loadSeq)return;loadView(c);setConn('Gagal memuat','bad');setText('sync','Gagal mengambil data: '+e.message)}finally{clearTimeout(abortTimer);if(id===loadSeq)$('refresh').disabled=false}}
-function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(()=>{if(!document.hidden)load()},s*1000)}
+function resetTimer(){if(timer)clearInterval(timer);const s=Number($('auto').value);if(s>0)timer=setInterval(()=>{if(!document.hidden)load(true)},s*1000)}
 modalEvents();bindTriggerFilters();
 $('date-prev').addEventListener('click',()=>moveDate(-1));
 $('date-next').addEventListener('click',()=>moveDate(1));
 $('date').addEventListener('click',()=>{try{if(typeof $('date').showPicker==='function')$('date').showPicker()}catch{/* Browser TV lama tetap memakai kalender bawaan. */}});
-$('date').value=dayOffset(todayWIB(),-1);$('trigger-date').value=$('date').value;syncTriggerDateNav();$('date').max=todayWIB();$('date').min=dayOffset(todayWIB(),-365);$('building').addEventListener('change',()=>{updateLineOptions(false);load()});$('line').addEventListener('change',()=>load());for(const id of ['date','shift'])$(id).addEventListener('change',load);$('auto').addEventListener('change',resetTimer);$('refresh').addEventListener('click',load);$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});
+$('date').value=dayOffset(todayWIB(),-1);$('trigger-date').value=$('date').value;syncTriggerDateNav();$('date').max=todayWIB();$('date').min=dayOffset(todayWIB(),-365);$('building').addEventListener('change',()=>{updateLineOptions(false);load()});$('line').addEventListener('change',()=>load());for(const id of ['date','shift'])$(id).addEventListener('change',load);$('auto').addEventListener('change',resetTimer);$('refresh').addEventListener('click',()=>load(true));$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});
 updateLineOptions(false);load();resetTimer();
 </script>
 </body>

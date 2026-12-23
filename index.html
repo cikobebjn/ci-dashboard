@@ -3189,6 +3189,7 @@ async function readOeeLineWindow(fromDate, toDate) {
 }
 
 async function loadOeeCard(selectedStart = startDate, selectedEnd = endDate) {
+    loadOeeCard.lastStarted=Date.now();
     const requestId = ++oeeCardRequestToken;
     const noteEl = document.getElementById('oee-sync-note');
     try {
@@ -6320,6 +6321,7 @@ async function shoIndexReadIssues(sDate,eDate,token){
     return await shoIndexReadFromTable(sDate,eDate,token);
 }
 async function loadDowntimeTop5(sDate,eDate){
+    loadDowntimeTop5.lastStarted=Date.now();
     const token=++downtimeTop5Request;
     const total=document.getElementById('downtime-total-minutes');
     const eventsLabel=document.getElementById('downtime-total-events');
@@ -6375,17 +6377,19 @@ async function loadDowntimeTop5(sDate,eDate){
 }
 
 // Perubahan issue SHO langsung memutakhirkan peringkat jika Realtime diizinkan.
-// Polling 30 detik tetap bekerja bila Realtime tidak diaktifkan.
+// Polling 30 menit; Realtime dan perubahan fokus tunduk ke interval yang sama.
 function refreshDowntimeOnIndex(){
     if(document.visibilityState==='hidden')return;
-    if(startDate&&endDate)loadDowntimeTop5(startDate,endDate);
+    if(startDate&&endDate&&Date.now()-(loadDowntimeTop5.lastStarted||0)>=30*60*1000)loadDowntimeTop5(startDate,endDate);
 }
 try{
     db.channel('index-sho-downtime-updates')
       .on('postgres_changes',{event:'*',schema:'public',table:'sho_issues'},refreshDowntimeOnIndex)
       .subscribe();
-}catch(err){console.warn('Realtime SHO tidak aktif; refresh 30 detik tetap digunakan.',err)}
-setInterval(refreshDowntimeOnIndex,30000);
+}catch(err){console.warn('Realtime SHO tidak aktif; refresh 30 menit tetap digunakan.',err)}
+// Check due time locally; the guard above permits network reads only after 30 minutes.
+const INDEX_REFRESH_CHECK_MS=60*1000;
+setInterval(refreshDowntimeOnIndex,INDEX_REFRESH_CHECK_MS);
 document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')refreshDowntimeOnIndex();
 });
@@ -6394,7 +6398,7 @@ document.addEventListener('visibilitychange',()=>{
 // berjalan jika Supabase Realtime belum direplikasi pada tabel oee_daily.
 let oeeRefreshTimer = null;
 function refreshOeeOnIndex() {
-    if (document.visibilityState === 'hidden') return;
+    if (document.visibilityState === 'hidden' || Date.now()-(loadOeeCard.lastStarted||0)<30*60*1000) return;
     clearTimeout(oeeRefreshTimer);
     oeeRefreshTimer = setTimeout(() => loadOeeCard(startDate, endDate), 700);
 }
@@ -6405,9 +6409,9 @@ try {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'oee_shiftly_line' }, refreshOeeOnIndex)
         .subscribe();
 } catch (err) {
-    console.warn('Realtime OEE tidak aktif; polling 60 detik tetap berjalan.', err);
+    console.warn('Realtime OEE tidak aktif; polling 30 menit tetap berjalan.', err);
 }
-setInterval(refreshOeeOnIndex, 60000);
+setInterval(refreshOeeOnIndex,INDEX_REFRESH_CHECK_MS);
 window.addEventListener('focus', refreshOeeOnIndex);
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshOeeOnIndex();

@@ -622,7 +622,7 @@ function saveFilters(){
   writeContext(state.ctx);
 }
 function changeScope(){
-  syncPickers();saveFilters();statusFilter='all';limit=pageSize;expanded.clear();loadOverview();render();
+  syncPickers();saveFilters();statusFilter='all';limit=pageSize;expanded.clear();window.SHO_API?.scopeChanged();loadOverview();render();
 }
 function initPicker(key){
   const base=key+'-check-',trigger=$(base+'trigger'),menu=$(base+'menu'),options=$(base+'options');
@@ -767,7 +767,7 @@ function renderDowntime(c,data){
  return '<section class="group"><div class="group-header"><h3>Gedung '+esc(g)+'</h3><span>'+num(total)+' menit-mesin</span></div><div class="dt-split">'+[['Planned DT','planned'],['Unplanned DT','unplanned'],['Belum kategori','unknown']].map(([name,k])=>'<div><b>'+name+'</b><strong class="'+k+'">'+num(dt[k].minutes)+' <small>menit</small></strong><small>'+num(dt[k].n)+' kejadian selesai</small></div>').join('')+'</div><h3 class="dt-rank-title">Top 3 Unplanned DT · penyebab</h3>'+
  (ranked.length?ranked.map((r,i)=>'<div class="rank"><div class="rank-caption"><div><strong>'+(i+1)+'. '+esc(r.label)+'</strong><small>'+esc([...r.machines].join(', '))+' · '+num(r.n)+' kejadian</small></div><span>'+num(r.minutes)+' menit</span></div><div class="track unplanned-track" aria-hidden="true"><span style="width:'+(r.minutes/max*100).toFixed(3)+'%"></span></div></div>').join(''):'<p class="none">Belum ada Unplanned DT selesai yang terklasifikasi.</p>')+'</section>'
  }).join('');
- return '<p class="dt-note">Diurutkan berdasarkan total durasi penyebab yang sama (teks dinormalisasi); Planned DT dan data belum kategori tidak masuk peringkat. '+(overview.loading?'Memuat kategori…':overview.cats?.ok?'Kategori dibaca dari database.':'Akses kategori tambahan belum terkonfirmasi; kategori yang tersedia tetap digunakan.')+'</p>'+cards+(data.running.length?'<h3 class="running-title critical">Mesin masih berhenti · '+num(data.running.length)+' kejadian</h3>'+issueRows(data.running,c):'');
+ return '<p class="dt-note">Diurutkan berdasarkan total durasi penyebab yang sama (teks dinormalisasi); Planned DT dan data belum kategori tidak masuk peringkat. '+(overview.loading?'Memuat kategori…':state.issueCategoryAvailable?'Kategori dibaca dari database.':'Akses kategori tambahan belum terkonfirmasi; kategori yang tersedia tetap digunakan.')+'</p>'+cards+(data.running.length?'<h3 class="running-title critical">Mesin masih berhenti · '+num(data.running.length)+' kejadian</h3>'+issueRows(data.running,c):'');
 }
 function renderSOR(c,rows){
   const buildings=c.gedung?[c.gedung]:['4','6','7'];
@@ -880,7 +880,7 @@ async function readMonitor(path,body){
 const getMonitor=(table,filters,select)=>readMonitor(table+'?'+new URLSearchParams({select,...filters,limit:'1000'}));
 async function loadOverview(force=false){
  const c=current(),key=selectionKey(c);if(!c.tanggal||!c.shiftIds.length){overviewSerial++;overview={key,loading:false};renderOverview(c);return}
- if(!force&&overview.key===key)return;
+ if(overview.key===key&&(overview.loading||!force))return;
  const serial=++overviewSerial;overview=overview.key===key?{...overview,loading:true}:{key,loading:true};renderOverview(c);
  const lines=selectedLines(c),buildings=[...new Set(lines.map(l=>l.g))],filters={tanggal:'eq.'+c.tanggal,shift:'in.('+c.shiftIds.join(',')+')'};
  const allPlant=!c.gedung&&!c.lineIds.length,usePlantTable=allPlant&&[1,3].includes(c.shiftIds.length);
@@ -889,7 +889,7 @@ async function loadOverview(force=false){
  getMonitor('oee_carton_shiftly_line',filters,'tanggal,shift,gedung,mesin,target_carton,output_carton,missing_target_count,missing_output_count'),
  getMonitor('oee_shiftly_line',filters,'*'),
  getMonitor('waste_shiftly',filters,'tanggal,shift,mesin_id,mesin_nama,waste_kemasan,waste_sfg,waste_karton'),
- getMonitor('sho_issues',{...filters,...(c.gedung?{gedung:'eq.'+c.gedung}:{})},'id,dt_category'),
+ Promise.resolve({ok:true,rows:[]}),
  usePlantTable?(c.shiftIds.length===3?getMonitor('oee_daily',{tanggal:'eq.'+c.tanggal},'tanggal,oee'):getMonitor('oee_shiftly',filters,'tanggal,shift,oee')):Promise.resolve({ok:false,rows:[]})
  ]);
  if(serial!==overviewSerial)return;
@@ -988,7 +988,7 @@ function renderOverview(c){
  const d=splitDT(rows),dtAll=d.planned.minutes+d.unplanned.minutes+d.unknown.minutes;
  const dtDetail='<div class="sho-values dt-values"><span>Planned DT <b class="planned">'+amount(state.online?d.planned.minutes:null,'mnt')+'</b></span><span>Unplanned DT <b class="unplanned">'+amount(state.online?d.unplanned.minutes:null,'mnt')+'</b></span><span>Belum kategori <b>'+amount(state.online?d.unknown.minutes:null,'mnt')+'</b></span></div><button class="dt-jump" type="button" id="jump-dt">Lihat Top 3 Unplanned DT ↓</button>';
  const rejectDetail='<div class="sho-values"><span>SFG <b>'+amount(sums[1],'kg')+'</b></span><span>Karton <b>'+amount(sums[2],'pcs')+'</b></span></div>'+confirmationList('reject');
- const html=[findingCard('safety','Safety Finding'),findingCard('quality','Quality Finding'),metricHtml('Performance · Output',oeeValue,oeeNote,outputDetails),metricHtml('Performance · Reject',amount(sums[0],'kg'),'Kemasan · Waste Monitoring'+(busy?' · Memuat…':!overview.waste?.ok?' · Sumber gagal':sums.some(x=>x===null)?' · Data belum lengkap':''),rejectDetail),machineCard('abnormality','Abnormality Finding'),machineCard('centerline','Centerline'),metricHtml('Downtime',amount(state.online?dtAll:null,'menit'),'Total menit-mesin · durasi selesai'+(busy?' · Memuat kategori…':!overview.cats?.ok?' · Akses kategori belum terkonfirmasi':''),dtDetail,'dt-card')].join('');
+ const html=[findingCard('safety','Safety Finding'),findingCard('quality','Quality Finding'),metricHtml('Performance · Output',oeeValue,oeeNote,outputDetails),metricHtml('Performance · Reject',amount(sums[0],'kg'),'Kemasan · Waste Monitoring'+(busy?' · Memuat…':!overview.waste?.ok?' · Sumber gagal':sums.some(x=>x===null)?' · Data belum lengkap':''),rejectDetail),machineCard('abnormality','Abnormality Finding'),machineCard('centerline','Centerline'),metricHtml('Downtime',amount(state.online?dtAll:null,'menit'),'Total menit-mesin · durasi selesai'+(busy?' · Memuat kategori…':!state.issueCategoryAvailable?' · Akses kategori belum terkonfirmasi':''),dtDetail,'dt-card')].join('');
  if(box._html!==html){const expanded=[...box.querySelectorAll('details')].map(x=>x.open);box.innerHTML=html;box._html=html;box.querySelectorAll('details').forEach((x,i)=>x.open=!!expanded[i]);$('jump-dt')?.addEventListener('click',()=>{switchView('downtime');$('monitor').scrollIntoView({behavior:'smooth'})})}
  $('recap-coverage').textContent='Safety, Quality dan konfirmasi Output mengikuti area input SHO; Area CF mencakup Line 1A/2 dan Area SW mencakup Line 4/5B. Angka area tidak dibagi ke mesin atau dihitung ganda. Safety/Quality historis di catatan mesin tetap dapat diperiksa pada Kejadian shift, tidak dijumlahkan ulang ke rekap area. Tanda — = data belum tersedia/lengkap.';
 }
@@ -1001,6 +1001,6 @@ function rankedUnplanned(rows){
 setup();
 
   </script>
-  <script src="sho-online.js?v=20261104-clean-handover" onerror="connectionMissing()"></script>
+  <script src="sho-online.js?v=20261223-egress-v2" onerror="connectionMissing()"></script>
 </body>
 </html>

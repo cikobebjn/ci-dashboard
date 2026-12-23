@@ -1035,7 +1035,7 @@ footer,footer a{color:#6b7a90}
   async function readPerformanceDay(date,force=false){
     if(performanceDayRunning.has(date))return performanceDayRunning.get(date);
     const cached=performanceDayCache.get(date);
-    if(!force&&cached&&Date.now()-cached.fetched<25000)return cached;
+    if(!force&&cached&&Date.now()-cached.fetched<30*60*1000)return cached;
     const run=Promise.all([
       attempt(async()=>liveResult('ok',{rows:await sourceRead('oee_shiftly_line',{tanggal:'eq.'+date})})),
       attempt(async()=>liveResult('ok',{rows:await sourceRead('oee_carton_shiftly_line',{tanggal:'eq.'+date},'tanggal,shift,gedung,mesin,target_carton,output_carton,missing_target_count,missing_output_count,zero_target_count')})),
@@ -1059,7 +1059,7 @@ footer,footer a{color:#6b7a90}
       const code=ownCode(ctx)==='BOATO'?'BOATO':'LINE_'+ownCode(ctx);reject.waste=day.waste.status==='ok'?syncWasteFor(day.waste.rows,[code],[shift]):[null,null,null];return {shift,oee,reject,dt};
     });
   }
-  async function loadLive(c,force=false){if(!c||!c.lineId||!c.tanggal||!c.shift)return null;const key=liveKey(c);if(liveRunning.has(key))return liveRunning.get(key);const prev=liveCache.get(key);if(!force&&prev&&Date.now()-prev.fetched<25000)return prev;
+  async function loadLive(c,force=false){if(!c||!c.lineId||!c.tanggal||!c.shift)return null;const key=liveKey(c);if(liveRunning.has(key))return liveRunning.get(key);const prev=liveCache.get(key);if(!force&&prev&&Date.now()-prev.fetched<30*60*1000)return prev;
     const run=Promise.all([
       readPerformanceDay(c.tanggal,force).then(day=>performanceByShift(day,c)),
       attempt(()=>readCenter(c)),attempt(()=>readCil(c)),readAreaRecap(c)
@@ -1123,8 +1123,8 @@ footer,footer a{color:#6b7a90}
   historyDetails=function(p,g){if(!g?.lineId)return oldHistoryDetails(p);const raw=oldHistoryDetails(p),tmp=document.createElement('div');tmp.innerHTML=raw;const blocks=tmp.querySelectorAll('.kms-history-block');const prior=legacySq(p);let legacy='';if(prior){const old=document.createElement('div');old.innerHTML=oldHistoryDetails({...p,data:{...p.data,...prior}});const items=old.querySelectorAll('.kms-history-block');legacy=`<details class="simple-extra"><summary>Data Safety / Quality manual sebelumnya (arsip)</summary>${[items[0],items[1]].map(x=>x?.outerHTML||'').join('')}</details>`;}for(const i of [0,1,2,3,6])if(blocks[i])blocks[i].remove();return sqHistoryBlock(p,'safety')+sqHistoryBlock(p,'quality')+legacy+`<div id="history-live" class="history-live"></div>`+tmp.innerHTML+(p.data.integration_mode==='live_v1'?'':`<details class="simple-extra"><summary>Data manual lainnya saat handover (arsip)</summary>${[blocks[2],blocks[3],blocks[6]].map(x=>x?.outerHTML||'').join('')}</details>`);};
   function contextOf(g){return {tanggal:g.tanggal,shift:String(g.shift),gedung:String(g.gedung),lineId:g.lineId};}
   function renderHistoryLive(g,v){if(liveHistory!==g||$('review-overlay').hidden)return;const el=$('history-live');if(!el)return;const c=contextOf(g),x=liveLines(withLiveDt(c,v));el.innerHTML=Object.entries({oee:'Output Karton / OEE',reject:'Reject',center:'Centerline',cil:'Abnormality - CIL',dt:'Top 3 Downtime'}).map(([k,label])=>{const performance=['oee','reject','dt'].includes(k);return `<div class="live-panel${performance?' shift-perf-wide':''}"><b>${label}${performance?' · Shift '+esc(c.shift):''}</b>${x[k].map(t=>`<div class="live-value">${esc(t)}</div>`).join('')}${k==='dt'?shiftDowntimeHtml(c,v):performance?shiftPerformanceHtml(c,v,k):''}</div>`;}).join('');}
-  const oldShowReview=showReview;showReview=function(key,trigger){oldShowReview(key,trigger);const g=groupLookup.get(key);liveHistory=g?.lineId&&g.payload?g:null;$('export-history-a4').hidden=!liveHistory;if(liveHistory){const c=contextOf(g);renderHistoryLive(g,liveCache.get(liveKey(c)));loadLive(c,true).then(v=>renderHistoryLive(g,v));}};
-  const oldCloseReview=closeReview;closeReview=function(){liveHistory=null;oldCloseReview();};
+  const oldShowReview=showReview;showReview=function(key,trigger){oldShowReview(key,trigger);const g=groupLookup.get(key);liveHistory=g?.lineId&&g.payload?g:null;$('export-history-a4').hidden=!liveHistory;if(liveHistory){const c=contextOf(g);window.SHO_API?.setHistoryContext(c);renderHistoryLive(g,liveCache.get(liveKey(c)));loadLive(c,true).then(v=>renderHistoryLive(g,v));}};
+  const oldCloseReview=closeReview;closeReview=function(){liveHistory=null;oldCloseReview();window.SHO_API?.setHistoryContext(null);};
   // The source update never edits the saved handover record or changes its signature.
   function refreshLiveViews(){if(document.hidden)return;refreshCurrentLive(true);if(liveHistory){const g=liveHistory;loadLive(contextOf(g),true).then(v=>renderHistoryLive(g,v));}}
   setInterval(refreshLiveViews,30*60*1000);
@@ -1501,7 +1501,7 @@ function switchHistory(open){
   $('history-toggle').setAttribute('aria-pressed',String(open));
   textAt('history-toggle',open?'Kembali ke SOR':'Riwayat SOR');
   $('export-a4').hidden=open;
-  if(open)renderHistory();
+  window.SHO_API?.scopeChanged();if(open)renderHistory();else{window.SHO_API?.setHistoryContext(null)}
 }
 function changeField(e){
   if(kmsSaving||kmsRendering||!kmsActive||!e.target.matches('[data-k]'))return;
@@ -1524,7 +1524,7 @@ function setup(){
   });
   for(const id of ['tanggal','shift','gedung','line-filter'])$(id).addEventListener('change',()=>{
     if(kmsSaving)return;
-    if(id==='gedung')renderLinePicker();saveFilters();
+    if(id==='gedung')renderLinePicker();window.SHO_API?.scopeChanged();saveFilters();
   });
   $('start-choices').addEventListener('click',e=>{
     const b=e.target.closest('[data-pick]');if(!b)return;
@@ -1565,7 +1565,7 @@ function setup(){
   renderHistoryLinePicker();
   initShiftPicker('history-shift-check',()=>historyShiftIds,setHistoryShiftSelection);
   $('history-building').addEventListener('change',renderHistoryLinePicker);
-  for(const id of ['history-building','history-shift','history-line','history-date'])$(id).addEventListener('change',()=>{historyLimit=8;renderHistory()});
+  for(const id of ['history-building','history-shift','history-line','history-date'])$(id).addEventListener('change',()=>{historyLimit=8;window.SHO_API?.scopeChanged();renderHistory()});
   $('history-more').onclick=()=>{historyLimit+=8;renderHistory()};
   for(const id of ['previous-handover-body','handover-history'])$(id).addEventListener('click',e=>{
     const btn=e.target.closest('[data-review]');if(btn){showReview(btn.dataset.review,btn);$('review-modal-content').scrollTop=0}
@@ -1594,6 +1594,6 @@ function setup(){
 setup();
 
 </script>
-<script src="sho-online.js?v=20261104-clean-handover" onerror="connectionMissing()"></script>
+<script src="sho-online.js?v=20261223-egress-v2" onerror="connectionMissing()"></script>
 </body>
 </html>

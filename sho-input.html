@@ -474,7 +474,7 @@ function machineChange(event){
   if(!editing&&key&&!kmsParameter)setParameter(key);
   $('machine-trigger').focus();
 }
-function writeCtx(){state.ctx=curCtx();write('ctx',state.ctx);if(location.protocol==='file:'&&window.opener&&!window.opener.closed)window.opener.postMessage({type:'SHO_CONTEXT',ctx:state.ctx},'*');render()}
+function writeCtx(){state.ctx=curCtx();write('ctx',state.ctx);window.SHO_API?.scopeChanged();if(location.protocol==='file:'&&window.opener&&!window.opener.closed)window.opener.postMessage({type:'SHO_CONTEXT',ctx:state.ctx},'*');render()}
 function validate(){
   for(const [key,label] of [['tanggal','tanggal'],['shift','shift'],['gedung','gedung'],['line-group','line / area produksi']]){
     if(!clean($(key).value)){notify('Lengkapi '+label+' terlebih dahulu.',true);$(key).focus();return false}
@@ -670,7 +670,7 @@ function resetForm(){
   if(returnCtx){const old=returnCtx;returnCtx=null;applyCtx(old);writeCtx()}
 }
 function startEdit(x){if(lineMode){if(!discardLine())return;applyScope(false)}
-  if(!editing)returnCtx=curCtx();editing=x;kmsDrafts.clear();$('form-heading').textContent='Update Issue';applyCtx(x);
+  if(!editing)returnCtx=curCtx();editing=x;kmsDrafts.clear();$('form-heading').textContent='Update Issue';applyCtx(x);queueMicrotask(()=>window.SHO_API?.scopeChanged());
   const parts=unpackKmsIssue(x);legacyCategory=parts.key==='legacy'?String(x.category||''):'';
   setParameter(parts.key,{restore:true,values:parts.values});$('problem').value=parts.problem;$('action').value=parts.action;
   setTime24('start',isDowntimeParameter()?String(x.time_start||'').slice(0,5):'');
@@ -1211,4 +1211,4 @@ $('importForm').onsubmit=async e=>{
 };
 
 setup();if(!editing)applyScope(true);
-</script><script>{const originalPersist=persist;const syncScript=document.createElement('script');syncScript.onload=()=>{if(!window.SHO_API&&persist!==originalPersist){window.SHO_API={save:(...args)=>persist(...args),sync:async()=>{render()}};$('reload-log').onclick=()=>{if(!kmsParameter||confirm('Muat ulang halaman dan tinggalkan perubahan yang belum disimpan?')) location.reload()}}};syncScript.src='sho-online.js?v=20261027-sw37-fix2';syncScript.async=false;syncScript.onerror=()=>{if(!lineMode)notify('Riwayat mesin memerlukan sho-online.js.',true);document.getElementById('sho-connection').textContent='File sinkronisasi tidak ditemukan';document.getElementById('sho-connection').className='pill warn';};document.body.appendChild(syncScript);}</script></body></html>
+</script><script>{const originalPersist=persist;const syncScript=document.createElement('script');syncScript.onload=()=>{if(!window.SHO_API&&persist!==originalPersist){window.SHO_API={save:(...args)=>persist(...args),sync:async()=>{render()}};$('reload-log').onclick=async()=>{try{await window.SHO_API.sync(true);render()}catch{notify('Riwayat belum dapat dimuat. Periksa koneksi SHO.',true)}}}};syncScript.src='sho-online.js?v=20261223-egress-v2';syncScript.async=false;syncScript.onerror=()=>{if(!lineMode)notify('Riwayat mesin memerlukan sho-online.js.',true);document.getElementById('sho-connection').textContent='File sinkronisasi tidak ditemukan';document.getElementById('sho-connection').className='pill warn';};document.body.appendChild(syncScript);}</script></body></html>
