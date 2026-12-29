@@ -25,6 +25,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{
 .preview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.preview-item{border-radius:13px;background:#f3f7fd;border:1px solid #e1eaf6;padding:13px 14px}.preview-item.featured{background:linear-gradient(120deg,#1468e0,#5939cb);color:#fff;border:0}.preview-item small{display:block;font-size:11px;font-weight:700;color:#6e829d}.preview-item.featured small{color:#dceaff}.preview-item strong{display:block;font-size:clamp(17px,2.3vw,23px);letter-spacing:-.025em;white-space:normal;word-break:break-word;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .form-block .field :disabled{opacity:.72;cursor:not-allowed}.form-block .field input[readonly]{opacity:1}
 @media(max-width:800px){.preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.preview-grid{grid-template-columns:1fr 1fr}.preview-item{padding:11px}.form-block{padding:12px}.field-wide{grid-column:auto!important}}
+.waste-rows{display:flex;flex-direction:column;gap:12px}.waste-row{display:grid;grid-template-columns:minmax(155px,1.4fr) minmax(100px,.8fr) minmax(105px,.85fr) minmax(130px,1.3fr) auto;gap:12px;align-items:start;padding:12px;background:#fff;border:1px solid #e0e9f4;border-radius:12px}.waste-row .field label{line-height:1.3;min-height:15px}.waste-remove{align-self:start;margin-top:20px;min-height:43px;padding:8px 12px;border:1px solid #f4d5d5;background:#fff6f6;color:#b34242;white-space:nowrap}.waste-remove:hover{background:#ffecec}.waste-actions{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.waste-total{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.waste-total span{background:#eef5ff;color:#294e78;border:1px solid #deebfc;border-radius:9px;padding:6px 10px;font-size:12px}.waste-total strong{font-variant-numeric:tabular-nums;color:#194a9a}.waste-row:focus-within{border-color:#a5c5fa;box-shadow:0 0 0 2px #1765e310}.waste-empty{opacity:.62}.batch-message{font-size:11px;color:#946018;margin:8px 0 0;min-height:16px}
+@media(max-width:950px){.waste-row{grid-template-columns:minmax(140px,1fr) minmax(100px,.8fr) minmax(110px,.8fr) auto}.waste-row .waste-note{grid-column:span 3;grid-row:2}.waste-remove{grid-column:4;grid-row:1}}
+@media(max-width:650px){.waste-row{grid-template-columns:1fr 1fr}.waste-row .waste-category,.waste-row .waste-note{grid-column:1/-1;grid-row:auto}.waste-remove{grid-column:1/-1;grid-row:auto;margin-top:0;width:100%}.waste-actions{align-items:stretch}.waste-actions>button{width:100%}.waste-total{width:100%;justify-content:space-between}}
 </style><script src="sidebar.js" defer></script></head><body>
 <!-- Sidebar, menu dan tombol navigasi dikelola dari sidebar.js master. -->
 <header class="topbar"><div><h2>KOBE · BOJONEGORO</h2><small>Production System | Packaging Reject</small></div></header>
@@ -56,12 +59,12 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{
 </div>
 <div class="form-block">
 <div class="block-head"><h3>Waste per mesin</h3><label class="toggle-label"><input type="checkbox" id="pSaveWaste" checked> Catat waste</label></div>
-<div class="grid">
-<div class="field"><label for="pKategori">Kategori Reject</label><select id="pKategori"></select></div>
-<div class="field"><label for="pKg">Jumlah Waste (kg)</label><input id="pKg" type="text" inputmode="decimal" placeholder="Contoh: 0,75"><small>Masukkan waste untuk mesin dan kategori ini saja.</small></div>
-<div class="field"><label for="pRoll">Waste Roll · otomatis</label><input id="pRoll" readonly placeholder="Kg ÷ berat roll"></div>
-<div class="field field-wide" style="grid-column:span 3"><label for="pCatatan">Keterangan tambahan (opsional)</label><input id="pCatatan" type="text" maxlength="300" placeholder="Catatan penyebab atau tindakan"></div>
-</div></div>
+<div id="wasteRows" class="waste-rows"></div>
+<div class="waste-actions">
+<button type="button" id="addWasteRow" class="btn secondary">+ Tambah Jenis Reject</button>
+<div class="waste-total" aria-live="polite"><span>Jenis reject: <strong id="batchCount">0</strong></span><span>Total input: <strong id="batchTotalKg">0,000 kg</strong></span><span>Total roll: <strong id="batchTotalRoll">0,000000</strong></span></div>
+</div><p id="batchMessage" class="batch-message" aria-live="polite"></p>
+</div>
 <div class="preview-grid">
 <div class="preview-item"><small>Standar Roll (output)</small><strong id="previewStd">—</strong></div>
 <div class="preview-item"><small>Waste sudah tercatat (roll)</small><strong id="previewExisting">—</strong></div>
@@ -93,6 +96,56 @@ const materialMap=new Map(MASTER.materials.map(x=>[x.kode,x]));
 const eligible=m=>m&&Number(m.stdRoll)>0&&Number(m.beratRoll)>0;
 const dateValid=v=>v&&v>=earliest()&&v<=isoToday();
 let context=null,contextKey='',serial=0,loading=false,saving=false,request=null;
+let nextWasteId=1,wasteRows=[];
+const makeWasteRow=()=>({id:nextWasteId++,category:'',kg:'',note:''});
+function resetWasteRows(){wasteRows=[makeWasteRow()];renderWasteRows();}
+function renderWasteRows(){
+ const selected=new Set(wasteRows.map(r=>r.category).filter(Boolean));
+ $('wasteRows').innerHTML=wasteRows.map((row,i)=>{
+  const options=opt('','Pilih jenis reject')+MASTER.categories.map(c=>`<option value="${h(c)}"${row.category===c?' selected':selected.has(c)?' disabled':''}>${h(c)}</option>`).join('');
+  return `<div class="waste-row" role="group" aria-label="Jenis reject ${i+1}">
+   <div class="field waste-category"><label for="wasteCategory-${row.id}">Kategori Reject</label><select id="wasteCategory-${row.id}" data-waste-field="category" data-rid="${row.id}">${options}</select></div>
+   <div class="field"><label for="wasteKg-${row.id}">Jumlah Waste (kg)</label><input id="wasteKg-${row.id}" data-waste-field="kg" data-rid="${row.id}" type="text" inputmode="decimal" placeholder="Contoh: 0,75" value="${h(row.kg)}"></div>
+   <div class="field"><label for="wasteRoll-${row.id}">Waste Roll · otomatis</label><input id="wasteRoll-${row.id}" readonly placeholder="Kg ÷ berat roll"></div>
+   <div class="field waste-note"><label for="wasteNote-${row.id}">Keterangan (opsional)</label><input id="wasteNote-${row.id}" data-waste-field="note" data-rid="${row.id}" type="text" maxlength="300" placeholder="Catatan penyebab/tindakan" value="${h(row.note)}"></div>
+   <button type="button" class="btn waste-remove" data-remove-row="${row.id}" aria-label="Hapus jenis reject ${i+1}">Hapus</button></div>`;
+ }).join('');
+}
+function addWasteRow(){
+ if(saving||!$('pSaveWaste').checked||wasteRows.length>=Math.min(50,MASTER.categories.length))return;
+ const row=makeWasteRow();wasteRows.push(row);renderWasteRows();setControls();$('wasteCategory-'+row.id)?.focus();
+}
+function removeWasteRow(id){
+ if(saving||!$('pSaveWaste').checked||wasteRows.length<=1)return;
+ wasteRows=wasteRows.filter(r=>r.id!==Number(id));renderWasteRows();setControls();
+}
+function setWasteRow(id,field,value){
+ const row=wasteRows.find(r=>r.id===Number(id));
+ if(!row||!['category','kg','note'].includes(field)||saving||!$('pSaveWaste').checked)return;
+ row[field]=String(value??'');
+ if(field==='category'){
+  const selected=new Set(wasteRows.map(r=>r.category).filter(Boolean));
+  for(const r of wasteRows){const node=$('wasteCategory-'+r.id);if(node?.options)for(const option of node.options)option.disabled=!!option.value&&option.value!==r.category&&selected.has(option.value);}
+ }
+ updatePreview();
+}
+function parsedWasteKg(row){
+ const text=String(row.kg??'').trim();
+ if(!text)return null;
+ const n=Number(text.replace(',','.'));
+ return Number.isFinite(n)&&n>=0?Number(n.toFixed(3)):null;
+}
+function pendingWaste(){
+ if(!$('pSaveWaste').checked)return {rows:[],count:0,kg:0,invalid:0,duplicate:false};
+ const seen=new Set(),rows=[];let invalid=0,duplicate=false;
+ for(const r of wasteRows){
+  const kg=parsedWasteKg(r);
+  if(!MASTER.categories.includes(r.category)||kg==null){invalid++;continue;}
+  if(seen.has(r.category)){duplicate=true;continue;}seen.add(r.category);
+  rows.push({category:r.category,kg,note:r.note.trim()||null});
+ }
+ return {rows,count:rows.length,kg:rows.reduce((a,x)=>a+x.kg,0),invalid,duplicate};
+}
 function status(msg,type='info'){const n=$('pStatus');n.textContent=msg;n.className=msg?'status show '+type:'status';}
 function ctxStatus(msg,type=''){const n=$('contextStatus');n.textContent=msg;n.className='context-note '+type;}
 function selection(){
@@ -115,7 +168,13 @@ function setControls(){
   $(id).required=wantOutput;
  }
  $('pSaveWaste').disabled=saving;
- for(const id of ['pKategori','pKg','pCatatan']){$(id).disabled=!$('pSaveWaste').checked||saving;$(id).required=$('pSaveWaste').checked&&id!=='pCatatan';}
+ const wasteEnabled=$('pSaveWaste').checked&&!saving;
+ $('addWasteRow').disabled=!wasteEnabled||wasteRows.length>=Math.min(50,MASTER.categories.length);
+ $('wasteRows').classList.toggle('waste-empty',!$('pSaveWaste').checked);
+ for(const node of $('wasteRows').querySelectorAll('[data-waste-field]')){
+  node.disabled=!wasteEnabled;node.required=wasteEnabled&&node.dataset.wasteField!=='note';
+ }
+ for(const node of $('wasteRows').querySelectorAll('[data-remove-row]'))node.disabled=!wasteEnabled||wasteRows.length<=1;
  for(const id of ['pTanggal','pMesin','pShift','pMaterial','resetForm','reloadContext'])$(id).disabled=saving;
  $('saveProd').disabled=!hasContext||saving||(!wantOutput&&!$('pSaveWaste').checked);
  $('saveProd').textContent=saving?'Menyimpan ...':wantOutput&&$('pSaveWaste').checked?'Simpan Output & Waste':wantOutput?'Simpan Output':'Simpan Waste';
@@ -125,21 +184,24 @@ function validOutput(){
  const carton=inputNumber('pCarton'),car=inputNumber('pCar');
  return Number.isFinite(carton)&&carton>0&&Number(carton.toFixed(3))>0&&Number.isInteger(car)&&car>0?{carton:Number(carton.toFixed(3)),car}:null;
 }
-function pendingKg(){
- const kg=inputNumber('pKg');
- return $('pSaveWaste').checked&&Number.isFinite(kg)&&kg>=0?Number(kg.toFixed(3)):null;
-}
 function updatePreview(){
- const s=selection(),mat=s?.mat,hasOutput=Number(context?.output_count)>0,kg=pendingKg();
- const added=eligible(mat)&&kg!==null?kg/mat.beratRoll:null;
- $('pRoll').value=added==null?'':fmt(added,6);
+ const s=selection(),mat=s?.mat,hasOutput=Number(context?.output_count)>0,batch=pendingWaste();
+ const added=eligible(mat)&&batch.count>0?batch.kg/mat.beratRoll:null;
+ for(const r of wasteRows){
+  const kg=parsedWasteKg(r),node=$('wasteRoll-'+r.id);
+  if(node)node.value=$('pSaveWaste').checked&&eligible(mat)&&kg!=null?fmt(kg/mat.beratRoll,6):'';
+ }
+ $('batchCount').textContent=String(batch.count);
+ $('batchTotalKg').textContent=fmt(batch.kg,3)+' kg';
+ $('batchTotalRoll').textContent=eligible(mat)?fmt(batch.kg/mat.beratRoll,6):'—';
+ $('batchMessage').textContent=batch.duplicate?'Kategori ganda. Gabungkan jumlah kg pada satu baris.':batch.invalid&&$('pSaveWaste').checked?'Lengkapi '+batch.invalid+' baris reject atau hapus baris yang tidak diperlukan.':'';
  const draft=!hasOutput&&$('pSaveOutput').checked?validOutput():null;
  const pcs=hasOutput?Number(context.output_pcs):draft?draft.carton*draft.car:null;
  const std=hasOutput?Number(context.std_roll):draft&&mat?pcs*mat.stdRoll:null;
  const existing=context?Number(context.waste_roll||0):null;
  const total=existing==null?null:existing+(added??0);
  const unknown=Number(context?.missing_roll||0),legacy=Number(context?.legacy_unassigned||0);
- const knownCount=Number(context?.waste_count||0)-unknown+(added==null?0:1);
+ const knownCount=Number(context?.waste_count||0)-unknown+(added==null?0:batch.count);
  const pct=std!=null&&std>0&&total!=null&&(knownCount>0||unknown===0)?100*total/std:null;
  $('pPcs').value=pcs==null?'':fmt(pcs,0);
  $('previewStd').textContent=std==null?'—':fmt(std,6);
@@ -194,23 +256,23 @@ $('formProd').addEventListener('submit',async e=>{
  const s=selection();if(!s||!context||loading||!db)return status('Lengkapi identitas dan tunggu data SKU terbaca.','error');
  const wantOutput=!Number(context.output_count)&&$('pSaveOutput').checked,wantWaste=$('pSaveWaste').checked;
  if(!wantOutput&&!wantWaste)return status('Pilih catat output, waste, atau keduanya.','error');
- const out=wantOutput?validOutput():null,kg=wantWaste?pendingKg():null,category=$('pKategori').value;
+ const out=wantOutput?validOutput():null,batch=pendingWaste();
  if(wantOutput&&!out)return status('Isi output karton positif dan isi per karton (bilangan bulat positif).','error');
- if(wantWaste&&(kg==null||!MASTER.categories.includes(category)))return status('Pilih kategori dan isi waste kg yang valid (minimal 0).','error');
+ if(wantWaste&&(!batch.count||batch.invalid||batch.duplicate))return status('Lengkapi semua baris kategori dan waste kg (minimal 0), tanpa kategori ganda. Hapus baris yang tidak diperlukan.','error');
  const payload={...ctxArgs(s),p_mesin:s.m.mesin,p_sku:s.mat.sku,p_std_roll:s.mat.stdRoll,p_berat_roll:s.mat.beratRoll,
- p_output_carton:out?.carton??null,p_pcs_per_carton:out?.car??null,p_waste_kg:kg,p_kategori:wantWaste?category:null,p_catatan:wantWaste?$('pCatatan').value.trim()||null:null};
+ p_output_carton:out?.carton??null,p_pcs_per_carton:out?.car??null,p_waste_rows:wantWaste?batch.rows:[]};
  const signature=JSON.stringify(payload);
  try{
   if(request?.signature!==signature)request={signature,id:uuid()};
   saving=true;setControls();status('Menyimpan data terintegrasi ...');
-  const {data,error}=await db.rpc('packaging_reject_submit_v3',{p_request_id:request.id,...payload});
+  const {data,error}=await db.rpc('packaging_reject_submit_v4',{p_request_id:request.id,...payload});
   if(error)throw error;
   request=null;saving=false;
-  $('pKategori').value='';$('pKg').value='';$('pCatatan').value='';$('pSaveWaste').checked=true;
+  $('pSaveWaste').checked=true;resetWasteRows();
   applyContext(data);
   // Waste-only before output: keep output unchecked until operator has final output.
   if(!Number(data.output_count)){$('pSaveOutput').checked=false;setControls();}
-  const saved=[data.saved_output?'output produksi':null,data.saved_waste?'waste':null].filter(Boolean).join(' dan ');
+  const saved=[data.saved_output?'output produksi':null,data.saved_waste?Number(data.saved_waste_count||0)+' jenis reject':null].filter(Boolean).join(' dan ');
   status('Berhasil menyimpan '+saved+(Number(data.std_roll)>0?'. Monitoring % sudah terhubung.':'. % menunggu output final.'),'ok');
   loadHistory();
  }catch(err){
@@ -227,19 +289,23 @@ async function loadHistory(){
 }
 ['pTanggal','pMesin','pShift','pMaterial'].forEach(id=>$(id).addEventListener('change',()=>{status('');loadContext()}));
 ['pSaveOutput','pSaveWaste'].forEach(id=>$(id).addEventListener('change',setControls));
-['pCarton','pCar','pKg'].forEach(id=>$(id).addEventListener('input',updatePreview));
+['pCarton','pCar'].forEach(id=>$(id).addEventListener('input',updatePreview));
+ $('addWasteRow').addEventListener('click',addWasteRow);
+ $('wasteRows').addEventListener('input',e=>{const t=e.target;if(t.dataset.wasteField==='kg'||t.dataset.wasteField==='note')setWasteRow(t.dataset.rid,t.dataset.wasteField,t.value);});
+ $('wasteRows').addEventListener('change',e=>{const t=e.target;if(t.dataset.wasteField==='category')setWasteRow(t.dataset.rid,'category',t.value);});
+ $('wasteRows').addEventListener('click',e=>{const btn=e.target.closest('[data-remove-row]');if(btn)removeWasteRow(btn.dataset.removeRow);});
 $('reloadContext').addEventListener('click',()=>loadContext(true));
 $('refreshHistory').addEventListener('click',()=>loadHistory());
 $('formProd').addEventListener('reset',()=>setTimeout(()=>{
  serial++;context=null;contextKey='';loading=false;request=null;
- $('pTanggal').value=isoToday();$('pSaveOutput').checked=false;$('pSaveWaste').checked=true;
+ $('pTanggal').value=isoToday();$('pSaveOutput').checked=false;$('pSaveWaste').checked=true;resetWasteRows();
  status('');loadContext();
 },0));
 function init(){
  const t=isoToday();$('pTanggal').value=t;$('pTanggal').max=t;$('pTanggal').min=earliest();
  $('pMesin').innerHTML=opt('','Pilih nomor mesin')+['Gedung 4','Gedung 6','Gedung 7'].map(b=>`<optgroup label="${b}">${MASTER.machines.filter(x=>x.gedung===b).map(x=>opt(x.mesin,x.mesin+' · '+x.line)).join('')}</optgroup>`).join('');
  $('pShift').innerHTML=opt('','Pilih shift')+MASTER.shifts.map(x=>opt(x)).join('');
- $('pKategori').innerHTML=opt('','Pilih kategori reject')+MASTER.categories.map(x=>opt(x)).join('');
+ resetWasteRows();
  const usable=MASTER.materials.filter(eligible).sort((a,b)=>a.sku.localeCompare(b.sku));
  $('pMaterial').innerHTML=opt('','Pilih SKU yang sedang berjalan')+usable.map(x=>opt(x.kode,x.sku+' · '+x.kode)).join('');
  $('pSkuInfo').textContent=usable.length+' SKU dengan standar lengkap dari '+MASTER.materials.length+' material.';
